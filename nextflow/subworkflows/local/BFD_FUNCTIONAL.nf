@@ -188,6 +188,24 @@ workflow BFD_FUNCTIONAL {
             .filter { meta, _gff, _dna -> !as_regions.call(meta)[0].exists() }
         RUN_ANTISMASH(
             as_todo
+                // Shuffle before batching. genome_ch follows samples.csv order, which is
+                // taxonomic, so 10 consecutive rows are often one species and the
+                // fragmented genomes of one species land in the same batch. Measured
+                // 2026-11-25: 8 of 8 sampled batches were exactly 10 consecutive
+                // samples.csv rows; e.g. F62C7CE2 and F863C518 (9,427 and 7,052 contigs,
+                // 52,203 together) always shared a batch. Batch death rate at the 2 h
+                // wall rises with the largest contig count (74% at >=7,000 contigs).
+                // Shuffling spreads the slow genomes across batches.
+                // Nextflow 26.04 has no .shuffle() operator, so collect, shuffle with a
+                // fixed seed, and re-emit. The fixed seed gives the same order for the
+                // same input list. Note: when a genome finishes, the list shrinks and
+                // the order changes, so -resume cannot reuse a re-formed RUN_ANTISMASH
+                // task. That is cheap here: a batch whose genomes are already stored
+                // skips all 10 in seconds ([skip] in the module). Only genomes with no
+                // regions table enter this channel.
+                .toList()
+                .map { l -> def c = new ArrayList(l); Collections.shuffle(c, new Random(42L)); c }
+                .flatMap { it }
                 .buffer(size: params.antismash_batch_size as int, remainder: true)
                 .map { batch -> tuple(batch.collect { it[0] }, batch.collect { it[1] }, batch.collect { it[2] }) }
         )
