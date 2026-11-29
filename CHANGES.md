@@ -518,3 +518,44 @@ batched `BATCH_TELOMERES`, `telomere_batch_size = 100`, store `telomeres_v2/`).
   tasks (7, 7, 6 genomes; 52.7 s, 2 m 5 s, 8 m 7 s), 0 failed. All 20
   `telomeres.tsv.gz` files are byte-identical (gzip bytes and content) to the
   `FIND_TELOMERES` outputs in `results/genome_stats/telomeres/` from the same code.
+
+---
+
+# `main` — 2026-11-28: telomere short-unit gate (top-unit rule, polarity test for 4-5 bp)
+
+Branch `telomere-gate-top-unit` (worktree `Fungi_BFD_wt_telomere_gate`). Not committed, not run in the pipeline.
+Evidence: AAFTF `docs/telomere_step_a/RESULTS.md` (A3), impact check `results/a6.txt`.
+
+## Changes (`nextflow/bin/summarize_telomeres.py`)
+
+- **A gated top unit is replaced by a longer one only with evidence.** If the first candidate (most ends)
+  is a gated short unit, the first later candidate of >= 4 bp with >= 5 ends and polarity >= 0.80 becomes the
+  top unit. Before, 83 genomes labelled `short_unit_*` had such a candidate (A3). A first version that
+  replaced the top unit with any non-gated candidate moved 1,135 genomes, 1,083 of them on weak
+  evidence (2-4 ends or polarity < 0.80), so it was narrowed (`results/a6_first_variant_promote_any.txt`).
+- **Units of 4 and 5 bp need the polarity test** (`POLARITY_TEST_MAX_LEN = 5`, new `is_short_unit()`):
+  `denovo_found` only at >= 5 ends with polarity >= 0.80, else a `short_unit_*` class. Basis: unrelated 4- and
+  5-bp units were 8.5% and 8.0% polar (units with >= 5 ends), like 3-bp units (5.9%); the genome's own 5- and 6-bp
+  motif units were 98.9% and 99.6% polar. No real 4-bp unit exists in the BFD data to confirm the 4-bp cut.
+- 8 new tests in `nextflow/tests/test_summarize_telomeres.py` (9 pass).
+
+## Measured effect on the merged 2026-11-20 data (23,578 genomes)
+
+The old logic reproduces the merged table exactly (0 differ). The new logic changes 511 calls:
+
+| Change | Genomes |
+|---|---|
+| `short_unit_nonpolar` -> `denovo_found` | 75 |
+| `short_unit_polar` -> `denovo_found` | 7 |
+| `short_unit_few_ends` -> `denovo_found` | 1 |
+| `denovo_found` -> `short_unit_few_ends` | 364 |
+| `denovo_found` -> `short_unit_nonpolar` | 64 |
+
+`denovo_found` goes from 4,482 to 4,137. `motif_found` (12,191), `strand_biased_only` and `no_terminal_repeat` do not change.
+
+## To apply
+
+The merged tables are unchanged. `telomere_call` is computed in `MERGE_TELOMERES`, so the tables need a merge
+(`force_merges: MERGE_TELOMERES`, as in `params_merge_telomeres_only.yaml`), then a DuckDB rebuild. No finder
+re-run is needed: the gate reads the existing per-genome files. Do not run it during a live Nextflow run.
+Stats from before and after this change are not comparable.

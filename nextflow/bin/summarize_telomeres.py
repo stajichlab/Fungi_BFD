@@ -63,6 +63,27 @@ SHORT_UNIT_MAX = 3
 # least POLARITY_MIN_ENDS ends, a short unit is treated as non-polar.
 POLARITY_MIN = 0.80
 POLARITY_MIN_ENDS = 5
+# Units of 4 and 5 bp must also pass the polarity test before they count as a de novo
+# call. Measured 2026-11-28 (AAFTF docs/telomere_step_a/RESULTS.md, A3, units with >= 5 ends):
+# unrelated 4- and 5-bp units in motif_found genomes were 8.5% and 8.0% polar, like 3-bp units
+# (5.9%); real 5- and 6-bp units (the genome's own motif) were 98.9% and 99.6% polar.
+# No real 4-bp reference exists in the BFD data, so the cut for 4 bp rests on the noise result.
+POLARITY_TEST_MAX_LEN = 5
+
+
+def is_short_unit(unit_len, n_ends, polarity):
+    """True when a de novo unit is gated out of ``denovo_found``.
+
+    Units of <= SHORT_UNIT_MAX bp are always gated. Units of 4-5 bp (up to POLARITY_TEST_MAX_LEN)
+    are gated unless they are found at >= POLARITY_MIN_ENDS ends with polarity >= POLARITY_MIN.
+    Longer units are never gated.
+    """
+    if unit_len <= SHORT_UNIT_MAX:
+        return True
+    if unit_len <= POLARITY_TEST_MAX_LEN:
+        return (n_ends < POLARITY_MIN_ENDS or not isinstance(polarity, float)
+                or polarity < POLARITY_MIN)
+    return False
 
 TRACT_COLUMNS = [
     "tract_id", "ASMID", "LOCUSTAG",
@@ -224,7 +245,24 @@ def load_denovo(tract_path):
         return {}
     status_row = rows[-1]
     cands = [r for r in rows[:-1] if r.get("status") == "candidate"]
+    # Candidates are listed by end count. The first one is the top unit, as before. When the
+    # first is gated as a short unit, a later candidate of >= 4 bp replaces it only if that
+    # candidate has >= POLARITY_MIN_ENDS ends and polarity >= POLARITY_MIN. Without this, a short
+    # unit at more ends hides a well-supported longer unit (52 genomes of 2,039 in the 2026-11-28
+    # check). Weak longer candidates (for example 2 ends, polarity 0.5) must not replace it:
+    # promoting any non-gated candidate moved 1,135 genomes, 1,083 of them on weak evidence.
     top = cands[0] if cands else None
+    if top is not None:
+        pol0 = top.get("polarity")
+        pol0 = float(pol0) if pol0 not in (None, "", "NA") else None
+        if is_short_unit(len(top["unit"]), parse_int(top["n_ends"]), pol0):
+            for r in cands[1:]:
+                pol = r.get("polarity")
+                pol = float(pol) if pol not in (None, "", "NA") else None
+                if (len(r["unit"]) > SHORT_UNIT_MAX and parse_int(r["n_ends"]) >= POLARITY_MIN_ENDS
+                        and pol is not None and pol >= POLARITY_MIN):
+                    top = r
+                    break
     return {
         "telomere_denovo_status": status_row.get("status", ""),
         "telomere_denovo_unit": top["unit"] if top else "",
@@ -242,13 +280,15 @@ def telomere_call(n_motif_tracts, denovo):
     """One label per genome from the two methods.
 
     motif_found          known-motif tract(s) found
-    denovo_found         de novo repeat unit of >= 4 bp at >= min_ends ends
-    short_unit_nonpolar  only a unit of <= 3 bp at >= 5 ends with polarity < 0.80;
-                         likely low-complexity sequence at contig ends
+    denovo_found         de novo repeat unit of >= 6 bp at >= min_ends ends, or of 4-5 bp
+                         at >= 5 ends with polarity >= 0.80. The top unit has the most
+                         ends; a gated top unit is replaced only by a unit of >= 4 bp at
+                         >= 5 ends with polarity >= 0.80.
+    short_unit_nonpolar  only gated units (<= 3 bp, or 4-5 bp failing the test above) at
+                         >= 5 ends with polarity < 0.80; likely low-complexity sequence
     short_unit_polar     only a unit of <= 3 bp at >= 5 ends with polarity >= 0.80;
                          unresolved (may be a microsatellite or a real repeat)
-    short_unit_few_ends  only a unit of <= 3 bp at < 5 ends; polarity is not
-                         informative
+    short_unit_few_ends  only gated units at < 5 ends; polarity is not informative
     strand_biased_only   strongly strand-biased ends, no fixed-period unit
     no_terminal_repeat   neither method found a terminal repeat
     ""                   de novo step did not run for this genome
@@ -260,10 +300,10 @@ def telomere_call(n_motif_tracts, denovo):
         return ""
     if status == "repeat_found":
         unit_len = denovo.get("telomere_denovo_unit_len") or 0
-        if unit_len > SHORT_UNIT_MAX:
-            return "denovo_found"
         pol = denovo.get("telomere_denovo_polarity")
         n_ends = denovo.get("telomere_denovo_n_ends") or 0
+        if not is_short_unit(unit_len, n_ends, pol):
+            return "denovo_found"
         if n_ends < POLARITY_MIN_ENDS or not isinstance(pol, float):
             return "short_unit_few_ends"
         return "short_unit_nonpolar" if pol < POLARITY_MIN else "short_unit_polar"
