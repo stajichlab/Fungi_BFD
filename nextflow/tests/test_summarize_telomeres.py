@@ -71,14 +71,16 @@ def call_for(tmp_path, asmid, cands):
     return st.telomere_call(0, d), d
 
 
-def test_is_short_unit_boundaries():
-    assert st.is_short_unit(3, 50, 1.0)          # <= 3 bp is always gated
-    assert st.is_short_unit(2, 50, 1.0)
-    assert not st.is_short_unit(4, 5, 0.80)      # 4 bp passes at 5 ends and polarity 0.80
-    assert st.is_short_unit(4, 4, 1.0)           # too few ends
-    assert st.is_short_unit(5, 8, 0.79)          # polarity below the minimum
-    assert st.is_short_unit(5, 8, None)          # polarity undefined
-    assert not st.is_short_unit(6, 2, 0.5)       # >= 6 bp is never gated
+def test_is_supported_unit_boundaries():
+    assert not st.is_supported_unit(3, 50, 1.0)      # <= 3 bp never passes
+    assert not st.is_supported_unit(2, 50, 1.0)
+    assert st.is_supported_unit(4, 5, 0.80)          # 4 bp passes at 5 ends and polarity 0.80
+    assert not st.is_supported_unit(4, 4, 1.0)       # too few ends
+    assert not st.is_supported_unit(5, 8, 0.79)      # polarity below the minimum
+    assert not st.is_supported_unit(5, 8, None)      # polarity undefined
+    assert st.is_supported_unit(6, 5, 0.8)
+    assert not st.is_supported_unit(6, 2, 1.0)       # units of every length need 5 ends
+    assert not st.is_supported_unit(21, 12, 0.5)     # and the polarity
 
 
 def test_short_unit_with_more_ends_does_not_hide_polar_longer_unit(tmp_path):
@@ -88,22 +90,34 @@ def test_short_unit_with_more_ends_does_not_hide_polar_longer_unit(tmp_path):
     assert d["telomere_denovo_n_ends"] == 5
 
 
-def test_only_gated_units_fall_back_to_first_candidate(tmp_path):
+def test_without_a_supported_unit_the_first_candidate_is_the_top_unit(tmp_path):
     call, d = call_for(tmp_path, "G", [("ATT", 30, 0.52), ("AGGT", 8, 0.5)])
     assert call == "short_unit_nonpolar"
     assert d["telomere_denovo_unit"] == "ATT"
+    call, d = call_for(tmp_path, "G2", [("AGGGTT", 6, 0.5), ("ATT", 5, 1.0), ("ACGGTTCA", 2, 1.0)])
+    assert call == "denovo_nonpolar" and d["telomere_denovo_unit"] == "AGGGTT"
 
 
-def test_four_and_five_bp_units_need_the_polarity_test(tmp_path):
+def test_units_of_4bp_or_more_need_5_ends_and_polarity(tmp_path):
     assert call_for(tmp_path, "A1", [("AGGT", 8, 1.0)])[0] == "denovo_found"
-    assert call_for(tmp_path, "A2", [("AGGT", 8, 0.5)])[0] == "short_unit_nonpolar"
-    assert call_for(tmp_path, "A3", [("AGGT", 3, 1.0)])[0] == "short_unit_few_ends"
-    assert call_for(tmp_path, "A4", [("AGGTT", 4, 1.0)])[0] == "short_unit_few_ends"
+    assert call_for(tmp_path, "A2", [("AGGT", 8, 0.5)])[0] == "denovo_nonpolar"
+    assert call_for(tmp_path, "A3", [("AGGT", 3, 1.0)])[0] == "denovo_few_ends"
+    assert call_for(tmp_path, "A4", [("AGGTT", 4, 1.0)])[0] == "denovo_few_ends"
     assert call_for(tmp_path, "A5", [("AGGTT", 5, 0.8)])[0] == "denovo_found"
+    assert call_for(tmp_path, "L1", [("AGGGTT", 2, 0.5)])[0] == "denovo_few_ends"
+    assert call_for(tmp_path, "L2", [("AGGGTT", 2, 1.0)])[0] == "denovo_few_ends"
+    assert call_for(tmp_path, "L3", [("AGGGTT", 4, 1.0)])[0] == "denovo_few_ends"
+    assert call_for(tmp_path, "L4", [("AGGGTT", 5, 0.79)])[0] == "denovo_nonpolar"
+    assert call_for(tmp_path, "L5", [("AGGGTT", 5, 0.8)])[0] == "denovo_found"
+    assert call_for(tmp_path, "L6", [("AATGTTGACCCTAATGTTGAC", 12, 0.5)])[0] == "denovo_nonpolar"
+    assert call_for(tmp_path, "L7", [("ACGT", 12, "NA")])[0] == "denovo_nonpolar"   # palindromic: no orientation
 
 
-def test_six_bp_and_longer_units_are_not_gated(tmp_path):
-    assert call_for(tmp_path, "L6", [("AGGGTT", 2, 0.5)])[0] == "denovo_found"
+def test_short_units_keep_their_classes(tmp_path):
+    assert call_for(tmp_path, "S1", [("ATT", 8, 1.0)])[0] == "short_unit_polar"
+    assert call_for(tmp_path, "S2", [("ATT", 8, 0.5)])[0] == "short_unit_nonpolar"
+    assert call_for(tmp_path, "S3", [("ATT", 4, 1.0)])[0] == "short_unit_few_ends"
+    assert call_for(tmp_path, "S4", [("AT", 8, "NA")])[0] == "short_unit_few_ends"
 
 
 def test_motif_still_wins_over_gated_unit(tmp_path):
@@ -111,7 +125,7 @@ def test_motif_still_wins_over_gated_unit(tmp_path):
     assert st.telomere_call(3, st.load_denovo(tract_path(tmp_path, "M"))) == "motif_found"
 
 
-def test_weak_longer_unit_does_not_replace_gated_top_unit(tmp_path):
+def test_weak_longer_unit_does_not_replace_the_top_unit(tmp_path):
     call, d = call_for(tmp_path, "W", [("ATT", 30, 0.52), ("AGGGTT", 2, 0.5)])
     assert call == "short_unit_nonpolar"
     assert d["telomere_denovo_unit"] == "ATT"
@@ -120,4 +134,7 @@ def test_weak_longer_unit_does_not_replace_gated_top_unit(tmp_path):
     assert call == "short_unit_nonpolar" and d["telomere_denovo_unit"] == "ATT"
     # Enough ends and polarity: promoted.
     call, d = call_for(tmp_path, "W3", [("ATT", 30, 0.52), ("AGGGTT", 5, 0.8)])
+    assert call == "denovo_found" and d["telomere_denovo_unit"] == "AGGGTT"
+    # A long non-polar unit at more ends does not hide a supported unit either.
+    call, d = call_for(tmp_path, "W4", [("AATGTTGACCCTAATGTTGAC", 12, 0.5), ("AGGGTT", 6, 1.0)])
     assert call == "denovo_found" and d["telomere_denovo_unit"] == "AGGGTT"
