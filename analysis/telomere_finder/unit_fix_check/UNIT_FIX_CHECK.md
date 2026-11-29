@@ -28,3 +28,18 @@ for the 9,671 genomes. They are in the AAFTF path above and can be made again wi
 - 35 selected genomes had no FASTA in `input/dna`; their old finder result was used.
 - The recall check uses the motif tract as reference. It is not a curated truth set.
 - The motif search was not changed and not rerun.
+
+## After the pipeline rerun
+
+`compare_after_rerun.py` compares the merged `telomere_summary` with the predicted call for each genome
+(`outputs/call_rule3.tsv.gz`). Expected differences are listed in the script.
+
+Rerun steps (see `TIDK_COMPARISON.md` for the earlier rerun of the same kind):
+
+1. Wait until no Nextflow run with `run_telomeres: true` is live on `Fungi_BFD_runs/results`.
+2. Move the store aside: `mv results/genome_stats/telomeres_v2 results/genome_stats/telomeres_v2.pre_unit_fix_<date>`.
+   `BATCH_TELOMERES` uses `storeDir`, so a genome with files in the store is not run again.
+3. Test: `N_TEST=20 FORCE=1 sbatch --time 04:00:00 rebuild_telomeres.sh run` with `WORKTREE` set to a checkout
+   that has this change. Then all genomes: `FORCE=1 sbatch rebuild_telomeres.sh run`.
+4. Merge: `FORCE=1 sbatch --time 1-00:00:00 rebuild_telomeres.sh merge`, then the dashboard database build.
+5. Run `compare_after_rerun.py`.
