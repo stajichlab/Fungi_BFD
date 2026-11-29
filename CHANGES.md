@@ -566,8 +566,8 @@ Stats from before and after this change are not comparable.
 
 Branch `telomere-balanced-unit-kmer-strand` (worktree `Fungi_BFD_wt_telomere_canonical`), stacked on
 `telomere-gate-top-unit`. Not run in the pipeline. The same rules are in AAFTF `aaftf/telomere.py`
-(branch `feature/telomere-detection`). Evidence: AAFTF `docs/telomere_step_a/unit_fix_check/results/`
-(`analysis.txt`, `analysis_rule3.txt`).
+(branch `feature/telomere-detection`). Evidence: `analysis/telomere_finder/unit_fix_check/` (`UNIT_FIX_CHECK.md`, `outputs/analysis.txt`,
+`outputs/analysis_rule3.txt`).
 
 ## Finder fixes (`nextflow/bin/denovo_telomere_repeats.py`)
 

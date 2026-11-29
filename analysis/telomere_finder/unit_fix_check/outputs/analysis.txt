@@ -1,0 +1,102 @@
+genomes with stored de novo table 23579 | selected for rerun 9706 with fasta 9671 | rerun done 9671
+selected but not rerun (no FASTA found): old finder result is used for them: 35
+
+== 1. k-mer fallback ends: bases covered per strand ==
+k-mer fallback ends 3077 in genomes 1174
+  one strand only	3008
+  both strands present, one larger	61
+    of these: minority share >= 25%	15
+  palindromic unit (no orientation)	8
+
+genomes scored 23578 | production call reproduced by old finder + old gate: 23578
+
+== 2a. gate only (old finder): production -> gate ==
+  denovo_found	short_unit_few_ends	364
+  short_unit_nonpolar	denovo_found	75
+  denovo_found	short_unit_nonpolar	64
+  short_unit_polar	denovo_found	7
+  short_unit_few_ends	denovo_found	1
+  changed: 511
+
+== 2b. finder fixes only (old gate) ==
+  short_unit_polar	short_unit_nonpolar	240
+  short_unit_few_ends	short_unit_nonpolar	36
+  no_terminal_repeat	denovo_found	34
+  denovo_found	short_unit_few_ends	27
+  strand_biased_only	denovo_found	18
+  short_unit_few_ends	denovo_found	17
+  strand_biased_only	short_unit_few_ends	14
+  denovo_found	short_unit_nonpolar	12
+  no_terminal_repeat	short_unit_few_ends	7
+  short_unit_few_ends	short_unit_polar	6
+  short_unit_polar	denovo_found	2
+  changed: 413
+
+== 2c. finder fixes on top of the gate ==
+  short_unit_polar	short_unit_nonpolar	235
+  short_unit_few_ends	short_unit_nonpolar	37
+  no_terminal_repeat	denovo_found	34
+  denovo_found	short_unit_few_ends	22
+  denovo_found	short_unit_nonpolar	20
+  short_unit_few_ends	denovo_found	20
+  strand_biased_only	denovo_found	17
+  strand_biased_only	short_unit_few_ends	15
+  no_terminal_repeat	short_unit_few_ends	7
+  short_unit_few_ends	short_unit_polar	6
+  short_unit_polar	denovo_found	2
+  short_unit_nonpolar	denovo_found	2
+  denovo_found	short_unit_polar	1
+  changed: 418
+
+== 2d. production -> both ==
+  denovo_found	short_unit_few_ends	379
+  short_unit_polar	short_unit_nonpolar	235
+  denovo_found	short_unit_nonpolar	80
+  short_unit_nonpolar	denovo_found	72
+  short_unit_few_ends	short_unit_nonpolar	36
+  no_terminal_repeat	denovo_found	34
+  strand_biased_only	denovo_found	17
+  short_unit_few_ends	denovo_found	15
+  strand_biased_only	short_unit_few_ends	15
+  short_unit_polar	denovo_found	8
+  no_terminal_repeat	short_unit_few_ends	7
+  short_unit_few_ends	short_unit_polar	6
+  changed: 904
+  calls old_old: [('motif_found', 12191), ('denovo_found', 4482), ('no_terminal_repeat', 3676), ('strand_biased_only', 1190), ('short_unit_few_ends', 1016), ('short_unit_nonpolar', 736), ('short_unit_polar', 287)]
+  calls old_gate: [('motif_found', 12191), ('denovo_found', 4137), ('no_terminal_repeat', 3676), ('short_unit_few_ends', 1379), ('strand_biased_only', 1190), ('short_unit_nonpolar', 725), ('short_unit_polar', 280)]
+  calls fix_old: [('motif_found', 12191), ('denovo_found', 4514), ('no_terminal_repeat', 3635), ('strand_biased_only', 1158), ('short_unit_nonpolar', 1024), ('short_unit_few_ends', 1005), ('short_unit_polar', 51)]
+  calls fix_gate: [('motif_found', 12191), ('denovo_found', 4169), ('no_terminal_repeat', 3635), ('short_unit_few_ends', 1360), ('strand_biased_only', 1158), ('short_unit_nonpolar', 1015), ('short_unit_polar', 50)]
+
+== 3. production call without a unit -> denovo_found, finder fixes + old gate: 52 genomes ==
+  unit length: [(4, 1), (6, 20), (8, 2), (10, 1), (12, 8), (14, 4), (18, 9), (20, 1), (24, 1), (26, 1), (32, 1), (36, 3)]
+  (ends, polarity): [((2, 0.5), 52)]
+   {'ends on different scaffolds': 49, '  shortest scaffold with the unit < 100 kb': 38, 'both ends on one scaffold': 3}
+
+== 3. production call without a unit -> denovo_found, finder fixes + gate: 51 genomes ==
+  unit length: [(6, 20), (8, 2), (10, 1), (12, 8), (14, 4), (18, 9), (20, 1), (24, 1), (26, 1), (32, 1), (36, 3)]
+  (ends, polarity): [((2, 0.5), 51)]
+   {'ends on different scaffolds': 48, '  shortest scaffold with the unit < 100 kb': 37, 'both ends on one scaffold': 3}
+
+== 4. denovo_found, state old_old: 4482 genomes ==
+  ends 2: {'<0.6': 1286, '0.6-0.8': 0, '>=0.8': 802, 'NA': 0}
+  ends 3-4: {'<0.6': 119, '0.6-0.8': 309, '>=0.8': 609, 'NA': 0}
+  ends 5-9: {'<0.6': 62, '0.6-0.8': 69, '>=0.8': 681, 'NA': 0}
+  ends >=10: {'<0.6': 69, '0.6-0.8': 43, '>=0.8': 433, 'NA': 0}
+  unit 4-5 bp: {'<0.6': 241, '0.6-0.8': 151, '>=0.8': 92, 'NA': 0}
+  unit 6 bp: {'<0.6': 196, '0.6-0.8': 57, '>=0.8': 213, 'NA': 0}
+  unit 7-8 bp: {'<0.6': 168, '0.6-0.8': 45, '>=0.8': 326, 'NA': 0}
+  unit 9-12 bp: {'<0.6': 411, '0.6-0.8': 69, '>=0.8': 168, 'NA': 0}
+  unit >=13 bp: {'<0.6': 520, '0.6-0.8': 99, '>=0.8': 1726, 'NA': 0}
+  >= 5 ends and polarity >= 0.8: 1114 | polarity < 0.8: 1957 | 2 ends at polarity 0.5: 1286
+
+== 4. denovo_found, state fix_gate: 4169 genomes ==
+  ends 2: {'<0.6': 1184, '0.6-0.8': 0, '>=0.8': 763, 'NA': 0}
+  ends 3-4: {'<0.6': 72, '0.6-0.8': 187, '>=0.8': 598, 'NA': 0}
+  ends 5-9: {'<0.6': 42, '0.6-0.8': 41, '>=0.8': 760, 'NA': 0}
+  ends >=10: {'<0.6': 38, '0.6-0.8': 24, '>=0.8': 460, 'NA': 0}
+  unit 4-5 bp: {'<0.6': 0, '0.6-0.8': 0, '>=0.8': 56, 'NA': 0}
+  unit 6 bp: {'<0.6': 220, '0.6-0.8': 57, '>=0.8': 238, 'NA': 0}
+  unit 7-8 bp: {'<0.6': 172, '0.6-0.8': 37, '>=0.8': 344, 'NA': 0}
+  unit 9-12 bp: {'<0.6': 423, '0.6-0.8': 61, '>=0.8': 188, 'NA': 0}
+  unit >=13 bp: {'<0.6': 521, '0.6-0.8': 97, '>=0.8': 1755, 'NA': 0}
+  >= 5 ends and polarity >= 0.8: 1220 | polarity < 0.8: 1588 | 2 ends at polarity 0.5: 1184

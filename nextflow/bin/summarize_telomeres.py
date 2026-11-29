@@ -65,7 +65,7 @@ POLARITY_MIN = 0.80
 POLARITY_MIN_ENDS = 5
 # A unit of any length is a de novo call only with POLARITY_MIN_ENDS ends and POLARITY_MIN
 # polarity. Measured 2026-11-28 on 23,578 genomes, after the unit-label fix in
-# denovo_telomere_repeats.py (AAFTF docs/telomere_step_a/unit_fix_check/results):
+# denovo_telomere_repeats.py (analysis/telomere_finder/unit_fix_check):
 # of 4,169 genomes called denovo_found without this test, 1,184 had the unit at 2 ends in
 # opposite orientations and 1,588 had polarity < 0.80. Earlier (step A3) unrelated 4- and 5-bp
 # units in motif_found genomes were 8.5% and 8.0% polar, the genome's own motif unit 99%.

@@ -1,0 +1,38 @@
+genomes 23578
+calls, new rule: [('motif_found', 12191), ('no_terminal_repeat', 3635), ('denovo_few_ends', 3160), ('denovo_found', 1246), ('strand_biased_only', 1158), ('short_unit_few_ends', 1004), ('short_unit_nonpolar', 944), ('denovo_nonpolar', 190), ('short_unit_polar', 50)]
+
+fixes + 26e5ceb gate -> new rule:
+  denovo_found	denovo_few_ends	2804
+  short_unit_few_ends	denovo_few_ends	356
+  denovo_found	denovo_nonpolar	119
+  short_unit_nonpolar	denovo_nonpolar	71
+  changed: 3350
+
+production -> new rule:
+  denovo_found	denovo_few_ends	3092
+  short_unit_polar	short_unit_nonpolar	235
+  denovo_found	denovo_nonpolar	187
+  short_unit_nonpolar	denovo_found	72
+  short_unit_few_ends	short_unit_nonpolar	36
+  no_terminal_repeat	denovo_few_ends	34
+  denovo_found	short_unit_few_ends	27
+  strand_biased_only	denovo_few_ends	18
+  strand_biased_only	short_unit_few_ends	14
+  short_unit_few_ends	denovo_few_ends	14
+  denovo_found	short_unit_nonpolar	9
+  no_terminal_repeat	short_unit_few_ends	7
+  short_unit_few_ends	short_unit_polar	6
+  short_unit_polar	denovo_found	6
+  short_unit_few_ends	denovo_nonpolar	3
+  short_unit_polar	denovo_few_ends	2
+  short_unit_few_ends	denovo_found	1
+  changed: 3763
+
+== recall check: de novo call alone in the 12,191 motif_found genomes (motif tract = reference) ==
+  new rule: [('denovo_found', 6181), ('denovo_few_ends', 3126), ('no_terminal_repeat', 1060), ('short_unit_nonpolar', 678), ('short_unit_few_ends', 660), ('strand_biased_only', 264), ('denovo_nonpolar', 182), ('short_unit_polar', 40)]
+  26e5ceb gate: see below
+  26e5ceb gate: [('denovo_found', 9135), ('no_terminal_repeat', 1060), ('short_unit_few_ends', 941), ('short_unit_nonpolar', 751), ('strand_biased_only', 264), ('short_unit_polar', 40)]
+  motif terminal tracts 1-1: genomes 2095 [('denovo_few_ends', 679), ('no_terminal_repeat', 563), ('short_unit_few_ends', 280), ('short_unit_nonpolar', 250), ('strand_biased_only', 184), ('denovo_found', 69), ('denovo_nonpolar', 59), ('short_unit_polar', 11)]
+  motif terminal tracts 2-4: genomes 2664 [('denovo_few_ends', 1454), ('no_terminal_repeat', 344), ('short_unit_few_ends', 289), ('short_unit_nonpolar', 266), ('denovo_found', 152), ('strand_biased_only', 70), ('denovo_nonpolar', 70), ('short_unit_polar', 19)]
+  motif terminal tracts 5-9: genomes 2652 [('denovo_found', 1483), ('denovo_few_ends', 806), ('short_unit_nonpolar', 120), ('no_terminal_repeat', 108), ('short_unit_few_ends', 77), ('denovo_nonpolar', 39), ('strand_biased_only', 10), ('short_unit_polar', 9)]
+  motif terminal tracts 10-+: genomes 4780 [('denovo_found', 4477), ('denovo_few_ends', 187), ('no_terminal_repeat', 45), ('short_unit_nonpolar', 42), ('short_unit_few_ends', 14), ('denovo_nonpolar', 14), ('short_unit_polar', 1)]
