@@ -1,0 +1,2 @@
+genomes 23578 BFD code == analysis 23578
+[('motif_found', 12191), ('no_terminal_repeat', 3635), ('denovo_few_ends', 3160), ('denovo_found', 1246), ('strand_biased_only', 1158), ('short_unit_few_ends', 1004), ('short_unit_nonpolar', 944), ('denovo_nonpolar', 190), ('short_unit_polar', 50)]

@@ -518,3 +518,96 @@ batched `BATCH_TELOMERES`, `telomere_batch_size = 100`, store `telomeres_v2/`).
   tasks (7, 7, 6 genomes; 52.7 s, 2 m 5 s, 8 m 7 s), 0 failed. All 20
   `telomeres.tsv.gz` files are byte-identical (gzip bytes and content) to the
   `FIND_TELOMERES` outputs in `results/genome_stats/telomeres/` from the same code.
+
+---
+
+# `main` — 2026-11-28: telomere short-unit gate (top-unit rule, polarity test for 4-5 bp)
+
+Branch `telomere-gate-top-unit` (worktree `Fungi_BFD_wt_telomere_gate`). Not committed, not run in the pipeline.
+Evidence: AAFTF `docs/telomere_step_a/RESULTS.md` (A3), impact check `results/a6.txt`.
+
+## Changes (`nextflow/bin/summarize_telomeres.py`)
+
+- **A gated top unit is replaced by a longer one only with evidence.** If the first candidate (most ends)
+  is a gated short unit, the first later candidate of >= 4 bp with >= 5 ends and polarity >= 0.80 becomes the
+  top unit. Before, 83 genomes labelled `short_unit_*` had such a candidate (A3). A first version that
+  replaced the top unit with any non-gated candidate moved 1,135 genomes, 1,083 of them on weak
+  evidence (2-4 ends or polarity < 0.80), so it was narrowed (`results/a6_first_variant_promote_any.txt`).
+- **Units of 4 and 5 bp need the polarity test** (`POLARITY_TEST_MAX_LEN = 5`, new `is_short_unit()`):
+  `denovo_found` only at >= 5 ends with polarity >= 0.80, else a `short_unit_*` class. Basis: unrelated 4- and
+  5-bp units were 8.5% and 8.0% polar (units with >= 5 ends), like 3-bp units (5.9%); the genome's own 5- and 6-bp
+  motif units were 98.9% and 99.6% polar. No real 4-bp unit exists in the BFD data to confirm the 4-bp cut.
+- 8 new tests in `nextflow/tests/test_summarize_telomeres.py` (9 pass).
+
+## Measured effect on the merged 2026-11-20 data (23,578 genomes)
+
+The old logic reproduces the merged table exactly (0 differ). The new logic changes 511 calls:
+
+| Change | Genomes |
+|---|---|
+| `short_unit_nonpolar` -> `denovo_found` | 75 |
+| `short_unit_polar` -> `denovo_found` | 7 |
+| `short_unit_few_ends` -> `denovo_found` | 1 |
+| `denovo_found` -> `short_unit_few_ends` | 364 |
+| `denovo_found` -> `short_unit_nonpolar` | 64 |
+
+`denovo_found` goes from 4,482 to 4,137. `motif_found` (12,191), `strand_biased_only` and `no_terminal_repeat` do not change.
+
+## To apply
+
+The merged tables are unchanged. `telomere_call` is computed in `MERGE_TELOMERES`, so the tables need a merge
+(`force_merges: MERGE_TELOMERES`, as in `params_merge_telomeres_only.yaml`), then a DuckDB rebuild. No finder
+re-run is needed: the gate reads the existing per-genome files. Do not run it during a live Nextflow run.
+Stats from before and after this change are not comparable.
+
+---
+
+# `main` — 2026-11-28: telomere de novo fixes and polarity test for units of every length
+
+Branch `telomere-balanced-unit-kmer-strand` (worktree `Fungi_BFD_wt_telomere_canonical`), stacked on
+`telomere-gate-top-unit`. Not run in the pipeline. The same rules are in AAFTF `aaftf/telomere.py`
+(branch `feature/telomere-detection`). Evidence: `analysis/telomere_finder/unit_fix_check/` (`UNIT_FIX_CHECK.md`, `outputs/analysis.txt`,
+`outputs/analysis_rule3.txt`).
+
+## Finder fixes (`nextflow/bin/denovo_telomere_repeats.py`)
+
+- **One label for a strand-balanced unit.** `canonical()` gave a unit with equal G+T and C+A counts
+  (`CT`/`AG`, `TTAGGGTCAACA`, `CCTT`/`AAGG`) a different label on each strand. The ends were split into two
+  units and the polarity was 1.0 by construction. The unit now gets the minimum rotation of both strands
+  (`AATGTTGACCCT` is now `AACATTAGGGTC`; `CT` is now `AG`).
+- **Strand for the k-mer fallback.** `detect_kmer_runs()` returned the canonical unit, so a fallback end always
+  counted as one orientation. It now returns the unit in the strand that covers more bases. Of 3,077 fallback
+  ends, 3,008 have runs of one strand only, 61 of both strands, 0 are ties.
+
+## Gate (`nextflow/bin/summarize_telomeres.py`), replaces the 4-5 bp rule above
+
+- `denovo_found` now needs a unit of >= 4 bp at >= 5 ends with polarity >= 0.80, for every unit length
+  (`is_supported_unit()` replaces `is_short_unit()`; `POLARITY_TEST_MAX_LEN` is removed).
+- New classes for a unit of >= 4 bp that fails: `denovo_few_ends` (< 5 ends) and `denovo_nonpolar`
+  (>= 5 ends, polarity < 0.80 or no orientation). The `short_unit_*` classes are again for units of <= 3 bp only.
+- The top unit is the first candidate that passes the test; without one, the candidate at the most ends.
+- Basis: with the fixes and the 4-5 bp gate, 4,169 genomes were `denovo_found`; 1,184 of them had the unit at
+  2 ends in opposite orientations and 1,588 had polarity < 0.80.
+
+## Measured effect (23,578 genomes; fixed finder rerun on the 9,671 genomes it can change)
+
+| Call | Production | New |
+|---|---|---|
+| `motif_found` | 12,191 | 12,191 |
+| `denovo_found` | 4,482 | 1,246 |
+| `denovo_few_ends` | - | 3,160 |
+| `denovo_nonpolar` | - | 190 |
+| `no_terminal_repeat` | 3,676 | 3,635 |
+| `strand_biased_only` | 1,190 | 1,158 |
+| `short_unit_few_ends` | 1,016 | 1,004 |
+| `short_unit_nonpolar` | 736 | 944 |
+| `short_unit_polar` | 287 | 50 |
+
+Cost, measured with the motif tract as reference: the de novo call alone in the 12,191 `motif_found` genomes is
+`denovo_found` in 6,181 and `denovo_few_ends` in 3,126 (4,477 of the 4,780 genomes with >= 10 terminal motif
+tracts are `denovo_found`).
+
+## To apply
+
+Both steps must run again: the de novo finder (labels and polarity change) and `MERGE_TELOMERES`. The stored
+`telomere_denovo*.tsv` files have the old labels. Stats from before and after are not comparable.

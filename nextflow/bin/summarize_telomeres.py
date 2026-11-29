@@ -63,6 +63,23 @@ SHORT_UNIT_MAX = 3
 # least POLARITY_MIN_ENDS ends, a short unit is treated as non-polar.
 POLARITY_MIN = 0.80
 POLARITY_MIN_ENDS = 5
+# A unit of any length is a de novo call only with POLARITY_MIN_ENDS ends and POLARITY_MIN
+# polarity. Measured 2026-11-28 on 23,578 genomes, after the unit-label fix in
+# denovo_telomere_repeats.py (analysis/telomere_finder/unit_fix_check):
+# of 4,169 genomes called denovo_found without this test, 1,184 had the unit at 2 ends in
+# opposite orientations and 1,588 had polarity < 0.80. Earlier (step A3) unrelated 4- and 5-bp
+# units in motif_found genomes were 8.5% and 8.0% polar, the genome's own motif unit 99%.
+
+
+def is_supported_unit(unit_len, n_ends, polarity):
+    """True when a de novo unit has the evidence for ``denovo_found``.
+
+    The unit must be longer than SHORT_UNIT_MAX bp, at >= POLARITY_MIN_ENDS ends, with
+    polarity >= POLARITY_MIN.
+    """
+    return (unit_len > SHORT_UNIT_MAX and n_ends >= POLARITY_MIN_ENDS
+            and isinstance(polarity, float) and polarity >= POLARITY_MIN)
+
 
 TRACT_COLUMNS = [
     "tract_id", "ASMID", "LOCUSTAG",
@@ -224,7 +241,16 @@ def load_denovo(tract_path):
         return {}
     status_row = rows[-1]
     cands = [r for r in rows[:-1] if r.get("status") == "candidate"]
-    top = cands[0] if cands else None
+    # Candidates are listed by end count. The top unit is the first candidate that passes
+    # is_supported_unit(); without one it is the first candidate (most ends). So a unit at
+    # more ends (a short unit, or a longer non-polar one) does not hide a well-supported
+    # unit, and a weak candidate (for example 2 ends, polarity 0.5) never replaces the first.
+    def _pol(r):
+        pol = r.get("polarity")
+        return float(pol) if pol not in (None, "", "NA") else None
+    top = next((r for r in cands
+                if is_supported_unit(len(r["unit"]), parse_int(r["n_ends"]), _pol(r))),
+               cands[0] if cands else None)
     return {
         "telomere_denovo_status": status_row.get("status", ""),
         "telomere_denovo_unit": top["unit"] if top else "",
@@ -242,13 +268,17 @@ def telomere_call(n_motif_tracts, denovo):
     """One label per genome from the two methods.
 
     motif_found          known-motif tract(s) found
-    denovo_found         de novo repeat unit of >= 4 bp at >= min_ends ends
+    denovo_found         de novo repeat unit of >= 4 bp at >= 5 ends with polarity >= 0.80
+    denovo_few_ends      only a unit of >= 4 bp at < 5 ends; weak evidence, polarity is
+                         not informative
+    denovo_nonpolar      only a unit of >= 4 bp at >= 5 ends with polarity < 0.80 (or no
+                         defined orientation); not the pattern of a telomere
     short_unit_nonpolar  only a unit of <= 3 bp at >= 5 ends with polarity < 0.80;
                          likely low-complexity sequence at contig ends
     short_unit_polar     only a unit of <= 3 bp at >= 5 ends with polarity >= 0.80;
                          unresolved (may be a microsatellite or a real repeat)
-    short_unit_few_ends  only a unit of <= 3 bp at < 5 ends; polarity is not
-                         informative
+    short_unit_few_ends  only a unit of <= 3 bp at < 5 ends or with no defined
+                         orientation; polarity is not informative
     strand_biased_only   strongly strand-biased ends, no fixed-period unit
     no_terminal_repeat   neither method found a terminal repeat
     ""                   de novo step did not run for this genome
@@ -260,10 +290,14 @@ def telomere_call(n_motif_tracts, denovo):
         return ""
     if status == "repeat_found":
         unit_len = denovo.get("telomere_denovo_unit_len") or 0
-        if unit_len > SHORT_UNIT_MAX:
-            return "denovo_found"
         pol = denovo.get("telomere_denovo_polarity")
         n_ends = denovo.get("telomere_denovo_n_ends") or 0
+        if is_supported_unit(unit_len, n_ends, pol):
+            return "denovo_found"
+        if unit_len > SHORT_UNIT_MAX:
+            if n_ends < POLARITY_MIN_ENDS:
+                return "denovo_few_ends"
+            return "denovo_nonpolar"
         if n_ends < POLARITY_MIN_ENDS or not isinstance(pol, float):
             return "short_unit_few_ends"
         return "short_unit_nonpolar" if pol < POLARITY_MIN else "short_unit_polar"

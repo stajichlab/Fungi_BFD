@@ -55,11 +55,18 @@ def primitive(u: str) -> str:
 
 
 def canonical(u: str) -> str:
-    """G-rich strand, minimum rotation. TTAGGG and CCCTAA give the same label."""
+    """G-rich strand, minimum rotation. TTAGGG and CCCTAA give the same label.
+
+    A unit with equal G+T and C+A counts (CT, TTAGGGTCAACA) has no G-rich
+    strand: it gets the minimum rotation of both strands, so the label does
+    not depend on the strand that was read.
+    """
     def gt_minus_ca(x):
         return sum(c in "GT" for c in x) - sum(c in "CA" for c in x)
-    s = rc(u) if gt_minus_ca(rc(u)) > gt_minus_ca(u) else u
-    return min(s[i:] + s[:i] for i in range(len(s)))
+    r = rc(u)
+    diff = gt_minus_ca(u) - gt_minus_ca(r)
+    strands = (u,) if diff > 0 else (r,) if diff < 0 else (u, r)
+    return min(s[i:] + s[:i] for s in strands for i in range(len(s)))
 
 
 def _rotations(u: str) -> set:
@@ -182,7 +189,10 @@ def detect_kmer_runs(seq: str, kmin: int, kmax: int, tol: int,
     (>= ``min_copies`` copies) of one unit and its rotations/strand, and return
     the unit with the highest coverage when it is >= ``min_cover`` and the
     first run starts within ``tol`` bp of the edge.
-    Returns (period, start, end, unit, coverage) or None.
+    Returns (period, start, end, unit, coverage) or None. The unit is the
+    canonical unit when the runs that read as its strand cover at least as many
+    bases as the runs of the other strand, else its reverse complement, so
+    orientation() and polarity() work as for periodic tracts.
     """
     head = seq[:span + tol]
     best = None
@@ -191,6 +201,7 @@ def detect_kmer_runs(seq: str, kmin: int, kmax: int, tol: int,
         cover = defaultdict(int)
         first = {}
         last = {}
+        reverse = defaultdict(int)
         for m in pat.finditer(head):
             unit = primitive(m.group(1))
             if len(unit) < min_unit or len(set(unit)) < 2:
@@ -199,15 +210,18 @@ def detect_kmer_runs(seq: str, kmin: int, kmax: int, tol: int,
             lo, hi = m.start(), min(m.end(), span)
             if hi > lo:
                 cover[cu] += hi - lo
+                if orientation(unit, cu) == "rev":
+                    reverse[cu] += hi - lo
             first.setdefault(cu, m.start())
             last[cu] = m.end()
         for cu, c in cover.items():
             if first[cu] <= tol and (best is None or c > best[0]):
-                best = (c, cu, first[cu], last[cu])
+                observed = rc(cu) if 2 * reverse[cu] > c else cu
+                best = (c, observed, first[cu], last[cu])
     if best is None or best[0] / span < min_cover:
         return None
-    c, cu, start, end = best
-    return len(cu), start, end, cu, round(c / span, 3)
+    c, observed, start, end = best
+    return len(observed), start, end, observed, round(c / span, 3)
 
 
 def main(argv=None):

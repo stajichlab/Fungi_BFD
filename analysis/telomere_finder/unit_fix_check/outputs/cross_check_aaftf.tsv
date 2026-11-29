@@ -1,0 +1,161 @@
+asmid	prod_call	bfd_call	bfd_unit	bfd_ends	bfd_pol	aaftf_call	aaftf_unit	aaftf_ends	aaftf_pol	same
+GCA_014673535.1_ASM1467353v1	denovo_found	denovo_few_ends	AGGTGGTGTCTGGGTTTTCTT	3	1.000	denovo_few_ends	AGGTGGTGTCTGGGTTTTCTT	3	1.000	True
+GCF_016906535.1_ASM1690653v1	motif_found	denovo	AGGTT	28	1.000	denovo	AGGTT	28	1.000	True
+GCA_029607795.1_ASM2960779v1	motif_found	denovo	AGGGTT	12	1.000	denovo	AGGGTT	12	1.000	True
+GCA_059330365.1_NE20v1	motif_found	denovo	AGGGTT	12	1.000	denovo	AGGGTT	12	1.000	True
+GCA_059631705.1_ASM5963170v1	motif_found	denovo	AGGGTT	30	1.000	denovo	AGGGTT	30	1.000	True
+GCF_002926055.2_CanHae_1.0	denovo_found	denovo	AGGTGTCTGGGTTTTCTT	13	1.000	denovo	AGGTGTCTGGGTTTTCTT	13	1.000	True
+GCF_033458365.1_Neuhi1	motif_found	denovo	AGGGTT	7	1.000	denovo	AGGGTT	7	1.000	True
+GCA_036971675.1_ASM3697167v1	motif_found	denovo	AGGTT	14	1.000	denovo	AGGTT	14	1.000	True
+GCA_022828445.1_ASM2282844v1	motif_found	none		0		none		0		True
+GCA_022023595.1_ASM2202359v1	denovo_found	denovo	AGGGAGGTATGGATGTTTCTT	14	1.000	denovo	AGGGAGGTATGGATGTTTCTT	14	1.000	True
+GCA_022607105.2_P94-24	motif_found	denovo	AGGGTT	45	1.000	denovo	AGGGTT	45	1.000	True
+GCA_033807695.1_ASM3380769v1	motif_found	denovo	AGGGTT	18	1.000	denovo	AGGGTT	18	1.000	True
+GCA_021199905.1_ASM2119990v1	motif_found	none		0		none		0		True
+GCA_028828255.1_ASM2882825v1	motif_found	denovo_few_ends	AGGGCTT	2	1.000	denovo_few_ends	AGGGCTT	2	1.000	True
+GCA_055797575.1_ASM5579757v1	motif_found	denovo	AGGGTT	11	1.000	denovo	AGGGTT	11	1.000	True
+GCA_041438215.1_C.albicans_101_alt1.0	denovo_found	denovo	AACTTCTTGGTGTACGGATGTCT	15	1.000	denovo	AACTTCTTGGTGTACGGATGTCT	15	1.000	True
+GCA_056825315.1_ASM5682531v1	motif_found	denovo	AGGGTT	10	1.000	denovo	AGGGTT	10	1.000	True
+GCF_028827165.1_ASM2882716v1	no_terminal_repeat	none		0		none		0		True
+GCA_911649645.1_wengan_M_CN63	no_terminal_repeat	none		0		none		0		True
+GCA_029581985.1_ASM2958198v1	denovo_found	denovo_few_ends	AGGGTGAGTAGGTGTT	3	1.000	denovo_few_ends	AGGGTGAGTAGGTGTT	3	1.000	True
+GCA_056632915.1_ASM5663291v1	motif_found	denovo	AGGGGGTT	6	1.000	denovo	AGGGGGTT	6	1.000	True
+GCA_051997475.1_ASM5199747v1	motif_found	denovo	AGGGTT	13	1.000	denovo	AGGGTT	13	1.000	True
+GCA_022457085.1_ASM2245708v1	denovo_found	denovo	AGGGAGGTATGGATGTTTCTT	13	1.000	denovo	AGGGAGGTATGGATGTTTCTT	13	1.000	True
+GCF_020744255.1_Mictri1	motif_found	denovo	AGGGTT	8	1.000	denovo	AGGGTT	8	1.000	True
+GCA_023079145.1_ASM2307914v1	motif_found	denovo	AGGATT	14	1.000	denovo	AGGATT	14	1.000	True
+GCA_050495735.1_Tpan_genome	motif_found	denovo	AGGGTT	28	1.000	denovo	AGGGTT	28	1.000	True
+GCA_059628585.1_ASM5962858v1	motif_found	denovo	AGGCTTAGGGTT	13	1.000	denovo	AGGCTTAGGGTT	13	1.000	True
+GCF_051103115.1_ASM5110311v1	motif_found	denovo	AGGGTT	14	1.000	denovo	AGGGTT	14	1.000	True
+GCA_059050905.1_ASM5905090v1	motif_found	none		0		none		0		True
+GCF_003426965.1_ASM342696v1	motif_found	denovo_few_ends	AACATAAGGGTGTGGAT	2	1.000	denovo_few_ends	AACATAAGGGTGTGGAT	2	1.000	True
+GCF_014466165.1_ASM1446616v1	motif_found	denovo	AGGGTT	13	1.000	denovo	AGGGTT	13	1.000	True
+GCA_047301815.1_ASM4730181v1	motif_found	none		0		none		0		True
+GCA_029298705.1_OphTri_1.0	motif_found	none		0		none		0		True
+GCA_027943155.1_CBS815.71-sp3	motif_found	none		0		none		0		True
+GCA_039105305.1_ASM3910530v1	motif_found	denovo_few_ends	AGGGTT	3	1.000	denovo_few_ends	AGGGTT	3	1.000	True
+GCA_014706365.1_ASM1470636v1	motif_found	denovo_few_ends	AGGGTT	3	1.000	denovo_few_ends	AGGGTT	3	1.000	True
+GCA_029844175.1_Th0179	motif_found	denovo	AGGGTT	13	1.000	denovo	AGGGTT	13	1.000	True
+GCA_038364125.1_ASM3836412v1	motif_found	denovo	AGGGTT	5	1.000	denovo	AGGGTT	5	1.000	True
+GCA_019176375.1_ASM1917637v1	motif_found	denovo	AACATTAGGGTC	13	1.000	denovo	AACATTAGGGTC	13	1.000	True
+GCA_046622565.1_ASM4662256v1	no_terminal_repeat	none		0		none		0		True
+GCA_009687425.1_AoryTK66_1.0	motif_found	denovo	AACATTAGGGTC	10	1.000	denovo	AACATTAGGGTC	10	1.000	True
+GCA_052814805.1_ASM5281480v1	motif_found	denovo	AACATTAGGGTC	6	1.000	denovo	AACATTAGGGTC	6	1.000	True
+GCA_052815585.1_ASM5281558v1	motif_found	denovo	AACATTAGGGTC	13	1.000	denovo	AACATTAGGGTC	13	1.000	True
+GCA_055697395.1_ASM5569739v1	motif_found	denovo	AACATTAGGGTC	15	1.000	denovo	AACATTAGGGTC	15	1.000	True
+GCA_037043805.1_ASM3704380v1	motif_found	denovo	AACATTAGGGTC	5	1.000	denovo	AACATTAGGGTC	5	1.000	True
+GCA_025765975.1_ASM2576597v1	motif_found	denovo	AACATTAGGGTC	11	1.000	denovo	AACATTAGGGTC	11	1.000	True
+GCA_024678585.1_ASM2467858v1	motif_found	denovo	AACATTAGGGTC	15	1.000	denovo	AACATTAGGGTC	15	1.000	True
+GCA_009687505.1_AoryTK70_1.0	motif_found	denovo	AACATTAGGGTC	9	1.000	denovo	AACATTAGGGTC	9	1.000	True
+GCA_042608885.1_ASM4260888v1	motif_found	denovo	AACATTAGGGTC	17	1.000	denovo	AACATTAGGGTC	17	1.000	True
+GCA_024678405.1_ASM2467840v1	motif_found	denovo	AACATTAGGGTC	15	1.000	denovo	AACATTAGGGTC	15	1.000	True
+GCA_054771995.1_Asp111220_01	motif_found	denovo	AACATTAGGGTC	8	1.000	denovo	AACATTAGGGTC	8	1.000	True
+GCA_051397075.1_GA11_16	motif_found	denovo	AACATTAGGGTC	6	1.000	denovo	AACATTAGGGTC	6	1.000	True
+GCA_025769805.1_ASM2576980v1	motif_found	denovo	AACATTAGGGTC	6	1.000	denovo	AACATTAGGGTC	6	1.000	True
+GCA_003709025.1_ASM370902v1	motif_found	denovo	AACATTAGGGTC	14	1.000	denovo	AACATTAGGGTC	14	1.000	True
+GCA_039267855.1_ASM3926785v1	motif_found	denovo	AACATTAGGGTC	12	1.000	denovo	AACATTAGGGTC	12	1.000	True
+GCA_047839725.1_ASM4783972v1	short_unit_polar	short_unit_nonpolar	AG	15	0.533	short_unit_nonpolar	AG	15	0.533	True
+GCA_014858425.1_ASM1485842v1	short_unit_polar	short_unit_nonpolar	AG	44	0.614	short_unit_nonpolar	AG	44	0.614	True
+GCA_014849945.1_ASM1484994v1	short_unit_polar	short_unit_nonpolar	AG	42	0.524	short_unit_nonpolar	AG	42	0.524	True
+GCA_024761555.1_ASM2476155v1	short_unit_polar	short_unit_nonpolar	AG	19	0.526	short_unit_nonpolar	AG	19	0.526	True
+GCA_047724415.1_ASM4772441v1	short_unit_polar	short_unit_nonpolar	AG	26	0.500	short_unit_nonpolar	AG	26	0.500	True
+GCA_026284005.1_ASM2628400v1	short_unit_polar	short_unit_nonpolar	AG	40	0.525	short_unit_nonpolar	AG	40	0.525	True
+GCA_047667935.1_ASM4766793v1	short_unit_polar	short_unit_nonpolar	AG	11	0.545	short_unit_nonpolar	AG	11	0.545	True
+GCA_047842405.1_ASM4784240v1	short_unit_polar	short_unit_nonpolar	AG	24	0.500	short_unit_nonpolar	AG	24	0.500	True
+GCA_014849695.1_ASM1484969v1	short_unit_polar	short_unit_nonpolar	AG	87	0.563	short_unit_nonpolar	AG	87	0.563	True
+GCA_047839765.1_ASM4783976v1	short_unit_polar	short_unit_nonpolar	AG	23	0.522	short_unit_nonpolar	AG	23	0.522	True
+GCA_047669175.1_ASM4766917v1	short_unit_polar	short_unit_nonpolar	AG	14	0.571	short_unit_nonpolar	AG	14	0.571	True
+GCA_014850755.1_ASM1485075v1	short_unit_polar	short_unit_nonpolar	AG	38	0.605	short_unit_nonpolar	AG	38	0.605	True
+GCA_047729075.1_ASM4772907v1	short_unit_polar	short_unit_nonpolar	AG	8	0.625	short_unit_nonpolar	AG	8	0.625	True
+GCA_014850895.1_ASM1485089v1	short_unit_polar	short_unit_nonpolar	AG	33	0.636	short_unit_nonpolar	AG	33	0.636	True
+GCA_047842285.1_ASM4784228v1	short_unit_polar	short_unit_nonpolar	AG	26	0.500	short_unit_nonpolar	AG	26	0.500	True
+GCA_964255335.1_public_SRR14722061_metabat2_bin.1	denovo_found	denovo_few_ends	AGGCAT	4	0.750	denovo_few_ends	AGGCAT	4	0.750	True
+GCF_001692895.1_Cenococcum_geophilum_1.58_v2.0	denovo_found	denovo_few_ends	AAGCTCTGCTCG	4	0.500	denovo_few_ends	AAGCTCTGCTCG	4	0.500	True
+GCA_016110145.1_ASM1611014v1	denovo_found	denovo_nonpolar	AAGGAG	7	0.571	denovo_nonpolar	AAGGAG	7	0.571	True
+GCA_002924885.1_ASM292488v1	denovo_found	denovo_few_ends	AGCCTG	2	1.000	denovo_few_ends	AGCCTG	2	1.000	True
+GCA_003708295.3_ASM370829v3	denovo_found	denovo_few_ends	AAGAGG	4	0.500	denovo_few_ends	AAGAGG	4	0.500	True
+GCA_964255115.1_public_SRR14722051_metabat2_bin.4	denovo_found	denovo_few_ends	AAGGAG	3	0.667	denovo_few_ends	AAGGAG	3	0.667	True
+GCA_042258205.1_ASM4225820v1	denovo_found	denovo_few_ends	AGCCTG	4	0.750	denovo_few_ends	AGCCTG	4	0.750	True
+GCA_030564365.1_ASM3056436v1	denovo_found	denovo_few_ends	AAAAAAGTGGTTAG	3	1.000	denovo_few_ends	AAAAAAGTGGTTAG	3	1.000	True
+GCA_040805015.1_ASM4080501v1	denovo_found	denovo_few_ends	AAGGGC	3	1.000	denovo_few_ends	AAGGGC	3	1.000	True
+GCA_018360845.1_CSU_LM5_v1	denovo_found	denovo_few_ends	AATG	3	0.667	denovo_few_ends	AATG	3	0.667	True
+GCF_002251995.1_ASM225199v2	denovo_found	denovo_few_ends	AAGACACTTAGGAGAGGGGAAT	3	1.000	denovo_few_ends	AAGACACTTAGGAGAGGGGAAT	3	1.000	True
+GCA_002895615.1_Sspec	denovo_found	denovo	AAGGGC	7	1.000	denovo	AAGGGC	7	1.000	True
+GCA_033032035.1_ASM3303203v1	denovo_found	denovo_nonpolar	AAGG	12	0.500	denovo_nonpolar	AAGG	12	0.500	True
+GCA_033032055.1_ASM3303205v1	denovo_found	denovo_nonpolar	AAGG	23	0.522	denovo_nonpolar	AAGG	23	0.522	True
+GCA_030580075.1_ASM3058007v1	denovo_found	denovo_few_ends	AAGAGG	3	0.667	denovo_few_ends	AAGAGG	3	0.667	True
+GCA_019190745.1_ASM1919074v1	motif_found	denovo	AGGGTT	31	1.000	denovo	AGGGTT	31	1.000	True
+GCA_910591775.1_Dentiscutata_heterogama_IL203A	motif_found	short_unit_nonpolar	ATT	32	0.656	short_unit_nonpolar	ATT	32	0.656	True
+GCA_004802645.1_ASM480264v1	motif_found	denovo	AGGGTT	11	1.000	denovo	AGGGTT	11	1.000	True
+GCA_016628085.1_Suiocc1	no_terminal_repeat	none		0		none		0		True
+GCA_002104895.1_Anaeromyces_sp._S4_v1.0	motif_found	denovo_few_ends	AAAATGATTTAGTTTAAATAATATTTATAATATATG	2	1.000	denovo_few_ends	AAAATGATTTAGTTTAAATAATATTTATAATATATG	2	1.000	True
+GCA_040209125.1_ASM4020912v1	motif_found	denovo_few_ends	ACTTATTTATTT	3	1.000	denovo_few_ends	ACTTATTTATTT	3	1.000	True
+GCA_001741525.1_ASM174152v1	strand_biased_only	strand_biased		0		strand_biased		0		True
+GCA_056247895.1_Pb28934	motif_found	denovo	AGGGTT	9	1.000	denovo	AGGGTT	9	1.000	True
+GCA_002077885.1_OphSin1229	motif_found	denovo	CCCTCTGCTGCGTG	14	0.929	denovo	CCCTCTGCTGCGTG	14	0.929	True
+GCA_011800155.1_ASM1180015v1	motif_found	denovo_few_ends	AGGGTT	2	1.000	denovo_few_ends	AGGGTT	2	1.000	True
+GCA_001740445.1_ASM174044v1	strand_biased_only	strand_biased		0		strand_biased		0		True
+GCF_000218685.1_v1.0	denovo_found	denovo	AAGGTT	5	1.000	denovo	AAGGTT	5	1.000	True
+GCA_040805795.1_ASM4080579v1	denovo_found	denovo_few_ends	AGGTGCGGGTGCGGGTG	2	0.500	denovo_few_ends	AGGTGCGGGTGCGGGTG	2	0.500	True
+GCA_900536425.1_HlinChi01v1	motif_found	denovo	AGGGTT	29	1.000	denovo	AGGGTT	29	1.000	True
+GCA_021464525.1_ASM2146452v1	motif_found	denovo	AGGGTT	7	1.000	denovo	AGGGTT	7	1.000	True
+GCA_022814625.1_ASM2281462v1	motif_found	denovo	AGGGTT	9	1.000	denovo	AGGGTT	9	1.000	True
+GCA_009663235.1_ASM966323v1	denovo_found	denovo_few_ends	GGGTGT	2	1.000	denovo_few_ends	GGGTGT	2	1.000	True
+GCA_000474995.1_Cy321.0	motif_found	denovo_few_ends	AAATCCACATTCCTTTGAGCGGAATGTGG	2	0.500	denovo_few_ends	AAATCCACATTCCTTTGAGCGGAATGTGG	2	0.500	True
+GCA_020002355.1_ASM2000235v1	denovo_found	denovo	AGATGGGGTT	13	1.000	denovo	AGATGGGGTT	13	1.000	True
+GCA_043513825.1_FELCC511_AJ029-2023_1.1	motif_found	denovo	AGGGTT	14	1.000	denovo	AGGGTT	14	1.000	True
+GCA_051944375.1_ASM5194437v1	short_unit_nonpolar	short_unit_nonpolar	GTT	11	0.636	short_unit_nonpolar	GTT	11	0.636	True
+GCA_057674425.1_ASM5767442v1	short_unit_nonpolar	short_unit_nonpolar	ATT	7	0.571	short_unit_nonpolar	ATT	7	0.571	True
+GCA_031124845.1_ASM3112484v1	short_unit_nonpolar	denovo	ATTTTTTTTTTTTTTTTTTTTTTT	6	0.833	denovo	ATTTTTTTTTTTTTTTTTTTTTTT	6	0.833	True
+GCA_044647435.1_ASM4464743v1	short_unit_nonpolar	short_unit_nonpolar	CTT	8	0.500	short_unit_nonpolar	CTT	8	0.500	True
+GCA_030571695.1_ASM3057169v1	short_unit_nonpolar	denovo	AAGGGTGTCAGTGGGGT	8	1.000	denovo	AAGGGTGTCAGTGGGGT	8	1.000	True
+GCA_041956455.1_Corse1	short_unit_nonpolar	short_unit_nonpolar	GTT	6	0.667	short_unit_nonpolar	GTT	6	0.667	True
+GCA_003992365.1_ASM399236v1	short_unit_nonpolar	short_unit_nonpolar	CTT	5	0.600	short_unit_nonpolar	CTT	5	0.600	True
+GCA_022788435.1_ASM2278843v1	short_unit_nonpolar	short_unit_nonpolar	CTT	14	0.571	short_unit_nonpolar	CTT	14	0.571	True
+GCA_023084485.1_ASM2308448v1	short_unit_nonpolar	short_unit_nonpolar	CTT	8	0.500	short_unit_nonpolar	CTT	8	0.500	True
+GCA_013305595.1_LMA-317_V2	short_unit_nonpolar	short_unit_nonpolar	ATT	88	0.511	short_unit_nonpolar	ATT	88	0.511	True
+GCA_047729235.1_ASM4772923v1	short_unit_nonpolar	short_unit_nonpolar	AG	11	0.636	short_unit_nonpolar	AG	11	0.636	True
+GCA_014964225.1_Cryp_deca_WM1802	short_unit_nonpolar	short_unit_nonpolar	ATT	23	0.522	short_unit_nonpolar	ATT	23	0.522	True
+GCA_008131165.1_ASM813116v1	short_unit_nonpolar	short_unit_nonpolar	GT	11	0.636	short_unit_nonpolar	GT	11	0.636	True
+GCA_022788405.1_ASM2278840v1	short_unit_nonpolar	short_unit_nonpolar	CTT	14	0.500	short_unit_nonpolar	CTT	14	0.500	True
+GCA_031126225.1_ASM3112622v1	short_unit_nonpolar	short_unit_nonpolar	ATT	15	0.600	short_unit_nonpolar	ATT	15	0.600	True
+GCA_047668985.1_ASM4766898v1	short_unit_few_ends	short_unit_few_ends	AG	4	0.500	short_unit_few_ends	AG	4	0.500	True
+GCA_059578925.1_ASM5957892v1	short_unit_few_ends	short_unit_few_ends	GTT	4	0.500	short_unit_few_ends	GTT	4	0.500	True
+GCA_047837045.1_ASM4783704v1	short_unit_few_ends	short_unit_few_ends	ATT	3	0.667	short_unit_few_ends	ATT	3	0.667	True
+GCA_052570145.1_ASM5257014v1	short_unit_few_ends	short_unit_few_ends	CTT	2	1.000	short_unit_few_ends	CTT	2	1.000	True
+GCA_964254655.1_public_SRR14722101_metabat2_bin.2	short_unit_few_ends	short_unit_few_ends	GTT	2	1.000	short_unit_few_ends	GTT	2	1.000	True
+GCA_030780585.1_ASM3078058v1	short_unit_few_ends	short_unit_few_ends	CTT	3	1.000	short_unit_few_ends	CTT	3	1.000	True
+GCA_964256195.1_private_T1867_concoct_bin.8	short_unit_few_ends	short_unit_few_ends	ATT	3	0.667	short_unit_few_ends	ATT	3	0.667	True
+GCA_001657455.1_ASM165745v1	short_unit_few_ends	short_unit_few_ends	GTT	2	0.500	short_unit_few_ends	GTT	2	0.500	True
+GCA_019721275.1_ucr_EpNi_1.0	short_unit_few_ends	short_unit_few_ends	CTT	3	0.667	short_unit_few_ends	CTT	3	0.667	True
+GCA_029303455.1_ASM2930345v1	short_unit_few_ends	short_unit_few_ends	CTT	2	0.500	short_unit_few_ends	CTT	2	0.500	True
+GCA_016166215.1_USDA_Fus08-78_v1	denovo_found	denovo_few_ends	CTTTT	2	0.500	denovo_few_ends	CTTTT	2	0.500	True
+GCA_046133835.1_ASM4613383v1	denovo_found	denovo_few_ends	ATGT	3	0.667	denovo_few_ends	ATGT	3	0.667	True
+GCA_018345815.1_ASM1834581v1	denovo_found	denovo_few_ends	ATGT	2	0.500	denovo_few_ends	ATGT	2	0.500	True
+GCA_001513805.1_ASM151380v1	denovo_found	denovo_nonpolar	ATGT	6	0.500	denovo_nonpolar	ATGT	6	0.500	True
+GCA_030567235.1_ASM3056723v1	denovo_found	denovo_few_ends	AGGTC	2	1.000	denovo_few_ends	AGGTC	2	1.000	True
+GCA_030568425.1_ASM3056842v1	denovo_found	denovo	GGTGT	5	1.000	denovo	GGTGT	5	1.000	True
+GCA_001599975.1_JCM_7595_assembly_v001	denovo_found	denovo_few_ends	AGTT	4	1.000	denovo_few_ends	AGTT	4	1.000	True
+GCA_011036305.1_ASM1103630v1	denovo_found	denovo_few_ends	ATTT	2	0.500	denovo_few_ends	ATTT	2	0.500	True
+GCA_015148815.1_ASM1514881v1	denovo_found	denovo_nonpolar	ATGT	39	0.538	denovo_nonpolar	ATGT	39	0.538	True
+GCA_002980515.1_ASM298051v1	denovo_found	denovo_few_ends	ATTTT	2	0.500	denovo_few_ends	ATTTT	2	0.500	True
+GCA_018360865.1_CSU_Clav55_v1	denovo_found	denovo_nonpolar	ATGT	6	0.500	denovo_nonpolar	ATGT	6	0.500	True
+GCA_016166245.1_USDA_F74_v1	denovo_found	denovo_few_ends	ATTT	3	0.667	denovo_few_ends	ATTT	3	0.667	True
+GCA_019189685.1_ASM1918968v1	denovo_found	denovo_few_ends	ATGT	2	0.500	denovo_few_ends	ATGT	2	0.500	True
+GCA_004023515.1_ASM402351v1	denovo_found	denovo_few_ends	CGTT	4	1.000	denovo_few_ends	CGTT	4	1.000	True
+GCA_046131005.1_ASM4613100v1	denovo_found	denovo_few_ends	ATGT	3	0.667	denovo_few_ends	ATGT	3	0.667	True
+GCA_046132825.1_ASM4613282v1	denovo_found	denovo_few_ends	ATGT	3	0.667	denovo_few_ends	ATGT	3	0.667	True
+GCA_003708145.3_ASM370814v3	denovo_found	denovo_nonpolar	ATTT	6	0.500	denovo_nonpolar	ATTT	6	0.500	True
+GCA_014622005.1_ASM1462200v1	denovo_found	denovo_nonpolar	ATTTT	8	0.500	denovo_nonpolar	ATTTT	8	0.500	True
+GCA_001739945.1_ASM173994v1	denovo_found	denovo_few_ends	AATTT	2	0.500	denovo_few_ends	AATTT	2	0.500	True
+GCA_011034805.1_ASM1103480v1	denovo_found	denovo_few_ends	ATTT	4	0.750	denovo_few_ends	ATTT	4	0.750	True
+GCA_015149615.1_ASM1514961v1	denovo_found	denovo_nonpolar	ATGT	25	0.520	denovo_nonpolar	ATGT	25	0.520	True
+GCA_030247165.1_ASM3024716v1	denovo_found	denovo_few_ends	CTTT	2	0.500	denovo_few_ends	CTTT	2	0.500	True
+GCA_002222245.1_Cryp_neof_grubii_cng2_V1	denovo_found	denovo_few_ends	ATTT	2	0.500	denovo_few_ends	ATTT	2	0.500	True
+GCA_030180015.1_ASM3018001v1	denovo_found	denovo	AGGTC	7	1.000	denovo	AGGTC	7	1.000	True
+GCA_963921885.1_CBS47491_annotated_assembly	denovo_found	denovo	AGTGT	8	1.000	denovo	AGTGT	8	1.000	True
+GCA_947345195.1_NCYC3319	strand_biased_only	strand_biased		0		strand_biased		0		True
+GCA_001738835.1_ASM173883v1	strand_biased_only	strand_biased		0		strand_biased		0		True
+GCA_051529455.1_YNP43	strand_biased_only	strand_biased		0		strand_biased		0		True
+GCA_014885045.1_ASM1488504v1	strand_biased_only	strand_biased		0		strand_biased		0		True
+GCA_002234185.1_Folag_001	strand_biased_only	strand_biased		0		strand_biased		0		True
