@@ -156,7 +156,7 @@ workflow BFD_MERGE {
 
     def telomeres_in = statsManifest(use_glob, params.run_telomeres.toBoolean(), telomeres,
         telomeres_cached.mix(telomeres.flatten()),
-        "telomeres_v2/**/*.telomeres.tsv.gz", 'telomeres.manifest.txt',
+        "telomeres/**/*.telomeres.tsv.gz", 'telomeres.manifest.txt',
         'MERGE_TELOMERES', ['telomere_summary.parquet', 'telomere_tracts.parquet'], [params.samples])
     if (telomeres_in) {
         MERGE_TELOMERES(telomeres_in, file(params.samples))
