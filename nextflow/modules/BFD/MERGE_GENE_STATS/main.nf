@@ -1,60 +1,57 @@
 include { tablesDir; codeMd5 } from '../../common/utils.nf'
 
+// One task per gene-stats table (2026-12-03). The former single task ran the
+// seven DuckDB passes in sequence: 3h 30m on 1 task at about 0.8 CPU average
+// (trace, run 32634176). Each table reads only its own per-genome suffix
+// (.<type>.csv.gz), so the total read volume is unchanged; the tasks just run
+// together. The concurrency cap (maxForks, profile_BFD.config) limits how many
+// tables read /bigdata at once.
+//
+// Input: `manifest_table` = [manifest, table], where table is one of TABLES
+// below. Output: <table>.parquet, plus <table>.timing.tsv (wall time per table,
+// published to logs/merge_timing so later runs can be compared).
 process MERGE_GENE_STATS {
+    tag        "${table}"
     label      'merge'
-    publishDir path: { tablesDir() }, mode: 'copy'
+    publishDir path: { tablesDir() }, mode: 'copy', pattern: '*.parquet'
+    publishDir path: "${workflow.launchDir}/logs/merge_timing", mode: 'copy', pattern: '*.timing.tsv'
 
     input:
-    path manifest
+    tuple path(manifest), val(table)
 
     output:
-    path "gene_info.parquet",        emit: gene_info
-    path "gene_exons.parquet",       emit: gene_exons
-    path "gene_CDS.parquet",         emit: gene_CDS
-    path "gene_introns.parquet",     emit: gene_introns
-    path "gene_transcripts.parquet", emit: gene_transcripts
-    path "gene_trnas.parquet",       emit: gene_trnas
-    path "gene_proteins.parquet",    emit: gene_proteins
+    path "${table}.parquet",      emit: parquet
+    path "${table}.timing.tsv",   emit: timing
 
     script:
-    // DuckDB reads the per-genome .csv.gz files listed in the manifest directly
-    // (bin/manifest_to_parquet.py). The former zcat-concatenate loop +
-    // read_csv_auto(sample_size=-1) was 4.5x slower on 1,020 genomes and failed
-    // at ~23k genomes with "Trying to seek a compressed CSV File" (2026-11-05).
+    // Per-table settings. Only introns need upper-casing (soft-masked genomes
+    // give lower-case splice pairs); gene_transcripts and gene_proteins drop the
+    // sequence text, which lives in the bgzip + faidx copies (seqdb/).
+    def excl = [gene_transcripts: 'CDS_sequence', gene_proteins: 'peptide', gene_introns: 'seq'].get(table, '')
+    def upper = table == 'gene_introns' ? 'splice_5,splice_3' : ''
     """
     # code md5 (task cache key): ${codeMd5(['bin/manifest_to_parquet.py'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
-    # Sequence text is not stored in the tables (2026-11-06: CDS_sequence 169 GB,
-    # peptide 115 GB). It is served by bgzip + samtools faidx copies keyed by
-    # LOCUSTAG in Fungi_BFD_runs/seqdb/{proteins,cds}/ (bin/seqdb_build.sh).
-    # Intron seq (23.7 GB, dropped 2026-11-07) comes from the bgzip + faidx genome:
-    # samtools faidx predict_results/<out>.scaffolds.fa.gz chrom:start-end (-i for strand -1).
-    for type in gene_info gene_exons gene_CDS gene_introns gene_transcripts gene_trnas gene_proteins; do
-        case \$type in
-            gene_transcripts) excl=CDS_sequence ;;
-            gene_proteins)    excl=peptide ;;
-            gene_introns)     excl=seq ;;
-            *)                excl= ;;
-        esac
-        case \$type in
-            gene_introns)     up=splice_5,splice_3 ;;  # soft-masked genomes give lower-case pairs
-            *)                up= ;;
-        esac
-        python3 ${projectDir}/bin/manifest_to_parquet.py --manifest ${manifest} --exclude "\$excl" --upper "\$up" \\
-            --suffix .\${type}.csv.gz \\
-            --out \${type}.parquet --threads ${task.cpus} \\
-            --memory-limit ${(task.memory.toGiga() * 0.75) as int}GB --temp-dir \${SCRATCH:-\$PWD}
-    done
+    start=\$(date +%s)
+    python3 ${projectDir}/bin/manifest_to_parquet.py --manifest ${manifest} \\
+        --exclude "${excl}" --upper "${upper}" \\
+        --suffix .${table}.csv.gz \\
+        --out ${table}.parquet --threads ${task.cpus} \\
+        --memory-limit ${(task.memory.toGiga() * 0.75) as int}GB --temp-dir \${SCRATCH:-\$PWD} \\
+        | tee ${table}.build.log
+    end=\$(date +%s)
+    printf 'table\\tseconds\\tcpus\\tmemory_gb\\tbuild_log\\n' > ${table}.timing.tsv
+    printf '%s\\t%s\\t%s\\t%s\\t%s\\n' ${table} \$((end - start)) ${task.cpus} ${task.memory.toGiga()} "\$(tail -1 ${table}.build.log)" >> ${table}.timing.tsv
     """
 
     stub:
     """
-    for f in gene_info gene_exons gene_CDS gene_introns gene_transcripts gene_trnas gene_proteins; do
-        printf 'id\\n' | gzip > \${f}.csv.gz
-        module load duckdb 2>/dev/null || true
-        duckdb -c "COPY (SELECT * FROM read_csv_auto('\${f}.csv.gz', sample_size=-1)) TO '\${f}.parquet' (FORMAT PARQUET);"
-        rm -f \${f}.csv.gz
-    done
+    printf 'id\\n' > ${table}.csv
+    module load duckdb 2>/dev/null || true
+    duckdb -c "COPY (SELECT * FROM read_csv_auto('${table}.csv', sample_size=-1)) TO '${table}.parquet' (FORMAT PARQUET);"
+    rm -f ${table}.csv
+    printf 'table\\tseconds\\tcpus\\tmemory_gb\\tbuild_log\\n' > ${table}.timing.tsv
+    printf '%s\\t0\\t%s\\t%s\\tstub\\n' ${table} ${task.cpus} ${task.memory.toGiga()} >> ${table}.timing.tsv
     """
 }

@@ -135,18 +135,15 @@ workflow BFD_MERGE {
         'MERGE_GENE_STATS', ['gene_info.parquet', 'gene_exons.parquet', 'gene_CDS.parquet', 'gene_introns.parquet',
                              'gene_transcripts.parquet', 'gene_trnas.parquet', 'gene_proteins.parquet'])
     if (gene_stats_in) {
-        MERGE_GENE_STATS(gene_stats_in)
-        // Every emit, not one: BUILD_DUCKDB waits only for the files in its
-        // input list, and publishDir copies each file separately. With only
-        // gene_info here, run 31866309 (2026-11-08) read gene_proteins.parquet
-        // half-copied ("No magic bytes found").
-        merge_outs << MERGE_GENE_STATS.out.gene_info
-        merge_outs << MERGE_GENE_STATS.out.gene_exons
-        merge_outs << MERGE_GENE_STATS.out.gene_CDS
-        merge_outs << MERGE_GENE_STATS.out.gene_introns
-        merge_outs << MERGE_GENE_STATS.out.gene_transcripts
-        merge_outs << MERGE_GENE_STATS.out.gene_trnas
-        merge_outs << MERGE_GENE_STATS.out.gene_proteins
+        // One task per table (modules/BFD/MERGE_GENE_STATS). Every table is
+        // emitted: BUILD_DUCKDB waits only for the files in its input list, and
+        // publishDir copies each file separately. With only gene_info here, run
+        // 31866309 (2026-11-08) read gene_proteins.parquet half-copied ("No magic
+        // bytes found").
+        def gene_tables = ['gene_info', 'gene_exons', 'gene_CDS', 'gene_introns',
+                           'gene_transcripts', 'gene_trnas', 'gene_proteins']
+        MERGE_GENE_STATS(gene_stats_in.combine(Channel.fromList(gene_tables)))
+        merge_outs << MERGE_GENE_STATS.out.parquet
     }
 
     def asm_in = statsManifest(use_glob, params.run_asm_stats.toBoolean(), asm_stats, asm_stats,
