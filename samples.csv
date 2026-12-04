@@ -8941,8 +8941,8 @@ GCF_020509005.1_Cfulv_R5_v5,Fulvia fulva,Race5_Kim,PRJNA565804,5499,dikarya,Asco
 GCA_040114315.1_W15,Fulvia fulva,Turk 1a,PRJNA961892,5499,dikarya,Ascomycota,Pezizomycotina,Dothideomycetes,Dothideomycetidae,Mycosphaerellales,Mycosphaerellaceae,Fulvia,Fulvia fulva,1,F6FB650C
 GCA_061583585.1_ASM61583585v1,Fulvifomes fastuosus,MSU245,PRJNA1516132,175687,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,,Hymenochaetales,Hymenochaetaceae,Fulvifomes,Fulvifomes fastuosus,1,FA59D4F7
 GCA_048987155.1_ASM4898715v1,Fulvifomes rimosus,YAFMF0818,PRJNA1193126,195184,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,,Hymenochaetales,Hymenochaetaceae,Fulvifomes,Fulvifomes rimosus,1,F5644785
-GCA_023347065.1_ASM2334706v1,fungal sp.,concoct_113,PRJNA781406,1709941,fungi,,,,,,,,fungal sp.,1,F0287966
-GCA_054392365.1_ASM5439236v1,fungal sp. IPV F-433,IPV F-433,PRJNA509326,2496832,fungi,,,,,,,,fungal sp. IPV F-433,1,F54AFF74
+GCA_023347065.1_ASM2334706v1,fungal sp.,concoct_113,PRJNA781406,1709941,fungi,NoPhylum,,,,,,,fungal sp.,1,F0287966
+GCA_054392365.1_ASM5439236v1,fungal sp. IPV F-433,IPV F-433,PRJNA509326,2496832,fungi,NoPhylum,,,,,,,fungal sp. IPV F-433,1,F54AFF74
 GCA_910591825.1_Funneliformis_caledonium_UK204,Funneliformis caledonium,UK204,PRJEB45340,1117310,fungi,Glomeromycota,Glomeromycotina,Glomeromycetes,,Glomerales,Glomeraceae,Funneliformis,Funneliformis caledonium,1,F7A8C092
 GCA_946474995.1_fwild_a,Funneliformis geosporum,wild A,PRJEB55531,1117311,fungi,Glomeromycota,Glomeromycotina,Glomeromycetes,,Glomerales,Glomeraceae,Funneliformis,Funneliformis geosporum,1,FED7A29A
 GCA_946475005.1_fwild_b,Funneliformis geosporum,wild B,PRJEB55531,1117311,fungi,Glomeromycota,Glomeromycotina,Glomeromycetes,,Glomerales,Glomeraceae,Funneliformis,Funneliformis geosporum,1,FA4CCE0F
@@ -17651,7 +17651,7 @@ GCA_000697685.1_PleosPC15_2,Pleurotus ostreatus PC15,PC15,PRJNA81933,1137138,dik
 GCA_051307915.1_ASM5130791v1,Pleurotus ostreatus,PC80,PRJNA1191215,5322,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,Agaricomycetidae,Agaricales,Pleurotaceae,Pleurotus,Pleurotus ostreatus,1,F8E1018B
 GCF_014466165.1_ASM1446616v1,Pleurotus ostreatus,PC9,PRJNA647232,5322,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,Agaricomycetidae,Agaricales,Pleurotaceae,Pleurotus,Pleurotus ostreatus,1,F4DD442B
 GCA_029852705.2_AS_PC9.15,Pleurotus ostreatus,PC9.15,PRJNA933115,5322,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,Agaricomycetidae,Agaricales,Pleurotaceae,Pleurotus,Pleurotus ostreatus,1,F6C6C7CB
-GCA_024196135.1_ASM2419613v1,Pleurotus ostreatus-Saccharomyces cerevisiae fusant,D1-P,PRJNA783992,2899117,fungi,,,,,,,,Pleurotus ostreatus_Saccharomyces cerevisiae fusant,1,FF473FF1
+GCA_024196135.1_ASM2419613v1,Pleurotus ostreatus-Saccharomyces cerevisiae fusant,D1-P,PRJNA783992,2899117,fungi,NoPhylum,,,,,,,Pleurotus ostreatus_Saccharomyces cerevisiae fusant,1,FF473FF1
 GCA_058321315.1_ASM5832131v1,Pleurotus placentodes,PPL-SL-2023,PRJNA929939,1658514,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,Agaricomycetidae,Agaricales,Pleurotaceae,Pleurotus,Pleurotus placentodes,1,F2C0A8B4
 GCA_003313735.1_ASM331373v1,Pleurotus platypus,MG11,PRJNA454572,2015914,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,Agaricomycetidae,Agaricales,Pleurotaceae,Pleurotus,Pleurotus platypus,1,F7968771
 GCA_032158505.1_ASM3215850v1,Pleurotus pulmonarius,CCMSSC 04423,PRJNA561278,28995,dikarya,Basidiomycota,Agaricomycotina,Agaricomycetes,Agaricomycetidae,Agaricales,Pleurotaceae,Pleurotus,Pleurotus pulmonarius,1,F8F8B771
