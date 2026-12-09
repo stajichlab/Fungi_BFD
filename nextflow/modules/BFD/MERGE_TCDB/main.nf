@@ -1,4 +1,4 @@
-include { tablesDir; coverageCheck } from '../../common/utils.nf'
+include { tablesDir; coverageCheck; codeMd5 } from '../../common/utils.nf'
 
 process MERGE_TCDB {
     label      'merge'
@@ -11,12 +11,19 @@ process MERGE_TCDB {
         path("tcdb.parquet"), emit: parquet
 
     script:
+    // DuckDB parses the per-genome files directly (bin/duckdb_merge.py +
+    // sql/merge/tcdb.sql); same rows and columns as bin/merge_tcdb.py, which stays
+    // in the repo as the reference. File lists use the printf builtin (no ARG_MAX
+    // limit) and are sorted like the Python script sorted its inputs.
+    def dm = "python3 ${projectDir}/bin/duckdb_merge.py --threads ${task.cpus} " +
+             "--memory-limit ${(task.memory.toGiga() * 0.75) as int}GB"
     """
-    python3 ${projectDir}/bin/merge_tcdb.py -o tcdb.csv ${blasttabs}
+    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'sql/merge'])}
+    set -euo pipefail
     module load duckdb 2>/dev/null || true
-    duckdb -c "COPY (SELECT * FROM read_csv_auto('tcdb.csv', sample_size=-1)) TO 'tcdb.parquet' (FORMAT PARQUET);"
+    printf '%s\\n' ${blasttabs} | LC_ALL=C sort > tcdb.files
+    ${dm} --sql ${projectDir}/sql/merge/tcdb.sql --files tcdb.files --out tcdb.parquet --temp-dir \${SCRATCH:-\$PWD}
     ${coverageCheck('tcdb.parquet')}
-    rm -f tcdb.csv
     """
 
     stub:

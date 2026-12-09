@@ -246,3 +246,19 @@ COMMENT ON VIEW v_genome_truncation IS 'One row per genome: n_transcripts, n_par
 -- v_gene_introns_phase was removed on 2026-11-17: gene_introns.parquet was rebuilt on 2026-11-11 with Fungi_BFD
 -- commit 34c8d14, so codon_position and codon_frame are correct in the table. Query gene_introns directly
 -- (docs/BFD_VIEW_REVIEW.md section 4.3).
+
+-- ---------------------------------------------------------------------------
+-- v_infernal_hits: Infernal hits after clan competition
+-- ---------------------------------------------------------------------------
+-- Trap: cmscan --clanin with --fmt 2 FLAGS the lower-scoring overlapping hits in the olp column but still
+-- writes them. infernal_rfam keeps every row, so counting families without a filter counts the same locus
+-- once per competing family (LSU_rRNA_archaea, LSU_rRNA_bacteria and LSU_rRNA_eukarya all hit the same rRNA
+-- gene; on 2026-12-09 they averaged 8.1, 7.2 and 8.0 hits per genome over 2,441 genomes).
+-- olp values: '*' no overlap, '^' overlaps only lower-scoring hits (the winner), '=' and '$' overlap a
+-- higher-scoring hit. Checked on one genome (Aureobasidium melanogenum TN3-1, 615 hits): all 21 '=' hits and
+-- all 5 '$' hits overlap a higher-scoring hit of the same clan; '*' hits overlap nothing. The symbol
+-- definitions are from that check, not from the Infernal user guide (section 6, tabular format 2).
+-- The view keeps the winners: olp IN ('*','^'). Genome key is genome_out (the genome_annotation <out> name).
+CREATE OR REPLACE VIEW v_infernal_hits AS
+SELECT * FROM infernal_rfam WHERE olp IN ('*', '^');
+COMMENT ON VIEW v_infernal_hits IS 'infernal_rfam without clan-competition losers (olp = ''='' or ''$'', hits that overlap a higher-scoring hit of the same clan). Use this view to count families per genome; infernal_rfam counts the same locus once per competing family, for example LSU_rRNA_archaea, _bacteria and _eukarya. Genome key genome_out = the genome_annotation <out> name, not LOCUSTAG. Symbol meaning checked on one genome only.';
