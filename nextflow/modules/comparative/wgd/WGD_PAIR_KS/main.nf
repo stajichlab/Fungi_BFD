@@ -47,6 +47,7 @@ process WGD_PAIR_KS {
     def ns      = fast ? (params.wgd_node_sample as int) : 0
     // a node draws pairs in rounds until it has ns pairs inside the gate (dS cut, minimum codons) or wgd_node_max_draws were run
     def refine  = (params.wgd_dnds_method == 'yn00' && (params.wgd_refine_codeml_max as double) > 0) ? "--refine-codeml-min ${params.wgd_refine_codeml_min} --refine-codeml-max ${params.wgd_refine_codeml_max}" : ''
+    def giant   = ((params.wgd_giant_genes as int) > 0 && (params.wgd_node_sample as int) > 0) ? "--giant-genes ${params.wgd_giant_genes} --giant-k ${params.wgd_giant_k}" : ''
     def nsflag  = ns > 0 ? "--node-sample ${ns} --node-max-draws ${params.wgd_node_max_draws} --gate-max-ds ${params.wgd_max_ds ?: 0} --gate-min-codons ${params.wgd_min_pair_codons ?: 0}" : ''
     def allow   = params.wgd_allow_untested_table.toString().toBoolean() ? '1' : '0'
     def ids     = metas.collect { it.id }.join(' ')
@@ -77,9 +78,11 @@ process WGD_PAIR_KS {
         if apptainer exec \${SING_BINDS} --env PYTHONNOUSERSITE=1 ${params.wgd_pair_sif} \\
             python3 ${projectDir}/bin/wgd_pair_ks.py --cds \$cds --families \$fam --out \$out \\
             --threads ${task.cpus} --min-identity ${ident} --min-ng-codons ${ngcod} ${maxngds} \\
-            --dnds-method ${params.wgd_dnds_method} ${refine} ${nsflag} ${nocoll} --table \$table --icode \$icode --tmpdir \$TMPDIR < /dev/null \\
+            --dnds-method ${params.wgd_dnds_method} ${refine} ${giant} ${nsflag} ${nocoll} --table \$table --icode \$icode --tmpdir \$TMPDIR < /dev/null \\
             && [ -s \$out ]; then
             nok=\$((nok+1)); cp \$out.status.txt \${id}.pair_status.txt 2>/dev/null || true
+            # giant-family sampling marker: kept next to the result so sampled genomes can be identified (not a declared output)
+            if [ -s \$out.giant.tsv.gz ]; then mkdir -p "\$STORE" && cp \$out.giant.tsv.gz "\$STORE/"; fi
         else
             echo "\$id: wgd_pair_ks.py failed" >> \$FAILED; rm -f \$out
         fi
