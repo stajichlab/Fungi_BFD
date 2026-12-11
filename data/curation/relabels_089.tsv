@@ -1,7 +1,7 @@
 genome	former_species_in	former_genus	former_species	new_species_in	new_genus	new_species	reason
-FA9E272E	Aspergillus destruens	Aspergillus	Aspergillus destruens	Aspergillus/Penicillium unresolved	unresolved	unresolved	inside Penicillium clade, nearest P. canescens 0.099 (089); genus not settled
+FA9E272E	Aspergillus destruens	Aspergillus	Aspergillus destruens	Penicillium sp.	Penicillium	Penicillium sp.	inside Penicillium clade in 056 tree (089); GmG genus Penicillium (1.00), not in GmG index
 FB0D1C4A	Aspergillus foetidus	Aspergillus	Aspergillus foetidus	Penicillium citrinum	Penicillium	Penicillium citrinum	tip 0.0000 from P. citrinum F29B387A (089)
 F8C23B2F	Aspergillus fumigatus	Aspergillus	Aspergillus fumigatus	Penicillium sp. (P. oxalicum group)	Penicillium	Penicillium sp. (P. oxalicum group)	tip 0.0000 from P. oxalicum F9573141 (089)
 FF02A133	Aspergillus niger	Aspergillus	Aspergillus niger	Aspergillus aculeatus group	Aspergillus	Aspergillus aculeatus group	nests with A. aculeatus (0.0016), not A. niger (089); genus kept
-FC36CB78	Penicillium cf. chrysogenum	Penicillium	Penicillium cf. chrysogenum	unresolved (cf. chrysogenum)	unresolved	unresolved	inside Aspergillus clade (089); label Penicillium cf. chrysogenum not supported; genus not settled
+FC36CB78	Penicillium cf. chrysogenum	Penicillium	Penicillium cf. chrysogenum	Aspergillus sp.	Aspergillus	Aspergillus sp.	inside Aspergillus clade in 056 tree (089); tree is the reference; in GmG index (self-match), no independent call
 FA68FD6C	Penicillium sp. S1316	Penicillium	Penicillium sp. S1316	Aspergillus sp. (A. ustus group)	Aspergillus	Aspergillus sp. (A. ustus group)	0.001 from A. ustus (089)
