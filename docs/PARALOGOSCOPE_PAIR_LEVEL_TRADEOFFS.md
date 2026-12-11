@@ -1,5 +1,11 @@
 # Paralogoscope pair-level dating: what it gives and what it can lose
 
+> **Update 2026-12-10.** The default estimator is now yn00 through the kaks tool (`wgd_dnds_method = yn00`), not codeml. Wherever this
+> document says `codeml` for the pair step (sections 1 to 4 and 7), the numbers were measured with codeml. The yn00 vs codeml comparison and
+> the optional codeml second pass are in `PARALOGOSCOPE_DNDS_ESTIMATOR.md`. Giant families (more than `wgd_giant_genes` sequences, off by default)
+> can be run with K random partners per gene; that sampling reads high by 7 to 25% in node dS and is marked by `giant_family` and `giant_sampled`
+> in the merged tables. Section 3.4 "known silent-failure paths" and section 7 describe the checks that still apply.
+
 Status: 2026-11-01. Written after the cap, re-cluster, pre-filter and Nextflow tests.
 Evidence: `eval/sim_controls/report.md` (sections of 2026-11-01) and `eval/cap_recluster/`
 in `paralogoscope_pilot/`. All numbers below are measured, one run each, unless the text says otherwise.

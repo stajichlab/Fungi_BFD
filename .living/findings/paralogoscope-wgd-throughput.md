@@ -96,3 +96,13 @@ via job 27929339 (run_wgd_syn true, outdir `paralogoscope_synb`, trace
 - Confirm on a couple of small/medium genomes in the first full-run wave if
   i-ADHoRe cost scales with genome size; here both genomes were the
   mid-large tier and stayed trivial.
+
+
+## Update 2026-12-10: pair-level yn00 (measured, one run each; pilot run folder `eval/`)
+- Estimator: yn00 through kaks, 2.8 ms per pair against 86 ms for codeml (`eval/bench_excl`, isolated node). Whole genome, 16 workers: Mycena 240 s against 1,382 s;
+  Allomyces macrogynus 102 s against 382 s.
+- In a giant family the first pass (global protein alignment of every pair) is 99% of worker CPU time; the estimator is 0.2 to 0.6%. Largest-family tests on 16 CPUs:
+  1,800 genes (1.6 million pairs) 1,808 s; Geosiphon 1,967 genes (1.9 million pairs) 2,601 s. The cost grows with the square of the family size.
+- Giant sampling (K random partners per gene) cut that to 250 s (K=200) and 449 s (K=400) on the 1,800-gene family, and 991 s (K=400) on the Geosiphon family.
+  Node-mean dS median is above the full run by 13% (K=200) and 7% (K=400) on the first family and 25% (K=400) on the second. The bias is not stable.
+- Production: 7,389 of 7,390 genomes have results (Pachysolen tannophilus skipped for genetic code 26). Jimgerdemannia lactiflua is the only genome with sampled families.
