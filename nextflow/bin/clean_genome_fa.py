@@ -14,6 +14,13 @@ less than 4 [this should not happen]"), which abort predict unless --force is
 given. A contig of only A/G/T (no C), for example, is flagged exactly like
 funannotate would be.
 
+Contigs that are mostly IUPAC ambiguity codes are dropped as well. The ambiguous
+fraction of a contig is (bases that are not A, C, G, T, N or U) / length, counted
+case-insensitively. N is a gap and is not counted. A contig whose ambiguous
+fraction is above --max-ambiguous (default 0.75) is dropped with a warning. Such
+contigs have more than 4 distinct characters, so the alphabet check does not catch
+them, and antiSMASH stops on them ("protein records are not supported").
+
 Stdlib-only (no Biopython) so it runs in any environment. The header is reduced
 to its first whitespace-delimited token (">ABCDE This is more desc" -> "ABCDE",
 matching Biopython's record.id); output is wrapped at --width columns
@@ -57,6 +64,19 @@ def alphabet_counts(seq):
     return chars
 
 
+def ambiguous_fraction(seq):
+    """Fraction of bases that are IUPAC ambiguity codes or other non-ACGTNU characters.
+
+    Case-insensitive. A, C, G, T, U and N are not counted (N is a gap, not an
+    ambiguity). Returns 0.0 for an empty sequence.
+    """
+    if not seq:
+        return 0.0
+    up = seq.upper()
+    good = sum(up.count(c) for c in "ACGTUN")
+    return (len(up) - good) / len(up)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -67,6 +87,10 @@ def main():
                          "contain to be kept; mirrors funannotate's "
                          "'alphabet is less than 4' suspect check (default: 4, "
                          "set to 1 to disable)")
+    ap.add_argument("--max-ambiguous", type=float, default=0.75,
+                    help="drop a contig when its fraction of IUPAC ambiguity / "
+                         "non-ACGTNU characters is above this value "
+                         "(default: 0.75; 1.0 disables)")
     ap.add_argument("--input", "-i", default="-",
                     help="input FASTA (default: stdin)")
     ap.add_argument("--output", "-o", default="-",
@@ -82,6 +106,8 @@ def main():
     dropped = 0
     dropped_alphabet = 0
     low_alphabet = []
+    dropped_ambiguous = 0
+    high_ambiguous = []
     try:
         for header, seq in fasta_records(fin):
             bad_alphabet = False
@@ -93,6 +119,12 @@ def main():
                     low_alphabet.append((header, len(seq), chars))
             if bad_alphabet:
                 continue
+            if args.max_ambiguous < 1.0:
+                frac = ambiguous_fraction(seq)
+                if frac > args.max_ambiguous:
+                    dropped_ambiguous += 1
+                    high_ambiguous.append((header, len(seq), frac))
+                    continue
             if len(seq) >= args.len:
                 kept += 1
                 fout.write(f">{header}\n")
@@ -117,7 +149,14 @@ def main():
             f"(< {args.min_alphabet}): {comp}. funannotate predict would reject "
             f"this contig ('alphabet is less than 4') unless --force is passed\n")
 
+    for header, length, frac in high_ambiguous:
+        sys.stderr.write(
+            f"[clean_genome_fa] WARNING: dropping {header} (len {length:,} bp): "
+            f"{frac:.1%} of bases are IUPAC ambiguity codes (> {args.max_ambiguous:.0%})\n")
+
     sys.stderr.write(
+        f"[clean_genome_fa] dropped {dropped_ambiguous} contigs with > "
+        f"{args.max_ambiguous:.0%} ambiguity codes\n"
         f"[clean_genome_fa] kept {kept} contigs >= {args.len} bp; "
         f"dropped {dropped} shorter contigs; "
         f"dropped {dropped_alphabet} contigs with < {args.min_alphabet} "
