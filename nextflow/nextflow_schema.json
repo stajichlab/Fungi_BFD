@@ -588,6 +588,27 @@
                 "antismash_sif": {
                     "type": "string",
                     "description": "antiSMASH Singularity image used by funannotate's ANTISMASH_RUN/SETUP_ANTISMASH_DB modules, pinned to the exact bioconda build backing the antismash_databases directory (distinct from the BFD pipeline's antismash_standalone_sif, which is a different, incompatible image+DB)."
+                },
+                "predict_abs_min_asm_bp": {
+                    "type": "integer",
+                    "description": "Assembled bp below this is reported as too_small (GeneMark-ES/ET training gate).",
+                    "default": 100000
+                },
+                "predict_min_training_contig_len": {
+                    "type": "integer",
+                    "description": "Minimum contig length for GeneMark-ES/ET training (--min_contig).",
+                    "default": 10000
+                },
+                "predict_min_training_contigs": {
+                    "type": "integer",
+                    "description": "Number of contigs at or above predict_min_training_contig_len required for training.",
+                    "default": 1
+                },
+                "aaftf_utility_patch": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "Path to the AAFTF utility.py patch bind-mounted into GENOME_CLEAN.",
+                    "default": "/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD_runs/lib/aaftf_patch/utility.py"
                 }
             }
         },
@@ -1093,6 +1114,30 @@
                     "type": "boolean",
                     "description": "Emit warnings when input files are missing (e.g. 'Skipping protein file'). Useful for debugging; set to false to suppress noisy skips during routine runs.",
                     "default": false
+                },
+                "run_deeploc": {
+                    "type": "boolean",
+                    "description": "Run DeepLoc 2.1 subcellular localization (replaces TargetP).",
+                    "default": false
+                },
+                "deeploc_sif": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "DeepLoc 2.1 Apptainer image (both model backbones baked in)."
+                },
+                "deeploc_model": {
+                    "type": "string",
+                    "enum": [
+                        "Fast",
+                        "Accurate"
+                    ],
+                    "description": "DeepLoc model: Fast (ESM1b) or Accurate (ProtT5).",
+                    "default": "Fast"
+                },
+                "deeploc_gpu": {
+                    "type": "boolean",
+                    "description": "Run DeepLoc on a GPU node.",
+                    "default": true
                 }
             }
         },
