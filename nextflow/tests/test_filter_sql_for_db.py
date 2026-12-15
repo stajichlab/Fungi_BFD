@@ -157,3 +157,23 @@ def test_extra_views_unchanged_against_a_catalog_of_real_tables_only(tmp_path):
     out, err = run(text, names, tmp_path)
     assert "SKIP" not in err, err
     assert out == text
+
+
+INF_VIEW = ("CREATE OR REPLACE VIEW v_infernal_hits AS SELECT * FROM infernal_rfam WHERE olp IN ('*', '^');\n"
+            "COMMENT ON VIEW v_infernal_hits IS 'winners only';\n")
+
+
+def test_infernal_view_dropped_when_table_has_no_olp(tmp_path):
+    out, err = run(INF_VIEW, ["infernal_rfam", "infernal_rfam.score", "infernal_rfam.evalue"], tmp_path)
+    assert "v_infernal_hits" not in out
+    assert "infernal_rfam has no column olp" in err
+
+
+def test_infernal_view_kept_when_table_has_olp(tmp_path):
+    out, _ = run(INF_VIEW, ["infernal_rfam", "infernal_rfam.score", "infernal_rfam.olp"], tmp_path)
+    assert "CREATE OR REPLACE VIEW v_infernal_hits" in out and "COMMENT ON VIEW v_infernal_hits" in out
+
+
+def test_column_rule_ignored_when_caller_gives_names_only(tmp_path):
+    out, _ = run(INF_VIEW, ["infernal_rfam"], tmp_path)
+    assert "CREATE OR REPLACE VIEW v_infernal_hits" in out

@@ -418,7 +418,8 @@ for f in bfd_compat_views.sql bfd_extra_views.sql; do
     # because each file adds names the next one may depend on.
     duckdb -csv -noheader "$DB" -c \
         "SELECT view_name FROM duckdb_views() WHERE NOT internal
-         UNION ALL SELECT table_name FROM duckdb_tables()" > "$SQL_STAGE/catalog.txt"
+         UNION ALL SELECT table_name FROM duckdb_tables()
+         UNION ALL SELECT table_name || '.' || column_name FROM duckdb_columns() WHERE NOT internal" > "$SQL_STAGE/catalog.txt"
     python3 "$BIN_DIR/filter_sql_for_db.py" \
         --sql "$SQL_STAGE/raw/$f" --existing-file "$SQL_STAGE/catalog.txt" > "$SQL_STAGE/$f"
     echo "Applying $f"
