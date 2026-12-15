@@ -177,7 +177,18 @@ workflow BFD_FUNCTIONAL {
         RUN_DEEPTMHMM(staleGuard(proteins_ch, byLocustag('deeptmhmm', ['.deeptmhmm.gff3.gz'])))
     if (run_tcdb) {
         SETUP_TCDB_DB()
-        RUN_TCDB(staleGuard(proteins_ch, byLocustag('tcdb', ['.blasttab.gz'])), SETUP_TCDB_DB.out.fasta, SETUP_TCDB_DB.out.blastdb)
+        // DIAMOND search is about 20 s per genome, so one task takes tcdb_batch_size
+        // genomes. storeDir cannot skip single genomes of a batch: only genomes with
+        // no stored output go in. staleGuard() first deletes outputs older than inputs.
+        def tcdb_outs = byLocustag('tcdb', ['.blasttab.gz'])
+        def tcdb_todo = staleGuard(proteins_ch, tcdb_outs)
+            .filter { meta, _prot -> !tcdb_outs.call(meta)[0].exists() }
+        RUN_TCDB(
+            tcdb_todo
+                .buffer(size: params.tcdb_batch_size as int, remainder: true)
+                .map { batch -> tuple(batch.collect { it[0] }, batch.collect { it[1] }) },
+            SETUP_TCDB_DB.out.fasta
+        )
     }
     if (run_antismash) {
         // Batched: only genomes with no stored regions table go in, grouped into
@@ -345,7 +356,7 @@ workflow BFD_FUNCTIONAL {
             merge_outs << MERGE_DEEPTMHMM.out.parquet
         }
 
-        def tcdb_in = !mergeWanted(run_tcdb, 'MERGE_TCDB', params.outdir as String, ["tcdb/**/*.blasttab.gz"], ['tcdb.parquet']) ? null : mergeInput(use_glob, run_tcdb, run_tcdb ? RUN_TCDB.out.blasttab : null, "tcdb/**/*.blasttab.gz")
+        def tcdb_in = !mergeWanted(run_tcdb, 'MERGE_TCDB', params.outdir as String, ["tcdb/**/*.blasttab.gz"], ['tcdb.parquet']) ? null : mergeInput(use_glob, run_tcdb, run_tcdb ? RUN_TCDB.out.blasttab.flatten() : null, "tcdb/**/*.blasttab.gz")
         if (tcdb_in) {
             MERGE_TCDB(tcdb_in)
             merge_outs << MERGE_TCDB.out.parquet

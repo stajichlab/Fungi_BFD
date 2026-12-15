@@ -816,6 +816,20 @@
                     "format": "directory-path",
                     "description": "SETUP_TCDB_DB's storeDir for tcdb.fasta + BLAST db."
                 },
+                "tcdb_diamond_sif": {
+                    "type": "string",
+                    "description": "DIAMOND Singularity image used by RUN_TCDB."
+                },
+                "tcdb_max_hits": {
+                    "type": "integer",
+                    "default": 25,
+                    "description": "RUN_TCDB: hits kept per query (DIAMOND --max-target-seqs)."
+                },
+                "tcdb_batch_size": {
+                    "type": "integer",
+                    "default": 150,
+                    "description": "RUN_TCDB: genomes per task (measured 20-32 s each)."
+                },
                 "tcdb_evalue": {
                     "type": "number",
                     "minimum": 0,
