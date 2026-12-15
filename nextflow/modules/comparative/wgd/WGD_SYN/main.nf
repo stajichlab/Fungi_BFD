@@ -46,7 +46,7 @@ process WGD_SYN {
     # nothing found) so the storeDir publish has a file to materialize —
     # zero-output tasks race on storeDir directory creation.
     if [ ! -f wgd_syn/anchors.csv ]; then
-        echo "WARNING: no anchors found for $(basename ${families}); writing empty anchors.csv" >&2
+        echo "WARNING: no anchors found for \$(basename ${families}); writing empty anchors.csv" >&2
         : > wgd_syn/anchors.csv
     fi
     mv wgd_syn/anchors.csv wgd_syn/*.dot.pdf . 2>/dev/null || true

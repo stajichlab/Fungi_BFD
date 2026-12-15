@@ -38,7 +38,7 @@ process BUILD_HYBRID_COMPOSITE_TRINITY {
     """
     # Trinity's genome-guided sequence IDs (Trinity_GG_<N>_c<X>_g<Y>_i<Z>) are only
     # unique WITHIN one assembly run -- every independent per-species Trinity run
-    # restarts numbering from 1, so a naive \`cat\` of two parents' Trinity-GG FASTAs
+    # restarts numbering from 1, so a naive cat of two parents' Trinity-GG FASTAs
     # collides immediately (confirmed 2026-08-28: PASA's upload_transcript_data.dbi
     # died on "Duplicate entry 'Trinity_GG_1_c0_g1_i1' for key 'cdna_acc_idx'" the
     # first time two parents both had that ID). Prefix every header with an 8-char

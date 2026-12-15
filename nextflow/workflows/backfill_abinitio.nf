@@ -38,7 +38,7 @@ workflow BACKFILL_ABINITIO {
         log.warn "backfill_abinitio: no ab-initio reuse assignments found (or " +
             "share_abinitio_params=false) -- nothing to backfill. Run compare_ani " +
             "(--pipeline compare_ani --compare SPECIES --run_ani_reuse true) first."
-        return
+        exit(0)
     }
 
     // Plain Groovy collection filtering, not channel operators -- this whole
@@ -63,7 +63,7 @@ workflow BACKFILL_ABINITIO {
 
     if (candidates.isEmpty()) {
         log.info "backfill_abinitio: no predicted representatives found to backfill"
-        return
+        exit(0)
     }
 
     // Batch into groups of ~100: one SLURM job per batch instead of one per

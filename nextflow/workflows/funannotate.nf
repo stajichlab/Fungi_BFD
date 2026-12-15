@@ -26,7 +26,7 @@ workflow FUNANNOTATE {
     // ── --help: print parameter documentation and exit ──────────────────────────
     if (params.help) {
         log.info paramsHelp(command: "nextflow run nextflow/main.nf --pipeline funannotate -c nextflow/nextflow.config -profile funannotate")
-        return
+        exit(0)
     }
     // ── Container cache must come from the environment (env-only, no hardcoded path) ─
     // params.singularity_cache is resolved from the env chain in nextflow.config;
@@ -148,7 +148,7 @@ workflow FUNANNOTATE {
     if (params.stop_after_genome_prep.toBoolean()) {
         log.info "Stopping after genome prep (stop_after_genome_prep) -- " +
                   "skipping RNA-seq acquisition, prediction, and annotation entirely."
-        return
+        exit(0)
     }
 
     // Loaded before FUNANNOTATE_RNASEQ so its species-level "which assembly
@@ -202,7 +202,7 @@ workflow FUNANNOTATE {
         (params.stop_after_sra_fetch.toBoolean() || params.stop_after_sra_query.toBoolean())) {
         log.info "Stopping after RNA-seq acquisition (stop_after_sra_fetch/stop_after_sra_query) " +
                   "-- skipping prediction and annotation."
-        return
+        exit(0)
     }
 
     FUNANNOTATE_PREDICTION(FUNANNOTATE_RNASEQ.out.predict_input, abinitioReuseMap, forceIndependentSet, forceIndependentGenemarkSet, microsporidiaSet)

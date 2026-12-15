@@ -32,7 +32,7 @@ workflow BFD {
     // ── --help: print parameter documentation and exit ───────────────────────
     if (params.help) {
         log.info paramsHelp(command: "nextflow run nextflow/main.nf -c nextflow/nextflow.config -profile BFD")
-        return
+        exit(0)
     }
 
     // ── Container cache must come from the environment (env-only, no hardcoded path) ─
