@@ -379,7 +379,7 @@ LEFT JOIN (SELECT protein_id, IDP_fraction FROM idp_summary) idps USING(protein_
 # v_genome_traits, the FungalTraits and SUBPHYLUM reference tables) belong to
 # BFD_dashboard and are built into its own db/BFD_labels.duckdb (2026-11-20).
 #
-#   bfd_compat_views.sql  MotherDuck-compatible aliases the catalog lacks
+#   bfd_compat_views.sql  former-name aliases the catalog lacks
 #   bfd_extra_views.sql   v_genome_* helper views and the in_genome() macro
 #
 # Each file's first line carries its own default path, as '-- TABLES_DIR=<p>'.
