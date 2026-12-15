@@ -137,11 +137,11 @@ cd ../../1KFG/2026/NCBI_fungi && pixi run make lib/ncbi_accessions_taxonomy.csv
 |---|---|---|
 | GCA_054821325.1 | STRAIN `SS-2026` -> `SLSDF2` for *Fusarium luffae* | Not pinned. `SS-2026` was a provisional tag; `SLSDF2` is the strain NCBI now carries, so the rename is an improvement and worth taking. The genome is re-annotated into `Fusarium_luffae_SLSDF2` and the old `genome_annotation/Fusarium_luffae_SS-2026` becomes an orphan to delete once the new run finishes. Decided by user 2026-11-21. |
 
-## Flagged genomes: suspected wrong organism (not yet in suppress.txt)
+## Flagged genomes: suspected wrong organism (in suppress.txt since 2026-12-14)
 
 Flagged 2026-12-08 from the BFD_dashboard HHK/Drk1 analysis (`BFD_dashboard/docs/analyses/hhk_drk1/README.md`, Step 6).
-The user decided to exclude this genome from the analyses in BFD_dashboard. It is not yet in `suppress.txt` or `exclude_asmids.txt`.
-Reason: the species ANI check below must run first, and a suppressed genome would drop out of the ANI run.
+The user decided to exclude this genome from the analyses in BFD_dashboard. It was added to `suppress.txt` on 2026-12-14, after the ANI check below finished.
+If the ANI check must be repeated, a suppressed genome drops out of an ANI run built from `samples.csv`.
 
 | ASMID | out / LOCUSTAG | listed as | evidence | status |
 |---|---|---|---|---|
