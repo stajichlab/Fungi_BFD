@@ -175,6 +175,13 @@ _CTE_NAME = re.compile(
 
 SQL_KEYWORDS = {"select", "values", "lateral", "unnest", "generate_series", "range"}
 
+# Views that need a column that older merged tables do not have. The caller adds
+# "table.column" lines to the --existing-file list (build_BFD_duckDB.sh does).
+# The rule applies only when such lines are present, so a caller that gives
+# names only keeps the old behaviour. Example: v_infernal_hits filters on olp,
+# but infernal_rfam.parquet from before 2026-12 (old Python parser) has no olp.
+COLUMN_REQUIREMENTS = {"v_infernal_hits": ("infernal_rfam", "olp")}
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -191,6 +198,7 @@ def main():
     with open(args.sql, encoding="utf-8") as fh:
         text = fh.read()
 
+    have_columns = any("." in n for n in existing)
     kept, skipped = [], []
     # A statement may create a name that a later statement in the same file
     # depends on, so track what this file will add as we go.
@@ -208,6 +216,12 @@ def main():
         m = _COMMENT_ON.match(bare)
         if m and m.group(2) not in will_exist:
             reason = f"{m.group(1).lower()} {m.group(2)} not in the database"
+
+        if reason is None and have_columns:
+            mt = _COMMENT_ON.match(bare) or _CREATE.match(bare)
+            need = COLUMN_REQUIREMENTS.get(mt.group(2)) if mt else None
+            if need and f"{need[0]}.{need[1]}" not in existing:
+                reason = f"{need[0]} has no column {need[1]}"
 
         if reason is None:
             for path in _READ_PATH.findall(paths_src):
