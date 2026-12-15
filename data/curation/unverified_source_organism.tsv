@@ -1,0 +1,199 @@
+ASMID	LOCUSTAG	SPECIES_IN	BFD_GENUS	BFD_SPECIES	NCBI_ORGANISM_NOW	NCBI_TAXID_NOW	BFD_TAXID	NAME_CHANGED_VS_BFD	WARNINGS	NEW_SINCE_20261023
+GCA_030557335.1_ASM3055733v1	FCC0EC9A	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030563385.1_ASM3056338v1	F38B64CD	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030567895.1_ASM3056789v1	F1997A92	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030567915.1_ASM3056791v1	FDF5C4A0	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030567955.1_ASM3056795v1	FE6D48A9	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030570575.1_ASM3057057v1	F7A50865	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030571215.1_ASM3057121v1	F70CE96A	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030579995.1_ASM3057999v1	FBB69889	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_030705185.1_ASM3070518v1	F3CD00CD	Candida sp.		Candida sp.	[Candida] sp.	1853550	1853550	yes	unverified source organism	no
+GCA_900079645.1_Mo29	F0E22FF2	Cryptococcus sp. 05-00	Cryptococcus	Cryptococcus sp. 05_00	Cryptococcus sp. 05/00	207937	207937	yes	partial;unverified source organism	no
+GCA_019775655.1_ASM1977565v1	F222FE8C	Candida anglica	Kurtzmaniella	Candida anglica	[Candida] anglica	148631	148631	yes	unverified source organism	no
+GCA_030563105.1_ASM3056310v1	F06DC229	Metschnikowia lopburiensis	Metschnikowia	Metschnikowia lopburiensis	Metschnikowia lopburiensis (nom. inval.)	1217584	1217584	yes	unverified source organism	no
+GCA_026225675.1_ASM2622567v1	F4ABBCDF	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Saccharomyces cerevisiae	4932	5478	yes	unverified source organism	no
+GCA_051107375.1_ASM5110737v1	F714CA44	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Saccharomyces cerevisiae	4932	5478	yes	unverified source organism	no
+GCA_000315175.1_Herpo1.0	FB6040EA	Herpotrichiellaceae sp. UM238		Herpotrichiellaceae sp. UM238	Herpotrichiellaceae sp. UM238	1240657	1240657	no	unverified source organism	no
+GCA_023625795.1_ASM2362579v1	F7B62D90	Debaryomycetaceae sp. 2NR914		Debaryomycetaceae sp. 2NR914	Debaryomycetaceae sp. 2NR914	2940382	2940382	no	unverified source organism	no
+GCA_023625815.1_ASM2362581v1	F8D0DAE7	Debaryomycetaceae sp. Y9007B-2		Debaryomycetaceae sp. Y9007B-2	Debaryomycetaceae sp. Y9007B-2	2940381	2940381	no	unverified source organism	no
+GCA_029290875.1_ASM2929087v1	F945E4C0	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029293515.1_ASM2929351v1	F23176A2	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029295605.1_ASM2929560v1	FEBF4901	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029296565.1_ASM2929656v1	F4548993	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029299855.1_ASM2929985v1	F286ED04	Saccharomycopsidaceae sp.		Saccharomycopsidaceae sp.	Saccharomycopsidaceae sp.	2306475	2306475	no	unverified source organism	no
+GCA_029300705.1_ASM2930070v1	F03EBEDB	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029300795.1_ASM2930079v1	F6D26F0E	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029301555.1_ASM2930155v1	FAA1FB24	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029301595.1_ASM2930159v1	F8FFB21C	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_029301665.1_ASM2930166v1	FAFFA63D	Saccharomycetales sp.		Saccharomycetales sp.	Saccharomycetales sp.	1891166	1891166	no	unverified source organism	no
+GCA_054471015.1_ASM5447101v1	F6EB82EF	Saccharomycotina sp. YJ-2025b		Saccharomycotina sp. YJ-2025b	Saccharomycotina sp. YJ-2025b	3476451	3476451	no	unverified source organism	no
+GCA_054471075.1_ASM5447107v1	FF90B97F	Saccharomycotina sp. YJ-2025a		Saccharomycotina sp. YJ-2025a	Saccharomycotina sp. YJ-2025a	3475847	3475847	no	unverified source organism	no
+GCA_057557315.1_ASM5755731v1	F37A8DE0	Saccharomycetes sp.		Saccharomycetes sp.	Saccharomycetes sp.	1917782	1917782	no	unverified source organism	no
+GCA_037044395.1_ASM3704439v1	F04CEBC8	Alternaria destruens	Alternaria	Alternaria destruens	Alternaria destruens	230003	230003	no	unverified source organism	no
+GCA_037044435.1_ASM3704443v1	F2942A61	Alternaria alstroemeriae	Alternaria	Alternaria alstroemeriae	Alternaria alstroemeriae	1111114	1111114	no	unverified source organism	no
+GCA_039700845.1_ASM3970084v1	F5520A4F	Alternaria alternata	Alternaria	Alternaria alternata	Alternaria alternata	5599	5599	no	unverified source organism	no
+GCA_027569015.1_ASM2756901v1	F0635A13	Ascodesmis sphaerospora	Ascodesmis	Ascodesmis sphaerospora	Ascodesmis sphaerospora	47183	47183	no	unverified source organism	no
+GCA_003069565.1_ASM306956v1	FF5EBFE5	Aspergillus fumigatus	Aspergillus	Aspergillus fumigatus	Aspergillus fumigatus	746128	746128	no	unverified source organism	no
+GCA_020284045.1_ASM2028404v1	F3DD27A8	Aspergillus versicolor	Aspergillus	Aspergillus versicolor	Aspergillus versicolor	46472	46472	no	unverified source organism	no
+GCA_037044295.1_ASM3704429v1	F421854E	Aspergillus subversicolor	Aspergillus	Aspergillus subversicolor	Aspergillus subversicolor	1220208	1220208	no	unverified source organism	no
+GCA_019924265.1_ASM1992426v1	FCEB4FCD	Aureobasidium melanogenum	Aureobasidium	Aureobasidium melanogenum	Aureobasidium melanogenum	46634	46634	no	unverified source organism	no
+GCA_016162255.1_ASM1616225v1	F634A7E4	Blastobotrys adeninivorans	Blastobotrys	Blastobotrys adeninivorans	Blastobotrys adeninivorans	409370	409370	no	unverified source organism	no
+GCA_055672235.1_ASM5567223v1	F78A617B	Blastobotrys adeninivorans	Blastobotrys	Blastobotrys adeninivorans	Blastobotrys adeninivorans	409370	409370	no	unverified source organism	no
+GCA_003206215.1_ASM320621v1	FCAE3902	Blastomyces emzantsi	Blastomyces	Blastomyces emzantsi	Blastomyces emzantsi	2723674	2723674	no	unverified source organism	no
+GCA_022560035.1_ASM2256003v1	F31E0BA6	Boeremia foveata	Boeremia	Boeremia foveata	Boeremia foveata	749552	749552	no	unverified source organism	no
+GCA_023084525.1_ASM2308452v1	FDF2CA60	Botryosphaeria kuwatsukai	Botryosphaeria	Botryosphaeria kuwatsukai	Botryosphaeria kuwatsukai	2021124	2021124	no	unverified source organism	no
+GCA_019359905.1_Cafric_001	F08B9203	Candida africana	Candida	Candida africana	Candida africana	241526	241526	no	unverified source organism	no
+GCA_058218495.1_ASM5821849v1	F8D85A05	Candida sp. E122	Candida	Candida sp. E122	Candida sp. E122	3708543	3708543	no	unverified source organism	no
+GCA_058218505.1_ASM5821850v1	FF6AD9AB	Candida sp. E212	Candida	Candida sp. E212	Candida sp. E212	3708542	3708542	no	unverified source organism	no
+GCA_058218535.1_ASM5821853v1	F2B07BC4	Candida sp. E121	Candida	Candida sp. E121	Candida sp. E121	3708544	3708544	no	unverified source organism	no
+GCA_058218555.1_ASM5821855v1	F061C5C2	Candida sp. E113	Candida	Candida sp. E113	Candida sp. E113	3708545	3708545	no	unverified source organism	no
+GCA_019332025.1_ASM1933202v1	F923B483	Candidozyma haemuli	Candidozyma	Candidozyma haemuli	Candidozyma haemuli	45357	45357	no	unverified source organism	no
+GCA_046252445.1_ASM4625244v1	F91699FA	Candidozyma auris	Candidozyma	Candidozyma auris	Candidozyma auris	498019	498019	no	genome length too small;unverified source organism	no
+GCA_049307545.1_ASM4930754v1	F935C17D	Candidozyma auris	Candidozyma	Candidozyma auris	Candidozyma auris	498019	498019	no	unverified source organism	no
+GCA_002901145.1_ASM290114v1	FC1CBB48	Cladosporium cladosporioides	Cladosporium	Cladosporium cladosporioides	Cladosporium cladosporioides	29917	29917	no	unverified source organism	no
+GCA_022813755.1_ASM2281375v1	FE3BC575	Cladosporium austrohemisphaericum	Cladosporium	Cladosporium austrohemisphaericum	Cladosporium austrohemisphaericum	1758464	1758464	no	unverified source organism	no
+GCA_037044025.1_ASM3704402v1	FCE0901D	Cladosporium antarcticum	Cladosporium	Cladosporium antarcticum	Cladosporium antarcticum	470179	470179	no	unverified source organism	no
+GCA_002189585.1_ASM218958v1	F52FA44E	Colletotrichum gloeosporioides	Colletotrichum	Colletotrichum gloeosporioides	Colletotrichum gloeosporioides	474922	474922	no	unverified source organism	no
+GCA_002249775.1_ASM224977v1	F73BAAC4	Colletotrichum coccodes	Colletotrichum	Colletotrichum coccodes	Colletotrichum coccodes	27358	27358	no	unverified source organism	no
+GCA_002249805.1_ASM224980v1	F7BB20D1	Colletotrichum coccodes	Colletotrichum	Colletotrichum coccodes	Colletotrichum coccodes	27358	27358	no	unverified source organism	no
+GCA_002901105.1_ASM290110v1	F2A7E855	Colletotrichum gloeosporioides	Colletotrichum	Colletotrichum gloeosporioides	Colletotrichum gloeosporioides	474922	474922	no	unverified source organism	no
+GCA_003568745.1_ASM356874v1	F624B914	Colletotrichum gloeosporioides	Colletotrichum	Colletotrichum gloeosporioides	Colletotrichum gloeosporioides	474922	474922	no	unverified source organism	no
+GCA_003666125.1_ASM366612v1	F6787E34	Colletotrichum gloeosporioides	Colletotrichum	Colletotrichum gloeosporioides	Colletotrichum gloeosporioides	474922	474922	no	unverified source organism	no
+GCA_009900065.1_ASM990006v1	F663A165	Colletotrichum destructivum	Colletotrichum	Colletotrichum destructivum	Colletotrichum destructivum	34406	34406	no	unverified source organism	no
+GCA_014705165.1_ASM1470516v1	F8032F1B	Colletotrichum gloeosporioides	Colletotrichum	Colletotrichum gloeosporioides	Colletotrichum gloeosporioides	474922	474922	no	unverified source organism	no
+GCA_019202945.1_ASM1920294v1	F3BA29D6	Corynespora olivacea	Corynespora	Corynespora olivacea	Corynespora olivacea	132096	132096	no	unverified source organism	no
+GCA_000817285.1_ASM81728v1	F6C03A61	Curvularia papendorfii	Curvularia	Curvularia papendorfii	Curvularia papendorfii	1537989	1537989	no	unverified source organism	no
+GCA_002982235.1_ASM298223v1	FC151BBE	Curvularia geniculata	Curvularia	Curvularia geniculata	Curvularia geniculata	418126	418126	no	unverified source organism	no
+GCA_011058905.1_ASM1105890v1	FF8EF108	Curvularia kusanoi	Curvularia	Curvularia kusanoi	Curvularia kusanoi	90978	90978	no	unverified source organism	no
+GCA_016162275.1_ASM1616227v1	F449D222	Curvularia geniculata	Curvularia	Curvularia geniculata	Curvularia geniculata	418126	418126	no	unverified source organism	no
+GCA_023920165.1_ASM2392016v1	F4747A5A	Curvularia clavata	Curvularia	Curvularia clavata	Curvularia clavata	95742	95742	no	unverified source organism	no
+GCA_000239015.2_ASM23901v2	FD69035A	Debaryomyces hansenii var. hansenii MTCC 234	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii var. hansenii MTCC 234	1118155	1118155	no	unverified source organism	no
+GCA_001682995.1_ASM168299v1	F260F04C	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_003349505.1_ASM334950v1	F3F1BF0F	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_006942225.1_Dha_17914	F0DB4321	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_006942325.1_Dha_155	FDB3B861	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_016097515.1_CAU_DHC11_v01_pri	FFD0B742	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	genome length too large;unverified source organism	no
+GCA_028412075.1_ASM2841207v1	F9095B0F	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_042766975.1_ASM4276697v1	F200DB7F	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_054123595.1_ASM5412359v1	FC2F2B53	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	genome length too large;unverified source organism	no
+GCA_054124815.1_ASM5412481v1	F6A2A820	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	genome length too large;unverified source organism	no
+GCA_054124875.1_ASM5412487v1	F2E85336	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_055266585.1_ASM5526658v1	F34EEB91	Debaryomyces hansenii	Debaryomyces	Debaryomyces hansenii	Debaryomyces hansenii	4959	4959	no	unverified source organism	no
+GCA_051996825.1_ASM5199682v1	F0E9512B	Diutina rugosa	Diutina	Diutina rugosa	Diutina rugosa	5481	5481	no	unverified source organism	no
+GCA_035926115.1_ASM3592611v1	F2D6FCA3	Elasticomyces elasticus	Elasticomyces	Elasticomyces elasticus	Elasticomyces elasticus	574655	574655	no	unverified source organism	no
+GCA_049307695.1_EMGR_V1	F382DE4E	Emarellia grisea	Emarellia	Emarellia grisea	Emarellia grisea	1805848	1805848	no	unverified source organism	no
+GCA_022813185.1_ASM2281318v1	F2EE48A7	Floridaphiala radiotolerans	Floridaphiala	Floridaphiala radiotolerans	Floridaphiala radiotolerans	3025428	3025428	no	unverified source organism	no
+GCA_001888865.1_ASM188886v1	F8B207CC	Fusarium oxysporum f. sp. melongenae	Fusarium	Fusarium oxysporum	Fusarium oxysporum f. sp. melongenae	120296	120296	no	unverified source organism	no
+GCA_011034415.1_ASM1103441v1	F0C253D5	Fusarium oxysporum	Fusarium	Fusarium oxysporum	Fusarium oxysporum	5507	5507	no	unverified source organism	no
+GCA_013416755.1_ASM1341675v1	F761E8B0	Fusarium sp. QHM	Fusarium	Fusarium sp. QHM	Fusarium sp. QHM	2571106	2571106	no	unverified source organism	no
+GCA_014770115.1_ASM1477011v1	F259F254	Fusarium oxysporum f. sp. capsici	Fusarium	Fusarium oxysporum	Fusarium oxysporum f. sp. capsici	1401085	1401085	no	unverified source organism	no
+GCA_019593485.1_ASM1959348v1	F18FD426	Fusarium oxysporum f. sp. niveum	Fusarium	Fusarium oxysporum	Fusarium oxysporum f. sp. niveum	120297	120297	no	unverified source organism	no
+GCA_002233575.1_ASM223357v1	FA605A68	Geotrichum fermentans	Geotrichum	Geotrichum fermentans	Geotrichum fermentans	44066	44066	no	unverified source organism	no
+GCA_017654905.1_ASM1765490v1	FE402897	Hansenula anomala	Hansenula	Hansenula anomala	Hansenula anomala	4927	4927	no	unverified source organism	no
+GCA_022495175.1_Hyparg1	F60F1927	Hypoxylon argillaceum	Hypoxylon	Hypoxylon argillaceum	Hypoxylon argillaceum	1799007	1799007	no	unverified source organism	no
+GCA_023629195.1_ASM2362919v1	FD864D54	Kazachstania sp. Y4206	Kazachstania	Kazachstania sp. Y4206	Kazachstania sp. Y4206	2939532	2939532	no	unverified source organism	no
+GCA_041430495.1_ASM4143049v1	FC77AFBF	Kazachstania sp. VP_05	Kazachstania	Kazachstania sp. VP_05	Kazachstania sp. VP_05	3234167	3234167	no	unverified source organism	no
+GCA_977884615.1_SRR23946421_metabat2_4_cl	FA08CD14	Kazachstania sp.	Kazachstania	Kazachstania sp.	Kazachstania sp.	1869273	1869273	no	unverified source organism	no
+GCA_029632965.1_ASM2963296v1	F053BC86	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_040938385.1_ASM4093838v1	FC6FAF90	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_040938465.1_ASM4093846v1	FBA0F67E	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900007755.1_JPS072	F0C6038D	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900007765.1_JPS060	F337D8FD	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900009515.1_JPS394	F077481C	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900009525.1_JPS535	F559BC70	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900010155.1_JPS733	F254091D	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900013415.1_JPS664	FFEDB87E	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016195.1_JPS056	F155BF5F	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016385.1_JPS014	F4902E29	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016395.1_JPS094	F22A4BD1	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016405.1_JPS194	F126AE76	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016415.1_JPS095	F97C8ADB	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016425.1_JPS233	F2421A76	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016435.1_JPS087	FBC13696	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016455.1_JPS379	F6FCD9CA	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016465.1_JPS289	F6332E46	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016475.1_JPS019	FD5AE278	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016485.1_JPS391	F08EF8CC	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016495.1_JPS478	FF4D5805	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016505.1_JPS230	FEA218E2	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016515.1_JPS300	F5A16B57	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016525.1_JPS495	FA2BB0E5	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016535.1_JPS500	F7579507	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016545.1_JPS496	F13ACAD7	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016555.1_JPS568	FD21D6C3	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016565.1_JPS536	FB6E8336	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016575.1_JSP604	F95ABCE6	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016585.1_JPS670	F0856D9E	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016595.1_JPS682	F589C96B	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016605.1_JPS749	F8BCA442	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_900016615.1_JPS782	F5ABE65A	Komagataella pastoris	Komagataella	Komagataella pastoris	Komagataella pastoris	4922	4922	no	unverified source organism	no
+GCA_023625635.1_ASM2362563v1	FC172B22	Kurtzmaniella sp. PG3605	Kurtzmaniella	Kurtzmaniella sp. PG3605	Kurtzmaniella sp. PG3605	2940388	2940388	no	unverified source organism	no
+GCA_023625675.1_ASM2362567v1	F8F44232	Kurtzmaniella sp. R2202	Kurtzmaniella	Kurtzmaniella sp. R2202	Kurtzmaniella sp. R2202	2940389	2940389	no	unverified source organism	no
+GCA_029590625.1_ASM2959062v1	F47DAA25	Lasiodiplodia mahajangana	Lasiodiplodia	Lasiodiplodia mahajangana	Lasiodiplodia mahajangana	1108764	1108764	no	unverified source organism	no
+GCA_023646175.1_KEW_Llep	FFCB28D9	Letrouitia leprolyta	Letrouitia	Letrouitia leprolyta	Letrouitia leprolyta	2905938	2905938	no	unverified source organism	no
+GCA_003707585.2_ASM370758v2	F90A6375	Lipomyces arxii	Lipomyces	Lipomyces arxii	Lipomyces arxii	56418	56418	no	unverified source organism	no
+GCA_019775565.1_ASM1977556v1	F69D86DB	Melanodothis sp. VS III C KN 2	Melanodothis	Melanodothis sp. VS III C KN 2	Melanodothis sp. VS III C KN 2	2756246	2756246	no	unverified source organism	no
+GCA_037044235.1_ASM3704423v1	F64028C5	Meruliopsis variegata	Meruliopsis	Meruliopsis variegata	Meruliopsis variegata	1344059	1344059	no	unverified source organism	no
+GCA_000755205.1_ASM75520v1	F10EF4BC	Meyerozyma caribbica MG20W	Meyerozyma	Meyerozyma caribbica	Meyerozyma caribbica MG20W	1091232	1091232	no	unverified source organism	no
+GCA_037074785.1_ASM3707478v1	F3225A6D	Meyerozyma guilliermondii	Meyerozyma	Meyerozyma guilliermondii	Meyerozyma guilliermondii	4929	4929	no	unverified source organism	no
+GCA_037116185.1_ASAG_Mgui_2.4	FA6DB04E	Meyerozyma guilliermondii	Meyerozyma	Meyerozyma guilliermondii	Meyerozyma guilliermondii	4929	4929	no	unverified source organism	no
+GCA_052814525.1_ASM5281452v1	F86B348A	Meyerozyma guilliermondii	Meyerozyma	Meyerozyma guilliermondii	Meyerozyma guilliermondii	4929	4929	no	unverified source organism	no
+GCA_055724125.1_ASM5572412v1	F9C4AE5E	Meyerozyma guilliermondii	Meyerozyma	Meyerozyma guilliermondii	Meyerozyma guilliermondii	4929	4929	no	unverified source organism	no
+GCA_042186575.1_Theste1	FC89F027	Microascus stellatus	Microascus	Microascus stellatus	Microascus stellatus	2075419	2075419	no	unverified source organism	no
+GCA_050916165.1_Ther_M_farinosa_SM1_1	F577DA86	Millerozyma farinosa	Millerozyma	Millerozyma farinosa	Millerozyma farinosa	4920	4920	no	partial;unverified source organism	no
+GCA_028408415.1_UA_PF_8_W29_2021	F2269FD3	Monosporozyma aerobia	Monosporozyma	Monosporozyma aerobia	Monosporozyma aerobia	271218	271218	no	unverified source organism	no
+GCA_002153405.1_ASM215340v1	FCFE2DDB	Mycosphaerella populi pn0402	Mycosphaerella	Mycosphaerella populi	Mycosphaerella populi pn0402	1367537	1367537	no	unverified source organism	no
+GCA_026539545.1_ASM2653954v1	F559F72B	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_026539665.1_ASM2653966v1	F5C53A39	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_026539885.1_ASM2653988v1	F39920D3	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_026539955.1_ASM2653995v1	FAD4EDE5	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_026539985.1_ASM2653998v1	FEB414AC	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_026540015.1_ASM2654001v1	F33100FF	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_056150915.1_ASM5615091v1	F4746BCF	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_056151015.1_ASM5615101v1	FCEC42A0	Nakaseomyces glabratus	Nakaseomyces	Nakaseomyces glabratus	Nakaseomyces glabratus	5478	5478	no	unverified source organism	no
+GCA_001074275.1_ASM107427v1	FDF6B8AB	Naumovozyma dairenensis	Naumovozyma	Naumovozyma dairenensis	Naumovozyma dairenensis	27289	27289	no	unverified source organism	no
+GCA_002242795.1_ASM224279v1	F8D77D4A	Byssochlamys sp. BYSS01	Paecilomyces	Byssochlamys sp. BYSS01	Byssochlamys sp. BYSS01	2059436	2059436	no	unverified source organism	no
+GCA_022813495.1_ASM2281349v1	F650A957	Pasadenomyces melaninifex	Pasadenomyces	Pasadenomyces melaninifex	Pasadenomyces melaninifex	3025427	3025427	no	unverified source organism	no
+GCA_004959885.1_SRS-W-3	FEC17BD2	Penicillium sp. W3 MMC-2018	Penicillium	Penicillium sp. W3 MMC-2018	Penicillium sp. W3 MMC-2018	2138086	2138086	no	unverified source organism	no
+GCA_017654785.1_ASM1765478v1	F0B15B6C	Phenoliferia glacialis	Phenoliferia	Phenoliferia glacialis	Phenoliferia glacialis	418497	418497	no	unverified source organism	no
+GCA_037044075.1_ASM3704407v1	F4E553E6	Phialemonium inflatum	Phialemonium	Phialemonium inflatum	Phialemonium inflatum	1093899	1093899	no	unverified source organism	no
+GCA_937838335.1_ERR4757856_bin.1_CONCOCT_v1.1_MAG	F73209EC	Pichia membranifaciens	Pichia	Pichia membranifaciens	Pichia membranifaciens	4926	4926	no	unverified source organism	no
+GCA_975850065.1_BH_BASALT_bin502_ASM_v1	F627DE0C	Pichia awuae	Pichia	Pichia awuae	Pichia awuae	551772	551772	no	genome length too small;unverified source organism	no
+GCA_022609195.1_ASM2260919v1	F27DFAFE	Plenodomus libanotidis	Plenodomus	Plenodomus libanotidis	Plenodomus libanotidis	1075097	1075097	no	unverified source organism	no
+GCA_005298045.1_ASM529804v1	F3716721	Pleurotus ostreatoroseus	Pleurotus	Pleurotus ostreatoroseus	Pleurotus ostreatoroseus	2048520	2048520	no	unverified source organism	no
+GCA_019395345.1_ASM1939534v1	F5CAD5F8	Pleurotus floridanus	Pleurotus	Pleurotus floridanus	Pleurotus floridanus	98346	98346	no	unverified source organism	no
+GCA_046199015.1_ASM4619901v1	F59DC0AB	Pseudocercospora abelmoschi	Pseudocercospora	Pseudocercospora abelmoschi	Pseudocercospora abelmoschi	438358	438358	no	unverified source organism	no
+GCA_013461505.1_ASM1346150v1	F3459717	Ramularia coccinea	Ramularia	Ramularia coccinea	Ramularia coccinea	475927	475927	no	unverified source organism	no
+GCA_003004515.1_ASM300451v1	F83EDB9D	Saccharomyces pastorianus	Saccharomyces	Saccharomyces pastorianus	Saccharomyces pastorianus	27292	27292	no	unverified source organism	no
+GCA_009663155.1_ASM966315v1	F0335E68	Saccharomyces cerevisiae	Saccharomyces	Saccharomyces cerevisiae	Saccharomyces cerevisiae	4932	4932	no	low quality sequence;unverified source organism	no
+GCA_009663245.1_ASM966324v1	FFCD9AFA	Saccharomyces cerevisiae	Saccharomyces	Saccharomyces cerevisiae	Saccharomyces cerevisiae	4932	4932	no	genome length too small;unverified source organism	no
+GCA_009664425.1_ASM966442v1	FBA3B108	Saccharomyces cerevisiae	Saccharomyces	Saccharomyces cerevisiae	Saccharomyces cerevisiae	4932	4932	no	unverified source organism	no
+GCA_059059305.1_ASM5905930v1	F62228BA	Saccharomyces cariocanus	Saccharomyces	Saccharomyces cariocanus	Saccharomyces cariocanus	114526	114526	no	unverified source organism	no
+GCA_060154805.1_ASM6015480v1	FAC482F5	Saccharomyces pastorianus	Saccharomyces	Saccharomyces pastorianus	Saccharomyces pastorianus	27292	27292	no	unverified source organism	no
+GCA_031124835.1_ASM3112483v1	F4E981EC	Saccharomycopsis synnaedendra	Saccharomycopsis	Saccharomycopsis synnaedendra	Saccharomycopsis synnaedendra	44079	44079	no	unverified source organism	no
+GCA_048164895.1_ASM4816489v1	F52092D3	Saccharomycopsis crataegensis	Saccharomycopsis	Saccharomycopsis crataegensis	Saccharomycopsis crataegensis	43959	43959	no	unverified source organism	no
+GCA_017499575.1_ASM1749957v1	FB219AA8	Sanguinoderma rugosum	Sanguinoderma	Sanguinoderma rugosum	Sanguinoderma rugosum	2057973	2057973	no	unverified source organism	no
+GCA_002118035.1_SsheATY839_1.0	F01B31DA	Scheffersomyces shehatae	Scheffersomyces	Scheffersomyces shehatae	Scheffersomyces shehatae	45589	45589	no	unverified source organism	no
+GCA_037040735.1_ASM3704073v1	FBF0D028	Spathaspora sp. P7602	Spathaspora	Spathaspora sp. P7602	Spathaspora sp. P7602	3092719	3092719	no	unverified source organism	no
+GCA_009732865.1_Chalo1	FCAE9763	Stipitochalara longipes BDJ	Stipitochalara	Stipitochalara longipes	Stipitochalara longipes BDJ	1379296	1379296	no	unverified source organism	no
+GCA_056151365.1_ASM5615136v1	F9C83613	Sungouiella pseudointermedia	Sungouiella	Sungouiella pseudointermedia	Sungouiella pseudointermedia	46585	46585	no	unverified source organism	no
+GCA_037043785.1_ASM3704378v1	FD32B1CE	Talaromyces purpureogenus	Talaromyces	Talaromyces purpureogenus	Talaromyces purpureogenus	1266744	1266744	no	unverified source organism	no
+GCA_017654775.1_ASM1765477v1	F2944E44	Tetracladium sp. T11_2_10C	Tetracladium	Tetracladium sp. T11_2_10C	Tetracladium sp. T11_2_10C	2785798	2785798	no	unverified source organism	no
+GCA_012851035.1_ASM1285103v1	FD690248	Torulaspora pretoriensis	Torulaspora	Torulaspora pretoriensis	Torulaspora pretoriensis	35629	35629	no	unverified source organism	no
+GCA_012851045.1_ASM1285104v1	F5AA1C25	Torulaspora pretoriensis	Torulaspora	Torulaspora pretoriensis	Torulaspora pretoriensis	35629	35629	no	unverified source organism	no
+GCA_012851065.1_ASM1285106v1	F20CF6E2	Torulaspora pretoriensis	Torulaspora	Torulaspora pretoriensis	Torulaspora pretoriensis	35629	35629	no	unverified source organism	no
+GCA_040114535.1_ASM4011453v1	F488BF10	Torulaspora delbrueckii	Torulaspora	Torulaspora delbrueckii	Torulaspora delbrueckii	4950	4950	no	unverified source organism	no
+GCA_979721065.1_UCDFST212118	F358AE46	Torulaspora delbrueckii	Torulaspora	Torulaspora delbrueckii	Torulaspora delbrueckii	4950	4950	no	unverified source organism	no
+GCA_017311225.1_ASM1731122v1	FFDA254C	Trichoderma brevicrassum	Trichoderma	Trichoderma brevicrassum	Trichoderma brevicrassum	2034171	2034171	no	unverified source organism	no
+GCA_035928285.1_ASM3592828v1	F13F3617	Vermiconidia calcicola	Vermiconidia	Vermiconidia calcicola	Vermiconidia calcicola	1690605	1690605	no	unverified source organism	no
+GCA_001659765.1_ASM165976v1	F60FEE6D	Wickerhamiella versatilis	Wickerhamiella	Wickerhamiella versatilis	Wickerhamiella versatilis	27304	27304	no	unverified source organism	no
+GCA_937857865.1_ERR4757809_bin.16_CONCOCT_v1.1_MAG	FFDB0FC2	Wickerhamiella sorbophila	Wickerhamiella	Wickerhamiella sorbophila	Wickerhamiella sorbophila	45607	45607	no	unverified source organism	no
+GCA_060251725.1_ASM6025172v1	F765CD43	Wickerhamomyces sp. HNBP16-3	Wickerhamomyces	Wickerhamomyces sp. HNBP16-3	Wickerhamomyces sp. HNBP16-3	3473103	3473103	no	unverified source organism	no
+GCA_060251825.1_ASM6025182v1	F52B088F	Wickerhamomyces sp. 31-2-9-9	Wickerhamomyces	Wickerhamomyces sp. 31-2-9-9	Wickerhamomyces sp. 31-2-9-9	3473098	3473098	no	unverified source organism	no
+GCA_060251845.1_ASM6025184v1	F42D62A2	Wickerhamomyces sp. 25-WYM-469-1	Wickerhamomyces	Wickerhamomyces sp. 25-WYM-469-1	Wickerhamomyces sp. 25-WYM-469-1	3473097	3473097	no	unverified source organism	no
+GCA_020995425.1_ASM2099542v1	F78C913C	Williopsis sargentensis	Williopsis	Williopsis sargentensis	Williopsis sargentensis	907339	907339	no	unverified source organism	no
+GCA_982397265.1_4-FMI	F144D1E5	Williopsis jadinii	Williopsis	Williopsis jadinii	Williopsis jadinii	4903	4903	no	unverified source organism	no
+GCA_001069125.1_ASM106912v1	FCFA6F9D	Yarrowia lipolytica	Yarrowia	Yarrowia lipolytica	Yarrowia lipolytica	4952	4952	no	partial;unverified source organism	no
+GCA_003571375.1_ASM357137v1	F3725A53	Yarrowia lipolytica	Yarrowia	Yarrowia lipolytica	Yarrowia lipolytica	4952	4952	no	unverified source organism	no
+GCA_043709955.1_ASM4370995v1	F7D19298	Yarrowia lipolytica	Yarrowia	Yarrowia lipolytica	Yarrowia lipolytica	4952	4952	no	unverified source organism	no
+GCA_022813265.1_ASM2281326v1	F8A8B35D	Zalaria obscura	Zalaria	Zalaria obscura	Zalaria obscura	2024903	2024903	no	unverified source organism	no

@@ -167,3 +167,15 @@ ANI status (skani 0.3.2, run 2026-12-08, BFD_dashboard jobs 32845050 and 3284507
 
 Related, not investigated: the Illumina assembly of the same strain (`GCA_056247865.1_Pb339`, `F3B6EEF3`) is 35.8 Mb with 10.2 % duplicated BUSCO.
 Its skani ANI to the other Paracoccidioides runs 93.2-99.96 %, so it is Paracoccidioides, but the duplication level is unexplained.
+
+## NCBI atypical warning "unverified source organism" (2026-12-14)
+
+`unverified_source_organism.tsv` lists the 198 BFD genomes that NCBI marks atypical with this warning. It comes from `datasets summary genome taxon fungi` (snapshot `ncbi_accessions_20261214.json.gz`). Details: `analysis/ncbi_unverified_organism/NCBI_UNVERIFIED_ORGANISM.md`.
+No genome is suppressed because of this warning. The table records where NCBI's current organism name differs from the BFD name (`NAME_CHANGED_VS_BFD`).
+
+- 184 genomes have the same name at NCBI and in BFD.
+- 11 differ only in formatting (`[Candida] sp.`, `Cryptococcus sp. 05/00`, `(nom. inval.)`). No action.
+- 2 differ in species: `GCA_026225675.1_ASM2622567v1` (KCTC 13826BP) and `GCA_051107375.1_ASM5110737v1` (MRD-KRBAY). NCBI now lists them as *Saccharomyces cerevisiae* (taxid 4932). BFD keeps *Nakaseomyces glabratus* (taxid 5478) through `overrides.csv`.
+  GmG (v0.3.2, index 2026.10.5, own entries hidden with `--exclude-ids`) calls both *N. glabratus* at species level. All 10 top hits of each are *N. glabratus*. No change made: the BFD taxonomy stays and both genomes stay in `suppress.txt` for low quality (2026-10-05).
+- `GCA_062012681.1_Pb339_ONT` is not flagged by NCBI, so this warning does not find that mislabel.
+
