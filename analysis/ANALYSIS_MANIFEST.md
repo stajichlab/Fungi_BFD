@@ -472,3 +472,11 @@ tags: [genemark, storage, compression, census]
 ```
 
 Sizes are stat() apparent bytes, not disk blocks. Scripts: `scripts/one-off/genemark_store_census.py`, `compress_genemark_store.py`, `run_compress_genemark_store.sh`.
+
+### ncbi_unverified_organism
+```
+report: analysis/ncbi_unverified_organism/NCBI_UNVERIFIED_ORGANISM.md
+tags: [ncbi, taxonomy, atypical, gmg, curation]
+```
+
+198 BFD genomes carry the NCBI atypical warning `unverified source organism` (snapshot 2026-12-14). 2 of them are listed at NCBI as *S. cerevisiae*; GmG calls both *N. glabratus*. Output table: `data/curation/unverified_source_organism.tsv`. Script: `analysis/ncbi_unverified_organism/run.sh`.

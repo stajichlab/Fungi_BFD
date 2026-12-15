@@ -72,6 +72,7 @@ python3 scripts/audit_strain_changes.py           # writes the SPECIES/STRAIN au
 | GCA | GENUS, SPECIES | **22 taxa renamed by the 2026-11-18 NCBI rebuild**, pinned 2026-11-21 to the names their finished `genome_annotation` folders already use. `out` is `makeSampleTag(SPECIES, STRAIN)`, so following the rename would have sent the pipeline to a folder that does not exist and re-run 22 complete annotations. Found by auditing all 24,606 `out` values against `genome_annotation/`; each folder was tied back to its genome by the `--name <LOCUSTAG>` recorded in its `predict_results/*.stats.json`, and every old name was verified to reproduce its folder name exactly. Same rule as the *Tremella fuciformis* row: NCBI_TAXONID and SPECIES_IN still follow NCBI and the dashboard takes display names from a table. Groups: Cladophialophora->Epibryon (4), Cryptococcus sp.->named (4), Lecanicillium saksenae->Corniculantispora (3), Chaetothyriales sp.->Domatiomyces (2), Fonsecazyma sp.->F. yulaniae (2), Paracoccidioides sp. americana->P. americana (2), and one each of Metschnikowia, Penicillium, Purpureocillium, Psilocybe, Zygosaccharomyces. Drop a row when its genome is next re-annotated under the new name. |
 | GCA | STRAIN | *Hypocreales* sp. MAG. NCBI gives no strain, so `out` collapsed to the bare `Hypocreales_sp.` -- a generic key any other strainless *Hypocreales* sp. would also claim. Set to the BioSample accession `SAMEA115345988` (assembly `ERR7163067_concoct_90_euk`, WGS CAXIEU01) so the folder is unique and traceable to a registered sample rather than to a run id and CONCOCT bin number. |
 | GCA_024343405.1 | SPECIES | pinned to *Tremella fuciformis* on 2026-11-19. NCBI renamed the taxon (taxid 64657 to 2292393, *Tremella basidiomaticola*). The old name keeps the existing results folder name. NCBI_TAXONID and SPECIES_IN follow NCBI; the BFD dashboard takes final names from a table. Chosen by user |
+| 302 ASMIDs in `overrides.csv` (ORDER rows, list in the file) | ORDER | 2026-12-03. ORDER was empty for 305 genomes (Microsporidia, Ascomycota, Basidiomycota and others); NCBI and the taxonomy tables give no order. Each value is the lowest known rank (CLASS, else SUBPHYLUM, else PHYLUM) followed by ' incertae sedis', e.g. 'Microsporidiomycotina incertae sedis'. The 3 genomes with no PHYLUM (F0287966, FF473FF1, F54AFF74) have PHYLUM 'NoPhylum' as a placeholder (2026-12-03) until a phylogenetic placement is done; their ORDER stays empty. |
 
 The four rows above this one were recovered automatically, not chosen today. Each is logged with the
 value the generator would give (`GENERATED_VALUE`) in `overrides_log.csv`. SPECIES and
@@ -135,3 +136,46 @@ cd ../../1KFG/2026/NCBI_fungi && pixi run make lib/ncbi_accessions_taxonomy.csv
 | ASMID | what changed | decision |
 |---|---|---|
 | GCA_054821325.1 | STRAIN `SS-2026` -> `SLSDF2` for *Fusarium luffae* | Not pinned. `SS-2026` was a provisional tag; `SLSDF2` is the strain NCBI now carries, so the rename is an improvement and worth taking. The genome is re-annotated into `Fusarium_luffae_SLSDF2` and the old `genome_annotation/Fusarium_luffae_SS-2026` becomes an orphan to delete once the new run finishes. Decided by user 2026-11-21. |
+
+## Flagged genomes: suspected wrong organism (in suppress.txt since 2026-12-14)
+
+Flagged 2026-12-08 from the BFD_dashboard HHK/Drk1 analysis (`BFD_dashboard/docs/analyses/hhk_drk1/README.md`, Step 6).
+The user decided to exclude this genome from the analyses in BFD_dashboard. It was added to `suppress.txt` on 2026-12-14, after the ANI check below finished.
+If the ANI check must be repeated, a suppressed genome drops out of an ANI run built from `samples.csv`.
+
+| ASMID | out / LOCUSTAG | listed as | evidence | status |
+|---|---|---|---|---|
+| `GCA_062012681.1_Pb339_ONT` | `FC3CA7AA` | Paracoccidioides brasiliensis, strain Pb339, BioProject PRJNA1345720 | see below | open |
+
+Evidence (all measured; organism not identified):
+- GC is 48.6 %. Other Paracoccidioides assemblies are 42.2-43.9 %.
+- 499 contigs, 27.4 Mb, 10,854 genes, BUSCO fungi_odb12 97.6 % complete. The genome is not a contamination fragment; the whole assembly looks non-Paracoccidioides.
+- blastp of genes against 3 Paracoccidioides proteomes (F3B6EEF3, FA00D303, F1A56572) and 3 Eurotiales proteomes (FE548AFF, FC36CB78, F3D91867):
+  median identity 55 % to Paracoccidioides and 72-74 % to Eurotiales. 64 of 66 genes on contig JBUEZD010000424.1 and 80 of 81 control genes from other contigs are closer to Eurotiales.
+- The group III hybrid histidine kinase `FC3CA7AA_008578-T1` is 94 % identical to Neosartorya, Penicillium and Aspergillus kinases and 83 % to the nearest other Paracoccidioides kinase.
+- Data: `BFD_dashboard/docs/analyses/hhk_drk1/data/pb339_contig.txt`, `pb339_origin_{summary,on,ctl}.tsv`.
+
+ANI status (skani 0.3.2, run 2026-12-08, BFD_dashboard jobs 32845050 and 32845071):
+- The Paracoccidioides GENUS run in `results/ANI/skani/GENUS/Paracoccidioides/` (2026-08-27) did not contain `GCA_062012681.1_Pb339_ONT`, so I ran skani on this one genome against 1,032 references:
+  495 Onygenales genomes and one genome per genus for other Eurotiomycetes, Sordariomycetes and Dothideomycetes (reference list `BFD_dashboard/docs/analyses/hhk_drk1/data/ani/ref_names.tsv`).
+- Result: no hit. Default settings (`--min-af 15`) and `--slow --min-af 5` both returned 0 rows. It also has no hit to the Illumina assembly of the same strain (`F3B6EEF3`, `--slow --min-af 1`).
+- Positive control: the Illumina Pb339 (`F3B6EEF3`) against the same references gave 16 hits, all Paracoccidioides, at 98.9-100 % ANI. So the setup detects Paracoccidioides.
+- Meaning: the ONT assembly has no skani-detectable similarity (skani reports roughly >= 80 % ANI) to any of the 1,032 references, including all Paracoccidioides. It is not Paracoccidioides.
+  The run does not say what it is. Genus-level ANI between fungi is usually below the skani limit, so the missing Eurotiales hit does not contradict the earlier protein result (72-74 % identity to Eurotiales).
+- Organism (user, 2026-12-08): it is an Aspergillus. I did not verify the genus or species. The taxonomy needs to be updated later based on GMG (Guess My Genome, https://gmg.fungalgenomes.org/gmg.html). Until then the SPECIES/GENUS fields still say Paracoccidioides brasiliensis.
+- Then fix the taxonomy with an `overrides.csv` correction (or exclude the ASMID), and remove it from the BFD_dashboard `config/summary_suppress.tsv` once the corrected taxonomy is in the tables.
+
+Related, not investigated: the Illumina assembly of the same strain (`GCA_056247865.1_Pb339`, `F3B6EEF3`) is 35.8 Mb with 10.2 % duplicated BUSCO.
+Its skani ANI to the other Paracoccidioides runs 93.2-99.96 %, so it is Paracoccidioides, but the duplication level is unexplained.
+
+## NCBI atypical warning "unverified source organism" (2026-12-14)
+
+`unverified_source_organism.tsv` lists the 198 BFD genomes that NCBI marks atypical with this warning. It comes from `datasets summary genome taxon fungi` (snapshot `ncbi_accessions_20261214.json.gz`). Details: `analysis/ncbi_unverified_organism/NCBI_UNVERIFIED_ORGANISM.md`.
+No genome is suppressed because of this warning. The table records where NCBI's current organism name differs from the BFD name (`NAME_CHANGED_VS_BFD`).
+
+- 184 genomes have the same name at NCBI and in BFD.
+- 11 differ only in formatting (`[Candida] sp.`, `Cryptococcus sp. 05/00`, `(nom. inval.)`). No action.
+- 2 differ in species: `GCA_026225675.1_ASM2622567v1` (KCTC 13826BP) and `GCA_051107375.1_ASM5110737v1` (MRD-KRBAY). NCBI now lists them as *Saccharomyces cerevisiae* (taxid 4932). BFD keeps *Nakaseomyces glabratus* (taxid 5478) through `overrides.csv`.
+  GmG (v0.3.2, index 2026.10.5, own entries hidden with `--exclude-ids`) calls both *N. glabratus* at species level. All 10 top hits of each are *N. glabratus*. No change made: the BFD taxonomy stays and both genomes stay in `suppress.txt` for low quality (2026-10-05).
+- `GCA_062012681.1_Pb339_ONT` is not flagged by NCBI, so this warning does not find that mislabel.
+

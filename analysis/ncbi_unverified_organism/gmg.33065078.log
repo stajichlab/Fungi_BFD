@@ -1,0 +1,4 @@
+gmg run: 2 inputs (2 to process, 0 reused from a previous run); index 23677 genomes, k=21, scaled=10000; thresholds: known
+[1/2] GCA_026225675.1_ASM2622567v1_genomic  ok  species  (1s, ETA 1s)
+[2/2] GCA_051107375.1_ASM5110737v1_genomic  ok  species  (1s, ETA 0s)
+done in 1.0s: ok=2  ->  /bigdata/stajichlab/shared/projects/BFD/Fungi_BFD/analysis/ncbi_unverified_organism/gmg_run/{results.tsv,hits.tsv,run.json,results.jsonl}

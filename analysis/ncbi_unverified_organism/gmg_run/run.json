@@ -1,0 +1,146 @@
+{
+  "command": [
+    "/bigdata/stajichlab/shared/projects/GmG_runs/bin/gmg",
+    "run",
+    "--list",
+    "/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD/analysis/ncbi_unverified_organism/inputs.list",
+    "--index",
+    "/bigdata/stajichlab/shared/projects/GmG_runs/index/bfd-2026.10.5-s10000.gmgi",
+    "--exclude-ids",
+    "/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD/analysis/ncbi_unverified_organism/exclude_ids.txt",
+    "--kind",
+    "assembly",
+    "--top",
+    "10",
+    "--threads",
+    "8",
+    "--no-report",
+    "-o",
+    "/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD/analysis/ncbi_unverified_organism/gmg_run"
+  ],
+  "commit": "66055154a",
+  "elapsed_seconds": 1.0,
+  "exclusion": {
+    "ids_file": "/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD/analysis/ncbi_unverified_organism/exclude_ids.txt",
+    "level": null,
+    "n_ids": 2
+  },
+  "finished_utc": "2026-12-15T03:49:14Z",
+  "index": {
+    "bytes": 212628177,
+    "k": 21,
+    "manifest": {
+      "built_utc": "2026-10-31T06:41:17Z",
+      "commit": "a9acf5cc9",
+      "converted_utc": "2026-10-31T06:41:18Z",
+      "format": "GMGIDX03",
+      "genomes": 23677,
+      "gmg": "0.0.1",
+      "k": 21,
+      "meta_name": "meta_full.tsv",
+      "meta_sha256": "c61c480ff409ad7f560a39d16075ba11d82503e6c7e83f14025ed2ec6a038ed9",
+      "non_fungal_phyla": [
+        "Annelida",
+        "Apicomplexa",
+        "Arthropoda",
+        "Bacillariophyta",
+        "Brachiopoda",
+        "Bryozoa",
+        "Chlorophyta",
+        "Chordata",
+        "Ciliophora",
+        "Cnidaria",
+        "Ctenophora",
+        "Discosea",
+        "Echinodermata",
+        "Euglenozoa",
+        "Eukaryota (no phylum)",
+        "Evosea",
+        "Fornicata",
+        "Haptophyta",
+        "Hemichordata",
+        "Heterolobosea",
+        "Mollusca",
+        "Nematoda",
+        "Nemertea",
+        "Oomycota",
+        "Parabasalia",
+        "Perkinsozoa",
+        "Placozoa",
+        "Platyhelminthes",
+        "Porifera",
+        "Preaxostyla",
+        "Priapulida",
+        "Rhodophyta",
+        "Streptophyta",
+        "Tardigrada",
+        "Xenacoelomorpha"
+      ],
+      "note": "full reference; ANI clusters at 0.95; excludes 72 genomes with ambiguous labels (reports/label_audit/reference_exclusions.txt); plus 80 non-fungal decoy genomes (data/decoys/decoys.tsv)",
+      "scaled": 10000,
+      "seed": 42,
+      "skipped": 10,
+      "taxonomy_version": "NCBI taxonomy new_taxdump md5 b113dd446472ddcd9c588e7fbdf03772 (20261030); BFD NCBI taxids; original BFD species string kept as label"
+    },
+    "n_genomes": 23677,
+    "path": "/bigdata/stajichlab/shared/projects/GmG_runs/index/bfd-2026.10.5-s10000.gmgi",
+    "scaled": 10000,
+    "seed": 42
+  },
+  "inputs": [
+    {
+      "id": "GCA_026225675.1_ASM2622567v1_genomic",
+      "kind": "assembly",
+      "path": "/bigdata/stajichlab/shared/projects/1KFG/2026/NCBI_fungi/source/NCBI_ASM/GCA_026225675.1_ASM2622567v1/GCA_026225675.1_ASM2622567v1_genomic.fna.gz",
+      "size_bytes": 3949855,
+      "status": "ok"
+    },
+    {
+      "id": "GCA_051107375.1_ASM5110737v1_genomic",
+      "kind": "assembly",
+      "path": "/bigdata/stajichlab/shared/projects/1KFG/2026/NCBI_fungi/source/NCBI_ASM/GCA_051107375.1_ASM5110737v1/GCA_051107375.1_ASM5110737v1_genomic.fna.gz",
+      "size_bytes": 3925125,
+      "status": "ok"
+    }
+  ],
+  "schema_version": 9,
+  "started_utc": "2026-12-15T03:49:14Z",
+  "status_counts": {
+    "ok": 2
+  },
+  "thresholds": {
+    "name": "known",
+    "reads_species_min_ani": 0.99,
+    "values": {
+      "margin": 0.9,
+      "min_ani": [
+        0.7109,
+        0.7109,
+        0.7109,
+        0.7715,
+        0.9,
+        0.9938
+      ],
+      "min_consistency": [
+        0.5,
+        0.5,
+        0.6,
+        0.9,
+        0.9,
+        0.9
+      ],
+      "min_shared": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "tentative_genus_min_ani": 0.7765,
+      "top_n": 10
+    }
+  },
+  "tool": "gmg",
+  "version": "0.3.2"
+}
