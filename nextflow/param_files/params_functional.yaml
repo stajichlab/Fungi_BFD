@@ -10,6 +10,16 @@
 
 pipeline: BFD
 n_test: 0
+
+# Merge control
+skip_merge: false
+merge_all: true
+merge_if_stale: true
+# Tools set aside: TargetP results exist for 125 genomes only (DeepLoc replaces it);
+# Infernal has results for 15 genomes only (not run for BFD yet).
+skip_merges: "MERGE_TARGETP,MERGE_INFERNAL,MERGE_EGGNOG"
+run_build_duckdb: true
+
 # Two-step run: run_BFD_setup.sh creates the input/ links first (pipeline setup_symlinks),
 # then this run reads them. Set true to let BFD create them inside the run (untested at full size).
 run_setup: false
@@ -27,7 +37,7 @@ run_wolfpsort: true
 run_predgpi: true
 run_busco_genome: true
 run_busco_pep: true
-run_deeploc: false
+run_deeploc: true
 # Added 2026-10-21: switches that were previously implicit. Values match the
 # conf/profile_BFD.config defaults, so run behavior is unchanged. Flip to
 # toggle.
@@ -42,15 +52,13 @@ run_aa_freq: true
 run_codon_freq: true
 run_intergenic: true
 run_gene_stats: true
+run_chrom_info: true
 
 # New functional-annotation tools, opt-in (see profile_BFD.config)
 run_eggnog: false
-run_phobius: false
+run_phobius: true
 run_tcdb: false
 run_tf: true
-run_antismash: false
+run_antismash: true
 run_trnascan: false
 run_cazy_cgc: false
-
-# Merge into DuckDB
-run_build_duckdb: true

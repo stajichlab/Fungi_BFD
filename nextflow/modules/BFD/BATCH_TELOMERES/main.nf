@@ -11,11 +11,12 @@ include { hashBucketForType; globAnyOf } from '../../common/utils.nf'
 // Batched like BATCH_AA_FREQ: a task runs ~telomere_batch_size genomes to
 // amortise SLURM start-up. The batch's ASMIDs are named in the output patterns
 // so storeDir does not treat the task as cached because of another genome's
-// files (see the 2026-10-30 note in BATCH_AA_FREQ). Output goes to a new
-// directory (telomeres_v2) so results from the old FIND_TELOMERES are not reused.
+// files (see the 2026-10-30 note in BATCH_AA_FREQ). Output goes to the
+// telomeres directory, which holds only BATCH_TELOMERES results (renamed from
+// telomeres_v2 on 2026-12-01; the old FIND_TELOMERES results were removed).
 process BATCH_TELOMERES {
     label      'telomeres'
-    storeDir   "${params.genome_stats_outdir}/telomeres_v2"
+    storeDir   "${params.genome_stats_outdir}/telomeres"
 
     input:
     tuple val(metas), path(genomes)
@@ -34,7 +35,7 @@ process BATCH_TELOMERES {
     def allow_internal = params.telomere_allow_internal.toBoolean() ? '--allow-internal' : ''
     def cmds = [metaList, genomeList].transpose().collect { meta, genome ->
         def asmid  = meta.asmid
-        def bucket = hashBucketForType('telomeres_v2', asmid as String)
+        def bucket = hashBucketForType('telomeres', asmid as String)
         """
         mkdir -p ${bucket}
         python3 ${projectDir}/bin/find_telomeres.py \\
@@ -89,7 +90,7 @@ process BATCH_TELOMERES {
     """
     ${ metaList.collect { meta ->
         def asmid  = meta.asmid
-        def bucket = hashBucketForType('telomeres_v2', asmid as String)
+        def bucket = hashBucketForType('telomeres', asmid as String)
         """
         mkdir -p ${bucket}
         printf 'scaffold\\tend\\tstrand\\tmonomer\\trepeat_count\\ttract_length\\tstart\\tend_coord\\tterminal\\tdistance_to_end\\ttract_seq\\tflank_seq\\nscaffold_1\\t5prime\\t+\\tTTAGGG\\t12\\t72\\t0\\t72\\tTrue\\t0\\tttagggttagggttaggg\\tACGT\\n' | gzip -n > ${bucket}/${asmid}.telomeres.tsv.gz

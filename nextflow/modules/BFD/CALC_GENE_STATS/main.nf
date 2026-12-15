@@ -27,6 +27,7 @@ process CALC_GENE_STATS {
     python3 ${projectDir}/bin/build_genestats_table.py \\
         ${gff_file} \\
         -d . \\
+        ${params.trna_dir ? "--trna_dir ${params.trna_dir}" : ''} \\
         -o .
     pigz gene_info.csv gene_exons.csv gene_CDS.csv gene_introns.csv \\
          gene_transcripts.csv gene_trnas.csv gene_proteins.csv

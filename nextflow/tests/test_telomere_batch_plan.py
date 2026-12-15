@@ -27,7 +27,7 @@ TESTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS_DIR.parent / "bin"))
 from genome_stats_paths import hash_bucket_for_type  # noqa: E402
 
-SUBDIR = "telomeres_v2"
+SUBDIR = "telomeres"
 BATCH_SIZE = 5
 
 

@@ -102,11 +102,11 @@ workflow BFD_GENOME_STATS {
         }))
 
     // Telomeres are batched (several seconds per genome, a few minutes for
-    // fragmented assemblies). Keyed by ASMID; new telomeres_v2 directory so the
-    // old single-method results are not reused.
+    // fragmented assemblies). Keyed by ASMID, in the telomeres directory. The
+    // directory was renamed from telomeres_v2 on 2026-12-01 with no regeneration.
     def telomere_plan = null
     if (params.run_telomeres.toBoolean()) {
-        telomere_plan = planFreq(telomeres_ch, 'telomeres_v2', 'telomeres.tsv.gz', 'asmid')
+        telomere_plan = planFreq(telomeres_ch, 'telomeres', 'telomeres.tsv.gz', 'asmid')
         BATCH_TELOMERES(batchFreq(telomere_plan.todo, params.telomere_batch_size as int))
     }
 
