@@ -49,9 +49,11 @@ def parse_gff(gff, dna="", codon_table=1, debug=False, trna_gff=None):
         dna (str, optional): Path to the DNA FASTA file. If provided, DNA sequences will be indexed and used to calculate GC content. Defaults to an empty string.
         codon_table (int, optional): NCBI genetic code table number used for CDS translation. Defaults to 1 (standard code).
         debug (bool, optional): If True, enables debug mode which prints additional information and limits the number of processed genes. Defaults to False.
-        trna_gff (str, optional): tRNA GFF3 to read. None (default) uses the legacy
+        trna_gff (str, optional): tRNA GFF3 (tRNAscan-SE) used to fill the codon and
+            anticodon of tRNA genes. None (default) uses the legacy
             ../predict_misc/trnascan.no-overlaps.gff3 next to the GFF. A path that does
-            not exist (for example "") means the genome has no tRNA features.
+            not exist (for example "") means no tRNA file: tRNA genes in the main GFF are
+            still reported (gene_trnas.csv), with the amino acid but a blank codon.
     Returns:
         dict: A dictionary containing gene data, where keys are gene IDs and values are dictionaries with gene statistics and transcript information.
     Raises:
@@ -492,8 +494,9 @@ def main():
         "--trna_dir",
         default=None,
         help="Folder of <gff_stem>.trna.gff3 tRNA files (BFD input/trna). If set, "
-        "each genome reads its tRNA file from here; a missing file means no tRNAs. "
-        "If unset, the legacy ../predict_misc lookup is used.",
+        "each genome reads its tRNA file from here and the codon of each tRNA gene "
+        "is filled from it. A missing file leaves the codon blank; tRNA genes in the "
+        "main GFF are still reported. If unset, the legacy ../predict_misc lookup is used.",
     )
     parser.add_argument(
         "-o",
@@ -640,7 +643,7 @@ def main():
                 dnafile = os.path.join(args.dna_dir, f"{fstem}.{args.dnaext}")
             trna_gff = None
             if args.trna_dir:
-                # Link absent: the path does not exist, so parse_gff adds no tRNA features.
+                # File absent: the path does not exist, so tRNA codons stay blank.
                 trna_gff = os.path.join(args.trna_dir, f"{fstem}.trna.gff3")
             genedata = parse_gff(
                 gff=gff_file_l, dna=dnafile, debug=args.debug, trna_gff=trna_gff
