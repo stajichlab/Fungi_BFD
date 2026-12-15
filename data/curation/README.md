@@ -136,3 +136,34 @@ cd ../../1KFG/2026/NCBI_fungi && pixi run make lib/ncbi_accessions_taxonomy.csv
 | ASMID | what changed | decision |
 |---|---|---|
 | GCA_054821325.1 | STRAIN `SS-2026` -> `SLSDF2` for *Fusarium luffae* | Not pinned. `SS-2026` was a provisional tag; `SLSDF2` is the strain NCBI now carries, so the rename is an improvement and worth taking. The genome is re-annotated into `Fusarium_luffae_SLSDF2` and the old `genome_annotation/Fusarium_luffae_SS-2026` becomes an orphan to delete once the new run finishes. Decided by user 2026-11-21. |
+
+## Flagged genomes: suspected wrong organism (not yet in suppress.txt)
+
+Flagged 2026-12-08 from the BFD_dashboard HHK/Drk1 analysis (`BFD_dashboard/docs/analyses/hhk_drk1/README.md`, Step 6).
+The user decided to exclude this genome from the analyses in BFD_dashboard. It is not yet in `suppress.txt` or `exclude_asmids.txt`.
+Reason: the species ANI check below must run first, and a suppressed genome would drop out of the ANI run.
+
+| ASMID | out / LOCUSTAG | listed as | evidence | status |
+|---|---|---|---|---|
+| `GCA_062012681.1_Pb339_ONT` | `FC3CA7AA` | Paracoccidioides brasiliensis, strain Pb339, BioProject PRJNA1345720 | see below | open |
+
+Evidence (all measured; organism not identified):
+- GC is 48.6 %. Other Paracoccidioides assemblies are 42.2-43.9 %.
+- 499 contigs, 27.4 Mb, 10,854 genes, BUSCO fungi_odb12 97.6 % complete. The genome is not a contamination fragment; the whole assembly looks non-Paracoccidioides.
+- blastp of genes against 3 Paracoccidioides proteomes (F3B6EEF3, FA00D303, F1A56572) and 3 Eurotiales proteomes (FE548AFF, FC36CB78, F3D91867):
+  median identity 55 % to Paracoccidioides and 72-74 % to Eurotiales. 64 of 66 genes on contig JBUEZD010000424.1 and 80 of 81 control genes from other contigs are closer to Eurotiales.
+- The group III hybrid histidine kinase `FC3CA7AA_008578-T1` is 94 % identical to Neosartorya, Penicillium and Aspergillus kinases and 83 % to the nearest other Paracoccidioides kinase.
+- Data: `BFD_dashboard/docs/analyses/hhk_drk1/data/pb339_contig.txt`, `pb339_origin_{summary,on,ctl}.tsv`.
+
+ANI status (skani 0.3.2, run 2026-12-08, BFD_dashboard jobs 32845050 and 32845071):
+- The Paracoccidioides GENUS run in `results/ANI/skani/GENUS/Paracoccidioides/` (2026-08-27) did not contain `GCA_062012681.1_Pb339_ONT`, so I ran skani on this one genome against 1,032 references:
+  495 Onygenales genomes and one genome per genus for other Eurotiomycetes, Sordariomycetes and Dothideomycetes (reference list `BFD_dashboard/docs/analyses/hhk_drk1/data/ani/ref_names.tsv`).
+- Result: no hit. Default settings (`--min-af 15`) and `--slow --min-af 5` both returned 0 rows. It also has no hit to the Illumina assembly of the same strain (`F3B6EEF3`, `--slow --min-af 1`).
+- Positive control: the Illumina Pb339 (`F3B6EEF3`) against the same references gave 16 hits, all Paracoccidioides, at 98.9-100 % ANI. So the setup detects Paracoccidioides.
+- Meaning: the ONT assembly has no skani-detectable similarity (skani reports roughly >= 80 % ANI) to any of the 1,032 references, including all Paracoccidioides. It is not Paracoccidioides.
+  The run does not say what it is. Genus-level ANI between fungi is usually below the skani limit, so the missing Eurotiales hit does not contradict the earlier protein result (72-74 % identity to Eurotiales).
+- Organism (user, 2026-12-08): it is an Aspergillus. I did not verify the genus or species. The taxonomy needs to be updated later based on GMG (Guess My Genome, https://gmg.fungalgenomes.org/gmg.html). Until then the SPECIES/GENUS fields still say Paracoccidioides brasiliensis.
+- Then fix the taxonomy with an `overrides.csv` correction (or exclude the ASMID), and remove it from the BFD_dashboard `config/summary_suppress.tsv` once the corrected taxonomy is in the tables.
+
+Related, not investigated: the Illumina assembly of the same strain (`GCA_056247865.1_Pb339`, `F3B6EEF3`) is 35.8 Mb with 10.2 % duplicated BUSCO.
+Its skani ANI to the other Paracoccidioides runs 93.2-99.96 %, so it is Paracoccidioides, but the duplication level is unexplained.
