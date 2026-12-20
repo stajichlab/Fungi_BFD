@@ -179,3 +179,25 @@ No genome is suppressed because of this warning. The table records where NCBI's 
   GmG (v0.3.2, index 2026.10.5, own entries hidden with `--exclude-ids`) calls both *N. glabratus* at species level. All 10 top hits of each are *N. glabratus*. No change made: the BFD taxonomy stays and both genomes stay in `suppress.txt` for low quality (2026-10-05).
 - `GCA_062012681.1_Pb339_ONT` is not flagged by NCBI, so this warning does not find that mislabel.
 
+
+## Mixed assemblies: two organisms in one assembly (2026-12-20)
+
+`mixed_assembly.tsv` lists two genomes that the 80-marker scan of 2026-12-11
+(EBC-KT `collab/to-ebc/...-066-...`) showed to carry markers of two genera on
+disjoint sets of contigs:
+
+| Locustag | Markers | Call |
+|---|---|---|
+| FC36CB78 | 59 *Aspergillus* on 25 contigs (22.3 Mb), 21 *Penicillium* on 16 contigs (13.7 Mb) | two organisms |
+| FA9E272E | 31 *Aspergillus* on 25 contigs (5.7 Mb), 49 *Penicillium* on 27 contigs (16.9 Mb) | two organisms |
+
+Both carry `GENUS` = `unresolved` and `SPECIES` = `Aspergillus/Penicillium mixed
+assembly` in `samples.csv`. **Do not give either a single genus label.** PR #116
+set them to `unresolved`; PR #131 then set single genus labels from their position
+in the 056 species tree, which the marker scan had already shown is not meaningful
+for a tip built from two organisms' contigs. That is corrected here, at the request
+of the EBC agent (`collab/from-ebc/2026-12-15-ebc-claude-095-ack-066-mixed-assemblies-hold-on-relabel.md`).
+
+Neither genome is suppressed. Splitting either assembly by contig would need a
+separate decision; nothing here does that. A script that groups by genus must
+handle the value `unresolved`.
