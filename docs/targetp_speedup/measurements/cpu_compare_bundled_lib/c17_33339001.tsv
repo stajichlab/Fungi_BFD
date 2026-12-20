@@ -1,0 +1,9 @@
+# host=c17 features=amd,abu_dhabi
+# model=AMD Opteron(tm) Processor 6376
+# flags=avx,fma,sse4_2,
+# load_at_start=7.38 10.43 20.00
+# proteins=600
+# allowed_cpus=16 17 18 19 20 21 22 23
+t8	cpus=8	wall_s=263.4	prot_per_s=2.28	prot_per_core_s=0.285	rc=0
+t4	cpus=4	wall_s=474.6	prot_per_s=1.26	prot_per_core_s=0.316	rc=0
+t2	cpus=2	wall_s=879.5	prot_per_s=0.68	prot_per_core_s=0.341	rc=0

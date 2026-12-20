@@ -1,0 +1,11 @@
+# host=x03 features=intel,cascade
+# model=Intel(R) Xeon(R) Gold 6240R CPU @ 2.40GHz
+# flags=avx,avx2,avx512f,bmi2,fma,sse4_2,
+# load_at_start=16.38 55.64 124.82
+# proteins=600
+# allowed_cpus=3 4 7 10 51 52 55 58
+t8	cpus=8	wall_s=248.5	prot_per_s=2.41	prot_per_core_s=0.302	rc=0
+t4	cpus=4	wall_s=350.4	prot_per_s=1.71	prot_per_core_s=0.428	rc=0
+t2	cpus=2	wall_s=586.1	prot_per_s=1.02	prot_per_core_s=0.512	rc=0
+t1	cpus=1	wall_s=1060.6	prot_per_s=0.57	prot_per_core_s=0.566	rc=0
+t8_passive	cpus=8	wall_s=229.1	prot_per_s=2.62	prot_per_core_s=0.327	rc=0

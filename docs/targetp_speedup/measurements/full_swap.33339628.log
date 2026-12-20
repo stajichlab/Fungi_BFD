@@ -1,0 +1,8 @@
+host=r41  AMD EPYC 7713 64-Core Processor
+proteins: 12794
+RESULT tf2.18 full proteome rc=0 wall_s=1239.9
+tf2.18 vs pipeline(bundled): A=12794 B=12794 common=12794 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 352  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06
+RESULT tf1.15 full proteome rc=0 wall_s=1199.2
+tf1.15 vs pipeline(bundled): A=12794 B=12794 common=12794 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 1  prob differs at all: 265  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06

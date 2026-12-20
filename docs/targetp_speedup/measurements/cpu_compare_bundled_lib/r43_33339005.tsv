@@ -1,0 +1,17 @@
+# host=r43 features=ryzen,amd,milan
+# model=AMD EPYC 7713 64-Core Processor
+# flags=avx,avx2,bmi2,fma,sse4_2,
+# load_at_start=116.77 430.08 512.61
+# proteins=600
+# allowed_cpus=101 102 103 104 229 230 231 232
+t8	cpus=8	wall_s=133.3	prot_per_s=4.50	prot_per_core_s=0.563	rc=0
+t4	cpus=4	wall_s=147.8	prot_per_s=4.06	prot_per_core_s=1.015	rc=0
+t2	cpus=2	wall_s=251.2	prot_per_s=2.39	prot_per_core_s=1.194	rc=0
+t1	cpus=1	wall_s=382.4	prot_per_s=1.57	prot_per_core_s=1.569	rc=0
+t8_passive	cpus=8	wall_s=110.8	prot_per_s=5.41	prot_per_core_s=0.677	rc=0
+packed_8x1	cpus=8	wall_s=97.1	prot_per_s=6.18	prot_per_core_s=0.773	rc=0
+t8_repeat	cpus=8	wall_s=120.3	prot_per_s=4.99	prot_per_core_s=0.624	rc=0
+# MISMATCH t1
+# MISMATCH packed
+# outputs_identical_to_t8=0
+# load_at_end=1561.70 1473.22 1078.63

@@ -1,0 +1,12 @@
+files 24354 proteins 253,877,499
+global (one table)                 unique   98,206,597  redundant  61.3%
+sorted batches of   10 genomes   unique  138,613,001  redundant  45.4%  batches 2436
+sorted batches of   25 genomes   unique  122,213,386  redundant  51.9%  batches 975
+sorted batches of   50 genomes   unique  114,447,517  redundant  54.9%  batches 488
+sorted batches of  100 genomes   unique  109,676,331  redundant  56.8%  batches 244
+sorted batches of  250 genomes   unique  105,354,988  redundant  58.5%  batches 98
+sorted batches of  500 genomes   unique  103,341,707  redundant  59.3%  batches 49
+sorted batches of 1000 genomes   unique  102,054,353  redundant  59.8%  batches 25
+sorted batches of 2500 genomes   unique  100,658,612  redundant  60.4%  batches 10
+by genus (1785 groups)           unique   99,823,111  redundant  60.7%
+by species (6483 groups)        unique  110,619,926  redundant  56.4%

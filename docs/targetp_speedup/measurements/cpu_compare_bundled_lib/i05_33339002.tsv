@@ -1,0 +1,9 @@
+# host=i05 features=intel,broadwell
+# model=Intel(R) Xeon(R) CPU E5-2683 v4 @ 2.10GHz
+# flags=avx,avx2,bmi2,fma,sse4_2,
+# load_at_start=0.00 0.00 0.01
+# proteins=600
+# allowed_cpus=0 1 2 3 32 33 34 35
+t8	cpus=8	wall_s=335.0	prot_per_s=1.79	prot_per_core_s=0.224	rc=0
+t4	cpus=4	wall_s=457.3	prot_per_s=1.31	prot_per_core_s=0.328	rc=0
+t2	cpus=2	wall_s=795.0	prot_per_s=0.75	prot_per_core_s=0.377	rc=0
