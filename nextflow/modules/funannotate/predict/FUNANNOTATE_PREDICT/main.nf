@@ -538,7 +538,11 @@ process FUNANNOTATE_PREDICT {
         echo "ERROR: funannotate predict did not produce expected GBK: \$PREDICT_GBK" >&2
         exit 1
     fi
-    if [ -d "\$PREDICTDIR/predict_misc/ab_initio_parameters" ]; then
+    # params.predict_keep_misc=true skips the trim below and keeps all of
+    # predict_misc/ (diagnostic re-runs; see conf/profile_funannotate.config).
+    if [ "${params.predict_keep_misc.toString().toBoolean()}" = "true" ]; then
+        echo "[INFO] ${out}: predict_keep_misc=true, keeping full predict_misc/"
+    elif [ -d "\$PREDICTDIR/predict_misc/ab_initio_parameters" ]; then
         # Besides the ab-initio parameters and tRNAs, keep the small files needed
         # to diagnose a gene-count drop after the fact (2026-09-25: the pilot's
         # EVM undercall could not be traced because these were deleted):

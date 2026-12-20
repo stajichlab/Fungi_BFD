@@ -443,6 +443,11 @@
                     "description": "PASA --NUM_BP_PERFECT_SPLICE_BOUNDARY for FUNANNOTATE_TRAIN's 'composite_fallback' tier.",
                     "default": 1
                 },
+                "predict_keep_misc": {
+                    "type": "boolean",
+                    "description": "Keep the whole predict_misc/ after predict instead of trimming it (diagnostic re-runs).",
+                    "default": false
+                },
                 "predict_min_asm_bp": {
                     "type": "integer",
                     "minimum": 0,
