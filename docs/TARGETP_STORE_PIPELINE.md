@@ -107,7 +107,7 @@ differs from them in one probability, by 1e-06.
 
 Resources: `targetp` 8 CPUs, 6 GB, 4 h (retried up to 12 h after a time-limit kill), queue `preempt`;
 `targetp_prep` 2 CPUs, 12 GB, 2 h, `short`; `targetp_plan` 16 CPUs, 96 GB, 12 h, `epyc`;
-`targetp_commit` 4 CPUs, 32 GB, 4 h, `epyc`.
+`targetp_commit` 4 CPUs, 48 GB, 4 h, `epyc`.
 
 ## 7. Launch procedure for the full collection
 
@@ -146,16 +146,27 @@ Pilot runs (Nextflow, Slurm `short`, real TargetP with TF 2.18.0), compared with
 cleavage probability text within 0.0002. Runs 3 and 4 ran at the same time.
 
 Not tested:
-- A full-collection run: time, memory and part count of PLAN, COMMIT and EXPAND at about 98 million prefixes. Only PLAN was tested at 1/10 scale (below); COMMIT and EXPAND were not.
+- A full-collection run: time, memory and part count of PLAN, COMMIT and EXPAND at about 98 million prefixes. PLAN, COMMIT and EXPAND were each tested at 1/10 scale only (section 9).
 - Two Nextflow runs committing at the same moment on different nodes. The lock was tested alone on three nodes; the pilot commits ran on one node.
 - A `kill -9` of a commit task. A writer that dies after writing a part and before replacing `parts.json` is simulated in the unit tests only.
-- EXPAND time against a large store. Each slice scans the whole store (no pruning by key).
+- EXPAND against a store of full size. Each slice scans the whole store (no pruning by key); the 1/10-scale figures are in section 9.
 
 ## 9. Known limits
 
 - A slice id is a hash of the genomes in the slice. After a partial run, genomes with a finished file leave the list, so later slices shift and their hash tasks run again on `-resume`. The result is correct; it costs hash time (2 to 5 minutes per 1,000 genomes).
 - One bad sequence that TargetP drops or rejects makes the whole chunk fail validation. It then fails three times and the genomes that need it stay incomplete. None occurred in the 27 test genomes.
 - PLAN at 1/10 scale (job 33358932, `scale/plan_scale.sh` in the pilot directory): 10,000,000 synthetic distinct prefixes (200 characters, 20 slice files, 5% repeated across slices), 4 threads, memory limit 7 GB. It finished in 100 s on an abu_dhabi node with a peak of 6.6 GB (the limit was reached, so DuckDB spilled to disk) and wrote 334 chunks. It counted exactly 10,000,000 unique prefixes. Full scale (about 98 million) is 10 times larger; the 96 GB request (67 GB DuckDB limit) is an extrapolation, not a measurement. The synthetic prefixes use hexadecimal characters, not amino acids.
+- COMMIT and EXPAND at 1/10 scale (job 33361640, `scale/commit_expand_scale.sh` in the pilot directory; script in `targetp_speedup/scripts/`, log in `targetp_speedup/measurements/`): one Genoa node (r44), synthetic data, store on `/bigdata`, code from `origin/main`. One run each.
+
+  | Step | Size | Time | Peak memory | Result |
+  |---|---|---|---|---|
+  | COMMIT, store A | 2.5 M rows (5 chunks) | 4.6 s | 1.8 GB | 1 part, 305 MB |
+  | COMMIT, store B | 10 M rows (20 chunks), one commit, DuckDB limit 3 GB | 16.3 s | 3.9 GB | 1 part, 1.4 GB |
+  | EXPAND against B | one slice: 500 genomes, 5.2 M proteins, limit 8 GB | 20.4 s | 2.7 GB | 500 of 500 written |
+  | EXPAND against A | same slice | 8.9 s | 1.9 GB | 500 of 500 `incomplete` (A lacks most of the slice's keys, as planned) |
+
+  COMMIT peak memory was 30% above the DuckDB limit. With the limit at 70% of the label, the label needs about 1.3 x 0.7 = 0.9 of its value at 98 M rows if memory grows in proportion to rows (not measured). The label was raised from 32 GB to 48 GB for this reason.
+  EXPAND took 2.3 times longer against a store 4.6 times larger. If this holds, a slice takes roughly 2 to 3 minutes against a 98 M-row store (about 14 GB). EXPAND memory depends on the slice, not on the store. Caveats: synthetic data with repetitive result text (it compresses better than real results); the store had just been written, so the file cache was probably warm; one run each.
 - The 12 GB `targetp_prep` size is an estimate, not a measurement at full scale.
 - The `targetp_store` directory can grow by one part per run. Each part is small compared with the whole; there is no compaction step.
 - `publishDir` copying is not atomic (see audit step above).
