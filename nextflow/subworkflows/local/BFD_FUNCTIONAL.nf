@@ -200,8 +200,30 @@ workflow BFD_FUNCTIONAL {
         RUN_PREDGPI(staleGuard(proteins_ch, byLocustag('predgpi', ['.predgpi.gff3.gz'])))
 
     // ── New per-species RUN steps (2026-08-20 followup) ─────────────────────
-    if (run_eggnog)
-        RUN_EGGNOG(staleGuard(proteins_ch, byLocustag('eggnog', ['.emapper.annotations.gz'])))
+    if (run_eggnog) {
+        // Batched: one task takes eggnog_batch_size genomes, so the eggNOG DB copy to
+        // node-local scratch is paid once per task, and the species cache can drop
+        // sequences already annotated in other strains. storeDir cannot skip single
+        // genomes of a batch: only genomes with no stored output go in. staleGuard()
+        // first deletes outputs older than their proteins. Genomes are sorted by species
+        // (then LOCUSTAG, so the batches are the same for -resume) so strains of one
+        // species share a batch and its cache lookups.
+        def egg_outs = byLocustag('eggnog', ['.emapper.annotations.gz'])
+        def egg_todo = staleGuard(proteins_ch, egg_outs)
+            .filter { meta, _prot -> !egg_outs.call(meta)[0].exists() }
+        RUN_EGGNOG(
+            egg_todo
+                .toList()
+                .flatMap { l ->
+                    def sorted = l.sort(false) { a, b ->
+                        ((a[0].species ?: '') <=> (b[0].species ?: '')) ?: (a[0].locustag <=> b[0].locustag)
+                    }
+                    sorted.collate(params.eggnog_batch_size as int).collect { batch ->
+                        tuple(batch.collect { it[0] }, batch.collect { it[1] })
+                    }
+                }
+        )
+    }
     if (run_phobius)
         RUN_PHOBIUS(staleGuard(proteins_ch, byLocustag('phobius', ['.phobius.short.txt.gz'])))
     if (run_deeptmhmm)

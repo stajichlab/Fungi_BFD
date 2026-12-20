@@ -854,6 +854,37 @@
                     "type": "string",
                     "description": "eggnog-mapper Singularity image."
                 },
+                "eggnog_batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 10,
+                    "description": "Genomes per RUN_EGGNOG task (sorted by species). The eggNOG DB is copied to node-local scratch once per task."
+                },
+                "eggnog_use_cache": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Use the per-species eggNOG-mapper result cache (bin/eggnog_cache.py): only sequences not already annotated in a strain of the same species are searched."
+                },
+                "eggnog_cache_dir": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Root of the eggNOG species cache. Empty = <outdir>/eggnog_cache."
+                },
+                "eggnog_cache_version": {
+                    "type": "string",
+                    "default": "emapper-2.1.15_db-5.0.2",
+                    "description": "Version tag in the cache path. Change it when the eggNOG DB or emapper version changes. The emapper arguments and image are hashed into the path separately."
+                },
+                "eggnog_scratch_db": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Copy eggnog.db and the diamond DB to node-local $SCRATCH for each RUN_EGGNOG task (falls back to the shared copy if scratch is too small)."
+                },
+                "eggnog_extra_args": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Extra emapper.py arguments. They are part of the cache key."
+                },
                 "deeptmhmm_sif": {
                     "type": "string",
                     "description": "DeepTMHMM Singularity image."
