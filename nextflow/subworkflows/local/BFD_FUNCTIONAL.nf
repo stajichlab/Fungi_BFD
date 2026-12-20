@@ -20,6 +20,7 @@ include { RUN_MEROPS    } from '../../modules/BFD/MEROPS/main.nf'
 include { RUN_SIGNALP   } from '../../modules/BFD/SIGNALP/main.nf'
 include { RUN_TMHMM     } from '../../modules/BFD/TMHMM/main.nf'
 include { RUN_TARGETP   } from '../../modules/BFD/TARGETP/main.nf'
+include { TARGETP_STORE } from '../../modules/BFD/TARGETP_STORE/main.nf'
 include { RUN_DEEPLOC   } from '../../modules/BFD/DEEPLOC/main.nf'
 include { RUN_IDP       } from '../../modules/BFD/IDP/main.nf'
 include { RUN_WOLFPSORT } from '../../modules/BFD/WOLFPSORT/main.nf'
@@ -174,8 +175,21 @@ workflow BFD_FUNCTIONAL {
         RUN_SIGNALP(staleGuard(proteins_ch, byLocustag('signalp', ['.signalp.gff3.gz', '.signalp.results.txt.gz'])))
     if (run_tmhmm)
         RUN_TMHMM(staleGuard(proteins_ch, byLocustag('tmhmm', ['.tmhmm_short.tsv.gz', '.tmhmm_results.tsv.gz'])))
-    if (run_targetp)
-        RUN_TARGETP(staleGuard(proteins_ch, byLocustag('targetP', ['_summary.targetp2.gz'])))
+    // TargetP: 'store' (default) runs each distinct 200-residue prefix once and keeps the result
+    // in a persistent store; 'direct' runs targetp per genome. Same output files either way.
+    def targetp_mode = params.targetp_mode.toString()
+    if (!(targetp_mode in ['store', 'direct']))
+        error "targetp_mode must be store or direct, got '${params.targetp_mode}'"
+    def targetp_summary = null
+    if (run_targetp) {
+        if (targetp_mode == 'store') {
+            TARGETP_STORE(proteins_ch)
+            targetp_summary = TARGETP_STORE.out.summary
+        } else {
+            RUN_TARGETP(staleGuard(proteins_ch, byLocustag('targetP', ['_summary.targetp2.gz'])))
+            targetp_summary = RUN_TARGETP.out.summary
+        }
+    }
     if (run_deeploc)
         RUN_DEEPLOC(staleGuard(proteins_ch, byLocustag('deeploc', [".deeploc_${deeploc_model}.csv.gz"])))
     if (run_idp)
@@ -348,7 +362,7 @@ workflow BFD_FUNCTIONAL {
             merge_outs << MERGE_TMHMM.out.parquet
         }
 
-        def targetp_in = !mergeWanted(run_targetp, 'MERGE_TARGETP', params.outdir as String, ["targetP/**/*_summary.targetp2.gz"], ['targetP.parquet']) ? null : mergeInput(use_glob, run_targetp, run_targetp ? RUN_TARGETP.out.summary : null, "targetP/**/*_summary.targetp2.gz")
+        def targetp_in = !mergeWanted(run_targetp, 'MERGE_TARGETP', params.outdir as String, ["targetP/**/*_summary.targetp2.gz"], ['targetP.parquet']) ? null : mergeInput(use_glob, run_targetp, run_targetp ? targetp_summary : null, "targetP/**/*_summary.targetp2.gz")
         if (targetp_in) {
             MERGE_TARGETP(targetp_in)
             merge_outs << MERGE_TARGETP.out.parquet

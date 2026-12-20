@@ -1,0 +1,17 @@
+# golden TargetP-2.0 non-pl results for assets/targetp_canaries.fa, from libtensorflow 2.18.0 (2026-12-19); bundled TF 1.7 agrees to 1e-6
+# id	call	noTP	SP	mTP	cs
+canary_01	SP	0.006771	0.989525	0.003704	CS pos: 19-20. VVA-HP. Pr: 0.6398
+canary_02	SP	0.000012	0.999987	0.000001	CS pos: 19-20. AQA-IP. Pr: 0.8638
+canary_03	SP	0.005517	0.991271	0.003212	CS pos: 22-23. AVA-LP. Pr: 0.6153
+canary_04	SP	0.457036	0.541495	0.001470	CS pos: 26-27. STS-VR. Pr: 0.8228
+canary_05	mTP	0.001599	0.000001	0.998400	CS pos: 26-27. RTY-AS. Pr: 0.7794
+canary_06	mTP	0.002780	0.000019	0.997201	CS pos: 37-38. RGY-AS. Pr: 0.8837
+canary_07	mTP	0.000753	0.000021	0.999227	CS pos: 28-29. RGL-AS. Pr: 0.5129
+canary_08	mTP	0.430727	0.027603	0.541669	CS pos: 34-35. NAY-TR. Pr: 0.1851
+canary_09	noTP	0.999955	0.000028	0.000017	
+canary_10	noTP	0.999954	0.000011	0.000035	
+canary_11	noTP	0.718908	0.214536	0.066556	
+canary_12	SP	0.006568	0.989692	0.003740	CS pos: 19-20. VVA-HP. Pr: 0.6388
+canary_13	SP	0.001113	0.918727	0.080160	CS pos: ?. Probable protein fragment
+canary_14	SP	0.000403	0.956829	0.042768	CS pos: 17-18. SAA-QQ. Pr: 0.4595
+canary_15	mTP	0.098640	0.000029	0.901330	CS pos: 16-17. RAF-SS. Pr: 0.3830
