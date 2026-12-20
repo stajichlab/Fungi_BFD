@@ -119,7 +119,10 @@ Resources: `targetp` 8 CPUs, 6 GB, 4 h (retried up to 12 h after a time-limit ki
    - Run `targetp` directly (`targetp_mode=direct`, same library) on 20 random genomes and compare with the store output. Calls and cleavage sites must be equal; probabilities within 2e-6.
    - Recompute a random 0.1% of store keys from `prefixes/` and compare with `parts/`.
    - `pigz -t` all new `*_summary.targetp2.gz` files. `publishDir` copies are not atomic; a killed Nextflow head can leave a truncated file that is then treated as done.
-6. Node types. `abu_dhabi` nodes run 6,000-prefix chunks at about 3.5 proteins/s; Genoa nodes at about 17 proteins/s. A 30,000-prefix chunk takes about 2.4 h on an abu_dhabi node and about 30 min on Genoa. The 4 h limit holds on both, but old nodes waste compute. No constraint is set. Decide before the full run.
+6. Node types. `abu_dhabi` nodes run 6,000-prefix chunks at about 3.5 proteins/s; Genoa nodes at about 17 proteins/s.
+   The `targetp` label therefore sets `--constraint=milan|genoa|rome|cascade|broadwell`, which keeps abu_dhabi nodes out
+   (Slurm cannot exclude a feature, so the allowed families are listed). Broadwell nodes were not timed with TF 2.18.0; with the bundled library they ran
+   at 1.8 proteins/s, so remove `broadwell` from the list if chunks there are too slow. The helper steps (hash, plan, commit, expand) have no constraint; they ran correctly on abu_dhabi nodes.
 
 ## 8. Tests
 

@@ -164,7 +164,7 @@ Eight packed single-core processes were faster than one 8-thread process in ever
 tested (22% on Milan, 40% on Cascade Lake, 90% on Genoa with 2.18.0). The abu_dhabi, Broadwell and
 Cascade Lake bundled-library jobs were cancelled before all rows finished. In the store pilot, 6,000-prefix chunks
 took 28 to 34 minutes on abu_dhabi nodes (about 3.5 proteins/s) and 5 to 8 minutes on Genoa nodes
-(about 17 proteins/s). The pipeline has no node constraint yet; see `TARGETP_STORE_PIPELINE.md`, section 8.
+(about 17 proteins/s). The `targetp` label excludes abu_dhabi nodes through a Slurm constraint; see `TARGETP_STORE_PIPELINE.md`, section 7.
 
 ## 8. TargetP and DeepLoc
 
@@ -200,6 +200,6 @@ ldd $(command -v targetp) | grep tensorflow     # must show the path above
 ## 10. Open items
 
 - The 9x estimate (section 1) needs a measured full-scale run.
-- abu_dhabi nodes work with TF 2.18.0 (the pilot ran on them) but are about 5x slower than Genoa. Decide whether to constrain nodes.
+- abu_dhabi nodes work with TF 2.18.0 (the pilot ran on them) but are about 5x slower than Genoa, so the pipeline excludes them. Broadwell nodes are allowed but not timed with TF 2.18.0.
 - Packed single-core processes (section 7) are not used by the pipeline yet.
 - Not tested: GPU TensorFlow build; a distilled or re-implemented model; direct loading of the TargetP model files. The last two raise licence questions.
