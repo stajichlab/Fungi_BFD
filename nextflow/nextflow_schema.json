@@ -745,6 +745,44 @@
                     "type": "boolean",
                     "default": true
                 },
+                "targetp_mode": {
+                    "type": "string",
+                    "enum": ["store", "direct"],
+                    "default": "store",
+                    "description": "store = run each distinct 200-residue prefix once and keep results in a persistent store; direct = targetp per genome."
+                },
+                "targetp_store_dir": {
+                    "type": "string",
+                    "description": "Persistent TargetP result store. One store holds results from one libtensorflow build."
+                },
+                "targetp_tflib_dir": {
+                    "type": "string",
+                    "description": "Directory with an official libtensorflow.so for TargetP (LD_LIBRARY_PATH). Empty = bundled TF 1.7."
+                },
+                "targetp_python": {
+                    "type": "string",
+                    "description": "Python with duckdb and pyarrow for the TargetP store steps."
+                },
+                "targetp_prefix_len": {
+                    "type": "integer",
+                    "default": 200,
+                    "description": "Residues TargetP 2.0 reads. Do not change."
+                },
+                "targetp_chunk_size": {
+                    "type": "integer",
+                    "default": 30000,
+                    "description": "Unique prefixes per TargetP task."
+                },
+                "targetp_hash_slice": {
+                    "type": "integer",
+                    "default": 500,
+                    "description": "Genomes per hash and expand task."
+                },
+                "targetp_cli_batch": {
+                    "type": "integer",
+                    "default": 50,
+                    "description": "targetp -batch value."
+                },
                 "run_idp": {
                     "type": "boolean",
                     "default": true
