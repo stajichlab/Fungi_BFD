@@ -1,0 +1,28 @@
+host=x02 model= Intel(R) Xeon(R) Gold 5220R CPU @ 2.20GHz
+== smoke_bundled: libtensorflow resolved to: /opt/linux/rocky/8.x/x86_64/pkgs/targetp/2.0/bin/../lib/libtensorflow.so
+RESULT smoke_bundled	rc=0	wall_s=18.6
+-- stderr (first 8 lines) of smoke_bundled:
+== smoke_tf1.15: libtensorflow resolved to: /bigdata/stajichlab/shared/projects/BFD/Fungi_BFD_runs/BFD_function_full/targetp_bench/tf_libs/tf_1.15.0/lib/libtensorflow.so
+RESULT smoke_tf1.15	rc=0	wall_s=14.2
+-- stderr (first 8 lines) of smoke_tf1.15:
+== smoke_tf2.18: libtensorflow resolved to: /bigdata/stajichlab/shared/projects/BFD/Fungi_BFD_runs/BFD_function_full/targetp_bench/tf_libs/tf_2.18.0/lib/libtensorflow.so
+RESULT smoke_tf2.18	rc=0	wall_s=12.3
+-- stderr (first 8 lines) of smoke_tf2.18:
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+== run_bundled: libtensorflow resolved to: /opt/linux/rocky/8.x/x86_64/pkgs/targetp/2.0/bin/../lib/libtensorflow.so
+RESULT run_bundled	rc=0	wall_s=304.2
+-- stderr (first 8 lines) of run_bundled:
+== run_tf1.15: libtensorflow resolved to: /bigdata/stajichlab/shared/projects/BFD/Fungi_BFD_runs/BFD_function_full/targetp_bench/tf_libs/tf_1.15.0/lib/libtensorflow.so
+RESULT run_tf1.15	rc=0	wall_s=53.4
+-- stderr (first 8 lines) of run_tf1.15:
+== run_tf2.18: libtensorflow resolved to: /bigdata/stajichlab/shared/projects/BFD/Fungi_BFD_runs/BFD_function_full/targetp_bench/tf_libs/tf_2.18.0/lib/libtensorflow.so
+RESULT run_tf2.18	rc=0	wall_s=47.1
+-- stderr (first 8 lines) of run_tf2.18:
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+== run_bundled_2: libtensorflow resolved to: /opt/linux/rocky/8.x/x86_64/pkgs/targetp/2.0/bin/../lib/libtensorflow.so
+RESULT run_bundled_2	rc=0	wall_s=297.9
+-- stderr (first 8 lines) of run_bundled_2:
+== output comparison vs bundled (Prediction column, CS position, max |dprob| over noTP/SP/mTP)
+tf1.15: rows=600 pred_diff=0 cs_diff=0 max_dprob=1e-06
+tf2.18: rows=600 pred_diff=0 cs_diff=0 max_dprob=1e-06
+bundled_2: rows=600 pred_diff=0 cs_diff=0 max_dprob=0

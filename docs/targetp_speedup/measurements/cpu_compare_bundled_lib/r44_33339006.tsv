@@ -1,0 +1,17 @@
+# host=r44 features=ryzen,amd,genoa
+# model=AMD EPYC 9634 84-Core Processor
+# flags=avx,avx2,avx512f,bmi2,fma,sse4_2,
+# load_at_start=70.57 332.93 641.46
+# proteins=600
+# allowed_cpus=7 9 10 11 175 177 178 179
+t8	cpus=8	wall_s=95.2	prot_per_s=6.31	prot_per_core_s=0.788	rc=0
+t4	cpus=4	wall_s=105.4	prot_per_s=5.69	prot_per_core_s=1.423	rc=0
+t2	cpus=2	wall_s=332.3	prot_per_s=1.81	prot_per_core_s=0.903	rc=0
+t1	cpus=1	wall_s=348.9	prot_per_s=1.72	prot_per_core_s=1.720	rc=0
+t8_passive	cpus=8	wall_s=94.2	prot_per_s=6.37	prot_per_core_s=0.797	rc=0
+packed_8x1	cpus=8	wall_s=84.5	prot_per_s=7.10	prot_per_core_s=0.888	rc=0
+t8_repeat	cpus=8	wall_s=94.3	prot_per_s=6.36	prot_per_core_s=0.795	rc=0
+# MISMATCH t1
+# MISMATCH packed
+# outputs_identical_to_t8=0
+# load_at_end=72.14 83.90 250.20

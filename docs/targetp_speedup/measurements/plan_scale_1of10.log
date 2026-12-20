@@ -1,0 +1,9 @@
+1.4G	/scratch/jstajich/33358932/planscale/in
+{"unique_prefixes": 10000000, "in_store": 0, "to_compute": 10000000, "chunks": 334, "chunk_size": 30000, "store_parts": 0}
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:40.47
+	Maximum resident set size (kbytes): 6642268
+	Exit status: 0
+chunk_00000.fa
+chunk_00001.fa
+335
+{"unique_prefixes":10000000,"in_store":0,"to_compute":10000000,"chunks":334,"chunk_size":30000,"store_parts":0}

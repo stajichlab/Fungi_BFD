@@ -1,0 +1,15 @@
+# host=x02 features=intel,cascade
+# model=Intel(R) Xeon(R) Gold 5220R CPU @ 2.20GHz
+# flags=avx,avx2,avx512f,bmi2,fma,sse4_2,
+# load_at_start=147.18 134.34 127.83
+# proteins=1200
+# allowed_cpus=33 34 35 36 81 82 83 84
+t8	cpus=8	wall_s=128.9	prot_per_s=9.31	prot_per_core_s=1.163	rc=0
+t4	cpus=4	wall_s=147.0	prot_per_s=8.16	prot_per_core_s=2.041	rc=0
+t2	cpus=2	wall_s=285.1	prot_per_s=4.21	prot_per_core_s=2.105	rc=0
+t1	cpus=1	wall_s=312.7	prot_per_s=3.84	prot_per_core_s=3.838	rc=0
+t8_passive	cpus=8	wall_s=107.1	prot_per_s=11.20	prot_per_core_s=1.401	rc=0
+packed_8x1	cpus=8	wall_s=92.5	prot_per_s=12.97	prot_per_core_s=1.622	rc=0
+t8_repeat	cpus=8	wall_s=107.5	prot_per_s=11.17	prot_per_core_s=1.396	rc=0
+# outputs_identical_to_t8=1
+# load_at_end=460.65 347.92 247.38

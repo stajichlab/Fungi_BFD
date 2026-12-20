@@ -1,0 +1,17 @@
+# host=r01 features=ryzen,amd,rome
+# model=AMD EPYC 7502 32-Core Processor
+# flags=avx,avx2,bmi2,fma,sse4_2,
+# load_at_start=0.08 0.02 0.01
+# proteins=600
+# allowed_cpus=0 1 2 3 64 65 66 67
+t8	cpus=8	wall_s=187.3	prot_per_s=3.20	prot_per_core_s=0.400	rc=0
+t4	cpus=4	wall_s=201.8	prot_per_s=2.97	prot_per_core_s=0.743	rc=0
+t2	cpus=2	wall_s=373.9	prot_per_s=1.60	prot_per_core_s=0.802	rc=0
+t1	cpus=1	wall_s=712.6	prot_per_s=0.84	prot_per_core_s=0.842	rc=0
+t8_passive	cpus=8	wall_s=186.6	prot_per_s=3.22	prot_per_core_s=0.402	rc=0
+packed_8x1	cpus=8	wall_s=169.6	prot_per_s=3.54	prot_per_core_s=0.442	rc=0
+t8_repeat	cpus=8	wall_s=186.6	prot_per_s=3.22	prot_per_core_s=0.402	rc=0
+# MISMATCH t1
+# MISMATCH packed
+# outputs_identical_to_t8=0
+# load_at_end=8.24 7.25 4.54

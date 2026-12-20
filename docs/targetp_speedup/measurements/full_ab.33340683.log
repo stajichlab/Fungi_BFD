@@ -1,0 +1,5 @@
+host=r39  AMD EPYC 7713 64-Core Processor load_start=205.54 207.79 211.02
+RESULT bundled full proteome (12794) rc=0 wall_s=3762.7 load_end=341.17 414.07 382.04
+RESULT tf2.18 full proteome (12794) rc=0 wall_s=1251.3 load_end=205.90 238.39 314.87
+tf2.18 vs bundled (same node): A=12794 B=12794 common=12794 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 352  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06

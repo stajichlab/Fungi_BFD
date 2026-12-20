@@ -1,5 +1,6 @@
 # TargetP 2.0: runtime measurements and speed-up
 
+Raw measurement files (CPU tables, timing logs, pilot traces, lock test, scale test) are in `targetp_speedup/measurements/`.
 Status: measurements done 2026-12-19 on UCR HPCC. The pipeline design that uses them is in
 `TARGETP_STORE_PIPELINE.md`. Reproduction scripts and raw result tables are in
 `targetp_speedup/` (the scripts contain absolute paths of the run that produced them; edit before reuse).
@@ -30,7 +31,7 @@ from 3.5 proteins/s (abu_dhabi nodes) to 17 proteins/s (Genoa nodes) with TF 2.1
 ## 2. Method and limits
 
 - TargetP 2.0 (`module load targetp`), `-org non-pl -format short -batch 50`.
-- Test proteome: FF5840CF (*Aaosphaeria arxii* CBS 175.79), 12,794 proteins; existing pipeline output for it is under `results/function/targetP/8b/`.
+- Test proteome: FF5840CF (*Aaosphaeria arxii* CBS 175.79), 12,794 proteins; existing pipeline output for it is under `results/function/results_oldtargetp/8b/` (moved from `results/function/targetP/` on 2026-12-19).
 - Timings are wall-clock seconds of one TargetP process. Nodes were shared. Where a node was busy, the table says so. Each figure comes from one run unless "repeat" is shown.
 - Every number is a measurement, not a prediction, unless the text says "estimate".
 
@@ -148,7 +149,7 @@ genomes, *Candidozyma auris* 1,255, *Fusarium oxysporum* 858).
 
 ## 7. CPU types (600 proteins with the bundled library; 1,200 with TF 2.18.0)
 
-Proteins per second, 8 CPUs, one run each (`results/cpu_compare_*`):
+Proteins per second, 8 CPUs, one run each (`targetp_speedup/measurements/cpu_compare_*`):
 
 | CPU | bundled, 8 threads | bundled, 8x1 packed | TF 2.18.0, 8 threads | TF 2.18.0, 4 threads | TF 2.18.0, 8x1 packed |
 |---|---|---|---|---|---|

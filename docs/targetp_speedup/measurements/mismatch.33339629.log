@@ -1,0 +1,14 @@
+host=r41  AMD EPYC 7713 64-Core Processor
+##### bundled
+bundled t1 vs t8: A=600 B=600 common=600 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 8  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06
+bundled packed vs t8: A=600 B=600 common=600 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 8  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06
+##### tf2.18
+tf2.18 t1 vs t8: A=600 B=600 common=600 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 4  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06
+tf2.18 packed vs t8: A=600 B=600 common=600 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 6  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06
+##### cross-library at t8
+tf2.18 t8 vs bundled t8: A=600 B=600 common=600 onlyA=0 onlyB=0
+  call differs: 0  cleavage-site differs: 0  prob differs at all: 13  >1.5e-6: 0  >1e-3: 0  >1e-2: 0  max|dprob|=1.00e-06
