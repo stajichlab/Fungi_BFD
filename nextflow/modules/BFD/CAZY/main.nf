@@ -31,15 +31,37 @@ process RUN_CAZY {
         path("${meta.locustag}.cazymes.tsv.gz"),    emit: cazymes
         path("${meta.locustag}.substrates.tsv.gz"), emit: substrates
 
+    // Databases (2026-12-19): dbcanlight reads its files only from
+    // $HOME/.dbcanlight. When params.dbcan_cazy_src is set, the task makes a
+    // private HOME in its work dir whose .dbcanlight links to that release:
+    // dbCAN-HMMdb-V*.txt (cazyme), dbCAN-sub.hmm (sub) and
+    // fam-substrate-mapping*.tsv. The user's ~/.dbcanlight is not used or
+    // changed. With V15 (dbCAN HMM V15 + the 53,411-HMM dbCAN-sub set from the
+    // run_dbcan 5.2.9 bundle), RUN_CAZY_CGC reuses these dbCAN-sub hits, so the
+    // two processes must read the same release. Empty param = old behaviour
+    // (the user's ~/.dbcanlight).
     script:
     def proteins_plain = plainName(proteins)
     """
+    set -o pipefail
     ${gzInflate(proteins)}
     module load dbcanlight
+    SRC="${params.dbcan_cazy_src ?: ''}"
+    if [ -n "\$SRC" ]; then
+        SRC=\$(readlink -f "\$SRC")
+        mkdir -p dbhome/.dbcanlight
+        ln -sf "\$(ls "\$SRC"/dbCAN-HMMdb-V*.txt | sort -V | tail -1)" dbhome/.dbcanlight/cazyme.hmm
+        if [ -e "\$SRC/dbCAN-sub.hmm" ]; then SUB="\$SRC/dbCAN-sub.hmm"; else SUB="\$SRC/dbCAN_sub.hmm"; fi
+        ln -sf "\$(readlink -f "\$SUB")" dbhome/.dbcanlight/substrate.hmm
+        ln -sf "\$(readlink -f "\$(ls "\$SRC"/fam-substrate-mapping*.tsv | sort | tail -1)")" dbhome/.dbcanlight/substrate_mapping.tsv
+        DBHOME=\$PWD/dbhome
+    else
+        DBHOME=\$HOME
+    fi
     mkdir -p ${meta.locustag}
-    dbcanlight search -i ${proteins_plain} -m cazyme -o ${meta.locustag} -t ${task.cpus}
-    dbcanlight search -i ${proteins_plain} -m sub    -o ${meta.locustag} -t ${task.cpus}
-    dbcanlight conclude ${meta.locustag}
+    HOME=\$DBHOME dbcanlight search -i ${proteins_plain} -m cazyme -o ${meta.locustag} -t ${task.cpus}
+    HOME=\$DBHOME dbcanlight search -i ${proteins_plain} -m sub    -o ${meta.locustag} -t ${task.cpus}
+    HOME=\$DBHOME dbcanlight conclude ${meta.locustag}
     pigz -f ${meta.locustag}/cazymes.tsv ${meta.locustag}/substrates.tsv ${meta.locustag}/overview.tsv
     mv ${meta.locustag}/overview.tsv.gz   ${meta.locustag}.overview.tsv.gz
     mv ${meta.locustag}/cazymes.tsv.gz    ${meta.locustag}.cazymes.tsv.gz

@@ -209,7 +209,22 @@ workflow BFD_FUNCTIONAL {
         RUN_INFERNAL(staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byId('infernal', ['.rfam.tblout.gz'])))
     if (run_cazy_cgc) {
         SETUP_DBCAN_DB()
-        RUN_CAZY_CGC(staleGuard(cgc_ch, byId('cazy_cgc', ['.cgc.tsv.gz'])), SETUP_DBCAN_DB.out.db)
+        // RUN_CAZY_CGC reuses RUN_CAZY's dbCAN-sub hits (<locustag>.substrates.tsv.gz),
+        // so it waits for them. RUN_CAZY's storeDir emits the stored file for a
+        // skipped genome too. With run_cazy off, the stored file is read from
+        // disk; a genome without one is skipped with a warning.
+        def subs_ch = run_cazy
+            ? RUN_CAZY.out.substrates.map { f -> tuple(f.name - '.substrates.tsv.gz', f) }
+            : cgc_ch.map { m, _gff, _pep -> tuple(m.locustag as String, cazyOutputs(m)[2]) }
+                    .filter { _lt, f ->
+                        if (!f.exists()) log.warn "RUN_CAZY_CGC: skipped, no ${f} (run RUN_CAZY first)"
+                        f.exists()
+                    }
+        def cgc_in = cgc_ch
+            .map { m, gff, pep -> tuple(m.locustag as String, m, gff, pep) }
+            .join(subs_ch)
+            .map { _lt, m, gff, pep, subs -> tuple(m, gff, pep, subs) }
+        RUN_CAZY_CGC(staleGuard(cgc_in, byId('cazy_cgc', ['.cgc.tsv.gz'])), SETUP_DBCAN_DB.out.db)
     }
 
     // ── MERGE steps ──────────────────────────────────────────────────────────
