@@ -916,6 +916,30 @@
                     "default": "",
                     "description": "Local CAZyDB release dir (e.g. /srv/projects/db/CAZY/CAZyDB/v15.0). RUN_CAZY points dbcanlight at it (private HOME/.dbcanlight); SETUP_DBCAN_DB links its CAZy.dmnd, dbCAN.hmm, dbCAN-sub.hmm and substrate map into dbcan_dbdir and downloads only the rest. Empty = download all and use ~/.dbcanlight."
                 },
+                "cazy_batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 8,
+                    "description": "Genomes per RUN_CAZY task."
+                },
+                "cazy_batch_parallel": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 4,
+                    "description": "Genomes run at once inside one RUN_CAZY task; each gets cpus / cazy_batch_parallel CPUs."
+                },
+                "cazy_cgc_batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 30,
+                    "description": "Genomes per RUN_CAZY_CGC task."
+                },
+                "cazy_cgc_batch_parallel": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1,
+                    "description": "Genomes run at once inside one RUN_CAZY_CGC task; each gets cpus / cazy_cgc_batch_parallel CPUs."
+                },
                 "pfam_nodes": {
                     "type": "integer",
                     "minimum": 1,

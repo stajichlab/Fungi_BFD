@@ -147,8 +147,25 @@ workflow BFD_FUNCTIONAL {
     // ── Per-species RUN steps ────────────────────────────────────────────────
     if (run_pfam)
         RUN_PFAM(staleGuard(proteins_ch, byLocustag('pfam_hmmscan', ['.domtblout.gz', '.tblout.gz'])))
-    if (run_cazy)
-        RUN_CAZY(staleGuard(proteins_ch, { m -> cazyOutputs(m) }))
+    // CAZY files of every genome in this run, one item per stored file: the
+    // genomes already stored before this run plus the ones RUN_CAZY stores now
+    // (RUN_CAZY is batched with a per-genome store and gets only the missing
+    // genomes, see modules/BFD/CAZY/main.nf). Same set the old storeDir emitted.
+    def cazy_files = Channel.empty()
+    if (run_cazy) {
+        def cazy_checked = staleGuard(proteins_ch, { m -> cazyOutputs(m) })
+            .branch { meta, _prot ->
+                done: cazyOutputs(meta).every { f -> f.exists() }
+                todo: true
+            }
+        RUN_CAZY(
+            cazy_checked.todo
+                .buffer(size: (params.cazy_batch_size ?: 8) as int, remainder: true)
+                .map { batch -> tuple(batch.collect { it[0] }, batch.collect { it[1] }) }
+        )
+        cazy_files = cazy_checked.done.flatMap { meta, _prot -> cazyOutputs(meta) }
+            .mix(RUN_CAZY.out.stored.splitText().map { line -> file(line.trim()) })
+    }
     if (run_merops)
         RUN_MEROPS(staleGuard(proteins_ch, byLocustag('merops', ['.blasttab.gz'])))
     if (run_swissprot)
@@ -207,24 +224,41 @@ workflow BFD_FUNCTIONAL {
         RUN_TRNASCAN(staleGuard(genome_ch, byId('trnascan', ['.trnascan.no-overlaps.gff3.gz'])))
     if (run_infernal)
         RUN_INFERNAL(staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byId('infernal', ['.rfam.tblout.gz'])))
+    def cgc_files = Channel.empty()
     if (run_cazy_cgc) {
         SETUP_DBCAN_DB()
         // RUN_CAZY_CGC reuses RUN_CAZY's dbCAN-sub hits (<locustag>.substrates.tsv.gz),
-        // so it waits for them. RUN_CAZY's storeDir emits the stored file for a
-        // skipped genome too. With run_cazy off, the stored file is read from
-        // disk; a genome without one is skipped with a warning.
+        // so each genome waits for its stored substrates table. With run_cazy off,
+        // the stored file is read from disk; a genome without one is skipped with
+        // a warning.
         def subs_ch = run_cazy
-            ? RUN_CAZY.out.substrates.map { f -> tuple(f.name - '.substrates.tsv.gz', f) }
+            ? cazy_files.filter { f -> f.name.endsWith('.substrates.tsv.gz') }
+                        .map { f -> tuple(f.name - '.substrates.tsv.gz', f) }
             : cgc_ch.map { m, _gff, _pep -> tuple(m.locustag as String, cazyOutputs(m)[2]) }
                     .filter { _lt, f ->
                         if (!f.exists()) log.warn "RUN_CAZY_CGC: skipped, no ${f} (run RUN_CAZY first)"
                         f.exists()
                     }
-        def cgc_in = cgc_ch
-            .map { m, gff, pep -> tuple(m.locustag as String, m, gff, pep) }
-            .join(subs_ch)
-            .map { _lt, m, gff, pep, subs -> tuple(m, gff, pep, subs) }
-        RUN_CAZY_CGC(staleGuard(cgc_in, byId('cazy_cgc', ['.cgc.tsv.gz'])), SETUP_DBCAN_DB.out.db)
+        def cgc_out = byId('cazy_cgc', ['.cgc.tsv.gz'])
+        def cgc_checked = staleGuard(
+                cgc_ch
+                    .map { m, gff, pep -> tuple(m.locustag as String, m, gff, pep) }
+                    .join(subs_ch)
+                    .map { _lt, m, gff, pep, subs -> tuple(m, gff, pep, subs) },
+                cgc_out)
+            .branch { m, _gff, _pep, _subs ->
+                done: cgc_out.call(m)[0].exists()
+                todo: true
+            }
+        // Batched with a per-genome store, like RUN_CAZY (modules/BFD/CAZY_CGC/main.nf).
+        RUN_CAZY_CGC(
+            cgc_checked.todo
+                .buffer(size: (params.cazy_cgc_batch_size ?: 30) as int, remainder: true)
+                .map { batch -> tuple(batch.collect { it[0] }, batch.collect { it[1] }, batch.collect { it[2] }, batch.collect { it[3] }) },
+            SETUP_DBCAN_DB.out.db
+        )
+        cgc_files = cgc_checked.done.map { m, _gff, _pep, _subs -> cgc_out.call(m)[0] }
+            .mix(RUN_CAZY_CGC.out.stored.splitText().map { line -> file(line.trim()) })
     }
 
     // ── MERGE steps ──────────────────────────────────────────────────────────
@@ -255,8 +289,8 @@ workflow BFD_FUNCTIONAL {
                 // One scan: overview/cazymes/substrates are written together.
                 ["cazy/**/*.tsv.gz"],
                 ['cazy.overview.parquet', 'cazy.cazymes_hmm.parquet'])) {
-            def ov_sync = run_cazy ? RUN_CAZY.out.overview.collect() : Channel.of(true)
-            def ca_sync = run_cazy ? RUN_CAZY.out.cazymes.collect()  : Channel.of(true)
+            def ov_sync = run_cazy ? cazy_files.filter { f -> f.name.endsWith('.overview.tsv.gz') }.collect() : Channel.of(true)
+            def ca_sync = run_cazy ? cazy_files.filter { f -> f.name.endsWith('.cazymes.tsv.gz') }.collect()  : Channel.of(true)
             MERGE_CAZY(
                 use_glob ? gatedGlob(ov_sync, "cazy/**/*.overview.tsv.gz") : ov_sync,
                 use_glob ? gatedGlob(ca_sync, "cazy/**/*.cazymes.tsv.gz")  : ca_sync
@@ -405,7 +439,7 @@ workflow BFD_FUNCTIONAL {
             merge_outs << MERGE_INFERNAL.out.parquet
         }
 
-        def cazy_cgc_in = !mergeWanted(run_cazy_cgc, 'MERGE_CAZY_CGC', params.outdir as String, ["cazy_cgc/**/*.cgc.tsv.gz"], ['cazy_cgc.parquet']) ? null : mergeInput(use_glob, run_cazy_cgc, run_cazy_cgc ? RUN_CAZY_CGC.out.cgc : null, "cazy_cgc/**/*.cgc.tsv.gz")
+        def cazy_cgc_in = !mergeWanted(run_cazy_cgc, 'MERGE_CAZY_CGC', params.outdir as String, ["cazy_cgc/**/*.cgc.tsv.gz"], ['cazy_cgc.parquet']) ? null : mergeInput(use_glob, run_cazy_cgc, run_cazy_cgc ? cgc_files : null, "cazy_cgc/**/*.cgc.tsv.gz")
         if (cazy_cgc_in) {
             MERGE_CAZY_CGC(cazy_cgc_in)
             merge_outs << MERGE_CAZY_CGC.out.parquet
