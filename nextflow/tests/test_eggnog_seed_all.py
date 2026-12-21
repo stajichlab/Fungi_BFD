@@ -36,6 +36,10 @@ class Fixture(unittest.TestCase):
         self.root = Path(self._t.name)
         (self.root / "input" / "pep").mkdir(parents=True)
         (self.root / "results" / "function" / "eggnog").mkdir(parents=True)
+        # a fake eggNOG data dir: LATEST -> 5.0.2, as on the cluster
+        (self.root / "db" / "5.0.2").mkdir(parents=True)
+        (self.root / "db" / "LATEST").symlink_to("5.0.2")
+        self.db = self.root / "db" / "LATEST"
         self.samples = []
 
     def tearDown(self):
@@ -70,7 +74,7 @@ class Fixture(unittest.TestCase):
 
     def seed(self, *extra, check=True):
         self.finish_samples()
-        return run(SEED, "--root", self.root, "--jobs", "1", *extra, check=check)
+        return run(SEED, "--root", self.root, "--jobs", "1", "--eggnog-data-dir", self.db, *extra, check=check)
 
     @property
     def cache_dir(self):
@@ -98,7 +102,7 @@ class Seeding(Fixture):
         # derive tag/args the way the seeder does by default
         sys.path.insert(0, str(NF / "bin"))
         import eggnog_cache_seed_all as sa
-        run(CACHE, "plan", "--cache-dir", self.cache_dir, "--tag", sa.DEFAULT_TAG,
+        run(CACHE, "plan", "--cache-dir", self.cache_dir, "--tag", sa.cache_tag(sa.DEFAULT_TAG, self.db),
             "--args", sa.module_args("", sa.DEFAULT_SIF), "--manifest", m, "--out-dir", self.root / "plan")
         misses = (self.root / "plan" / "misses.faa").read_text()
         self.assertEqual(misses.count(">"), 1)                   # only the invented sequence
@@ -118,7 +122,34 @@ class Seeding(Fixture):
         self.assertEqual(p.stdout.splitlines()[1].split("\t")[:2], [SP, "1"])
 
 
+class Versioning(Fixture):
+    def test_repointing_latest_starts_a_new_cache(self):
+        self.genome("AAAA0001", SP, S[:4], [0, 1, 2])
+        self.seed()
+        self.assertEqual(len(list(self.cache_dir.glob("*/emapper-2.1.15_db-5.0.2_*/snapshot.sqlite"))), 1)
+        (self.root / "db" / "5.1.0").mkdir()
+        (self.root / "db" / "LATEST").unlink()
+        (self.root / "db" / "LATEST").symlink_to("5.1.0")
+        self.seed()
+        self.assertEqual(len(list(self.cache_dir.glob("*/emapper-2.1.15_db-5.1.0_*/snapshot.sqlite"))), 1)
+        self.assertEqual(len(list(self.cache_dir.glob("*/*/snapshot.sqlite"))), 2)    # the old cache is left alone
+
+    def test_missing_data_dir_is_unknown_db(self):
+        sys.path.insert(0, str(NF / "bin"))
+        import eggnog_cache_seed_all as sa
+        self.assertEqual(sa.cache_tag("v", self.root / "nope"), "v_db-unknown-db")
+        self.assertEqual(sa.cache_tag("v", self.db), "v_db-5.0.2")
+
+
 class Skips(Fixture):
+    def test_exclude_file_holds_genomes_out(self):
+        self.genome("GOOD0001", SP, S, [0, 1, 2, 3])
+        self.genome("HELD0002", SP, S, [0, 1, 2, 3])
+        ex = self.root / "ex.txt"
+        ex.write_text("HELD0002\n")
+        self.seed("--exclude", ex, "--report", self.root / "rep.tsv")
+        self.assertEqual(self.reasons(), {"GOOD0001": "ok", "HELD0002": "excluded"})
+
     def reasons(self, rep=None):
         rep = rep or self.root / "rep.tsv"
         return {l.split("\t")[0]: l.split("\t")[2] for l in rep.read_text().splitlines()[1:]}
@@ -167,15 +198,17 @@ class Defaults(unittest.TestCase):
         sif = re.search(r'eggnog_sif\s*=\s*"([^"]+)"', cfg).group(1)
         tag = re.search(r'eggnog_cache_version\s*=\s*"([^"]+)"', cfg).group(1)
         extra = re.search(r'eggnog_extra_args\s*=\s*"([^"]*)"', cfg).group(1)
+        data = re.search(r'eggnog_data_dir\s*=\s*"([^"]+)"', cfg).group(1)
         sys.path.insert(0, str(NF / "bin"))
         import eggnog_cache_seed_all as sa
         self.assertEqual(sa.DEFAULT_SIF, sif)
         self.assertEqual(sa.DEFAULT_TAG, tag)
+        self.assertEqual(sa.DEFAULT_DATA_DIR, data)
         self.assertEqual(extra, "")
-        # the module builds: "--itype proteins -m diamond --no_file_comments <extra>" + " sif=<sif>"
         mod = (NF / "modules" / "BFD" / "EGGNOG" / "main.nf").read_text()
         self.assertIn('"--itype proteins -m diamond --no_file_comments ${params.eggnog_extra_args ?: \'\'}".trim()', mod)
         self.assertIn('hashText    = "${emapperArgs} sif=${params.eggnog_sif}"', mod)
+        self.assertIn('cacheTag    = "${params.eggnog_cache_version}_db-${dbReal}"', mod)
 
 
 if __name__ == "__main__":

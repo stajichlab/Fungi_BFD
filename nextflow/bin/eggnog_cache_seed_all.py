@@ -36,10 +36,17 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import eggnog_cache as ec  # noqa: E402
 
-DEFAULT_TAG = "emapper-2.1.15_db-5.0.2"
+DEFAULT_TAG = "emapper-2.1.15"
+DEFAULT_DATA_DIR = "/srv/projects/db/eggNOG/LATEST"
 DEFAULT_SIF = "docker://quay.io/biocontainers/eggnog-mapper:2.1.15--pyhdfd78af_0"
 BASE_ARGS = "--itype proteins -m diamond --no_file_comments"
 N_COLUMNS = 21
+
+
+def cache_tag(tag, data_dir):
+    """The tag RUN_EGGNOG puts in the cache path: <version>_db-<resolved name of the data dir>."""
+    real = os.path.basename(os.path.realpath(data_dir)) if os.path.isdir(data_dir) else "unknown-db"
+    return "%s_db-%s" % (tag, real)
 
 
 def module_args(extra_args, sif):
@@ -165,7 +172,10 @@ def main(argv=None):
     ap.add_argument("--pep-dir", help="proteomes (default: <root>/input/pep)")
     ap.add_argument("--eggnog-dir", help="existing outputs (default: <root>/results/function/eggnog)")
     ap.add_argument("--cache-dir", help="cache root (default: <root>/results/function/eggnog_cache)")
-    ap.add_argument("--tag", default=DEFAULT_TAG)
+    ap.add_argument("--tag", default=DEFAULT_TAG, help="eggnog_cache_version; the DB name is added")
+    ap.add_argument("--eggnog-data-dir", default=DEFAULT_DATA_DIR,
+                    help="eggnog_data_dir of the module; its resolved name is part of the cache path")
+    ap.add_argument("--exclude", help="file with one LOCUSTAG per line to leave out (held-out test genomes)")
     ap.add_argument("--sif", default=DEFAULT_SIF)
     ap.add_argument("--extra-args", default="", help="the eggnog_extra_args used for the existing outputs")
     ap.add_argument("--args", help="override the whole emapper argument text (normally leave unset)")
@@ -182,6 +192,11 @@ def main(argv=None):
     egg_dir = a.eggnog_dir or os.path.join(root, "results", "function", "eggnog")
     cache_dir = a.cache_dir or os.path.join(root, "results", "function", "eggnog_cache")
     args_text = a.args if a.args is not None else module_args(a.extra_args, a.sif)
+    tag = cache_tag(a.tag, a.eggnog_data_dir)
+    excluded = set()
+    if a.exclude:
+        with open(a.exclude) as fh:
+            excluded = {l.strip() for l in fh if l.strip()}
 
     species_of = {}
     with open(samples, newline="") as fh:
@@ -196,7 +211,9 @@ def main(argv=None):
     by_sp = {}
     for lt, path in sorted(ann.items()):
         sp = species_of.get(lt, "")
-        if not sp:
+        if lt in excluded:
+            report.append((lt, sp, "excluded", ""))
+        elif not sp:
             report.append((lt, "", "not_in_samples_or_no_species", ""))
         elif a.species and sp not in a.species:
             continue
@@ -207,10 +224,10 @@ def main(argv=None):
     for lt, f in dup:
         report.append((lt, species_of.get(lt, ""), "duplicate_proteome_ignored", f))
 
-    jobs = [(sp, prs, cache_dir, a.tag, args_text, a.min_annotated_frac, a.dry_run)
+    jobs = [(sp, prs, cache_dir, tag, args_text, a.min_annotated_frac, a.dry_run)
             for sp, prs in sorted(by_sp.items(), key=lambda kv: -len(kv[1]))]   # big species first
     print("species to process: %d (cache %s, tag %s, %s)" % (
-        len(jobs), cache_dir, a.tag, "DRY RUN" if a.dry_run else "writing"), file=sys.stderr)
+        len(jobs), cache_dir, tag, "DRY RUN" if a.dry_run else "writing"), file=sys.stderr)
     t0 = time.time()
     all_stats = []
     if a.jobs > 1 and len(jobs) > 1:
