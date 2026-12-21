@@ -872,8 +872,18 @@
                 },
                 "eggnog_cache_version": {
                     "type": "string",
-                    "default": "emapper-2.1.15_db-5.0.2",
-                    "description": "Version tag in the cache path. Change it when the eggNOG DB or emapper version changes. The emapper arguments and image are hashed into the path separately."
+                    "default": "emapper-2.1.15",
+                    "description": "Version tag in the cache path. The resolved name of eggnog_data_dir (e.g. db-5.0.2) and a hash of the emapper arguments and image are added to the path automatically."
+                },
+                "eggnog_scratch_min_seqs": {
+                    "type": "integer",
+                    "default": 3000,
+                    "description": "Copy the eggNOG DB to $SCRATCH only if at least this many unique sequences go to emapper in the task. Below this the shared DB is used."
+                },
+                "eggnog_compact": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "After the last RUN_EGGNOG task, merge the new species-cache rows into the snapshots (COMPACT_EGGNOG)."
                 },
                 "eggnog_scratch_db": {
                     "type": "boolean",

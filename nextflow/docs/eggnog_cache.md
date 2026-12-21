@@ -3,6 +3,8 @@
 `RUN_EGGNOG` (modules/BFD/EGGNOG/main.nf) takes a batch of genomes per task and uses two
 speedups. Both can be turned off. Measurements are from 2026-12-20; the benchmark scripts
 and logs are in `Fungi_BFD_runs/BFD_function_full/eggnog_bench/`.
+The validation, the projected gain, the weaknesses and the run book are in
+`EGGNOG_SPEEDUP.md`.
 
 ## What a task does
 
@@ -28,8 +30,28 @@ the snapshot, so there is no locking on shared storage. After a run, merge the d
     python3 nextflow/bin/eggnog_cache.py compact --cache-dir <dir> --all
     python3 nextflow/bin/eggnog_cache.py stats   --cache-dir <dir>
 
-Start a species from existing emapper output (use only complete outputs: a protein with no
-row is stored as "no hit"):
+Seed every species from the emapper output that already exists, from the run directory (the
+one with `samples.csv`, `input/` and `results/`). Run `--dry-run` first. The script writes
+only a new directory, `results/function/eggnog_cache`, and never changes existing outputs:
+
+    python3 nextflow/bin/eggnog_cache_seed_all.py --dry-run --jobs 2 --report seed_report.tsv
+    python3 nextflow/bin/eggnog_cache_seed_all.py --jobs 4 --report seed_report.tsv
+
+A genome is skipped, and listed in the report with a reason, when its annotation file names a
+protein that is not in the current proteome (`stale_ids`), has no rows, has a row without 21
+columns, annotates under `--min-annotated-frac` (default 0.10) of the proteins, or has no
+proteome. Defaults for the tag and emapper arguments equal the module's; a test compares them
+with `conf/profile_BFD.config`. The check cannot prove that an annotation file is complete: a
+protein with no row in a passing file is stored as "no hit".
+
+Dry run on BFD_function_full, 2026-12-21 (reads 10,629 annotation files and proteomes,
+1,008 s with 2 workers): all 10,629 genomes passed; 3,932 species (3,011 with one genome, 123
+with 10 or more); 111,259,042 proteins, 61,192,038 unique within their species (8,462,011 no
+hit); 1,779 repeat sequences had a row different from the first one seen (first kept).
+Annotated share per genome: median 0.93, 5th percentile 0.74, minimum 0.25.
+
+For one species, or for an annotation file set that is not in the standard layout, use the
+lower-level command (use only complete outputs: a protein with no row is stored as "no hit"):
 
     python3 nextflow/bin/eggnog_cache.py seed --cache-dir <dir> \
         --tag <eggnog_cache_version> --args "<same text as the module, see below>" \
@@ -46,8 +68,10 @@ Another text gives another cache directory, so the cache is not found, never wro
 | `eggnog_batch_size` | 10 | genomes per task, sorted by species. Not tuned on a full run. |
 | `eggnog_use_cache` | true | read and write the species cache |
 | `eggnog_cache_dir` | `""` | empty means `<outdir>/eggnog_cache` |
-| `eggnog_cache_version` | `emapper-2.1.15_db-5.0.2` | change when the eggNOG DB or emapper changes |
+| `eggnog_cache_version` | `emapper-2.1.15` | change when emapper or its arguments change. The resolved DB directory name (for example `5.0.2`) is added to the cache path by the module, so a repointed `LATEST` link starts a new cache |
 | `eggnog_scratch_db` | true | copy the DB to `$SCRATCH`; falls back to the shared copy if space is short |
+| `eggnog_scratch_min_seqs` | 3000 | copy the DB only if at least this many unique sequences go to emapper (estimate, not tuned) |
+| `eggnog_compact` | true | run `COMPACT_EGGNOG` after the last task to merge new rows into the snapshots |
 | `eggnog_extra_args` | `""` | extra `emapper.py` arguments (part of the cache key) |
 
 ## Measured

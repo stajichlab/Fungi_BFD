@@ -21,9 +21,9 @@ include { hashBucketForType; globAnyOf; codeMd5 } from '../../common/utils.nf'
 //      <eggnog_cache_dir>/<species>/<tag>_<args hash>/deltas/. Tasks never write the
 //      snapshot, so there is no locking on shared storage. Merge the deltas into the
 //      snapshot with `eggnog_cache.py compact --cache-dir DIR --all` after the run.
-//      The tag (params.eggnog_cache_version) and a hash of the emapper arguments and
-//      image are part of the cache path: a new eggNOG DB or new arguments never reuse
-//      old rows. A cached row is not always what a fresh search gives: diamond can pick
+//      The cache path holds params.eggnog_cache_version, the name of the resolved eggNOG DB
+//      directory (LATEST -> 5.0.2 gives db-5.0.2), and a hash of the emapper arguments and
+//      image: a new eggNOG DB or new arguments never reuse old rows. A cached row is not always what a fresh search gives: diamond can pick
 //      a different seed for a marginal hit (3 of 140,383 cached rows differed in the
 //      A. fumigatus test). params.eggnog_use_cache=false turns the cache off.
 //
@@ -61,9 +61,14 @@ process RUN_EGGNOG {
     def hashText    = "${emapperArgs} sif=${params.eggnog_sif}"
     def useCache    = params.eggnog_use_cache.toString().toBoolean()
     def scratchDb   = params.eggnog_scratch_db.toString().toBoolean()
+    def scratchMin  = (params.eggnog_scratch_min_seqs ?: 0) as int
     def cacheDir    = params.eggnog_cache_dir ? params.eggnog_cache_dir : "${params.outdir}/eggnog_cache"
-    def cacheArgs   = (useCache ? "--cache-dir '${cacheDir}' " : "") + "--tag '${params.eggnog_cache_version}' --args '${hashText}'"
     def dbDir       = params.eggnog_data_dir
+    // The DB name is the last part of the resolved data dir (LATEST -> 5.0.2). If LATEST is
+    // pointed at another DB, the cache path changes and the old rows are not used.
+    def dbReal      = { try { file(dbDir).toRealPath().getFileName().toString() } catch (Exception e) { 'unknown-db' } }.call()
+    def cacheTag    = "${params.eggnog_cache_version}_db-${dbReal}"
+    def cacheArgs   = (useCache ? "--cache-dir '${cacheDir}' " : "") + "--tag '${cacheTag}' --args '${hashText}'"
     def dbFiles     = 'eggnog.db eggnog_proteins.dmnd eggnog.taxa.db eggnog.taxa.db.traverse.pkl'
     """
     # code md5 (task cache key): ${codeMd5(['bin/eggnog_cache.py'])}
@@ -84,7 +89,10 @@ EGGNOG_MANIFEST_EOF
         module load apptainer
         export TMPDIR=\${SCRATCH:?SCRATCH is not set (expected the SLURM job scratch dir)}
         DATA=${dbDir}
-        if [ "${scratchDb}" = "true" ]; then
+        N_MISS=\$(grep -c '^>' plan/misses.faa)
+        if [ "${scratchDb}" = "true" ] && [ "\$N_MISS" -lt "${scratchMin}" ]; then
+            echo "[eggnog] \$N_MISS sequences to search (< ${scratchMin}): using the shared eggNOG DB, no copy to scratch"
+        elif [ "${scratchDb}" = "true" ]; then
             NEED_KB=5000000
             for f in ${dbFiles}; do
                 NEED_KB=\$(( NEED_KB + \$(stat -L -c %s ${dbDir}/\$f) / 1024 ))
@@ -133,5 +141,35 @@ EGGNOG_MANIFEST_EOF
     }.join('\n')
     """
     ${cmds}
+    """
+}
+
+// Merge the delta files that RUN_EGGNOG tasks wrote into the species snapshots, once all
+// RUN_EGGNOG tasks of this run are done (the collected output list is the barrier). The next
+// run then reads one snapshot per species and few delta files. A lock file in each species
+// cache directory stops two compactions of it from running at once; compaction only merges the
+// delta files present when it starts. params.eggnog_compact=false skips it; run
+// `eggnog_cache.py compact --cache-dir DIR --all` by hand instead.
+process COMPACT_EGGNOG {
+    label 'eggnog_compact'
+
+    input:
+        val(done)
+
+    output:
+        path "compact.log", emit: log
+
+    script:
+    def cacheDir = params.eggnog_cache_dir ? params.eggnog_cache_dir : "${params.outdir}/eggnog_cache"
+    """
+    # code md5 (task cache key): ${codeMd5(['bin/eggnog_cache.py'])}
+    python3 ${projectDir}/bin/eggnog_cache.py compact --cache-dir '${cacheDir}' --all > compact.log 2>&1 \
+        || { cat compact.log >&2; echo "[ERROR] eggnog_cache compact failed" >&2; exit 1; }
+    cat compact.log
+    """
+
+    stub:
+    """
+    touch compact.log
     """
 }
