@@ -28,8 +28,28 @@ the snapshot, so there is no locking on shared storage. After a run, merge the d
     python3 nextflow/bin/eggnog_cache.py compact --cache-dir <dir> --all
     python3 nextflow/bin/eggnog_cache.py stats   --cache-dir <dir>
 
-Start a species from existing emapper output (use only complete outputs: a protein with no
-row is stored as "no hit"):
+Seed every species from the emapper output that already exists, from the run directory (the
+one with `samples.csv`, `input/` and `results/`). Run `--dry-run` first. The script writes
+only a new directory, `results/function/eggnog_cache`, and never changes existing outputs:
+
+    python3 nextflow/bin/eggnog_cache_seed_all.py --dry-run --jobs 2 --report seed_report.tsv
+    python3 nextflow/bin/eggnog_cache_seed_all.py --jobs 4 --report seed_report.tsv
+
+A genome is skipped, and listed in the report with a reason, when its annotation file names a
+protein that is not in the current proteome (`stale_ids`), has no rows, has a row without 21
+columns, annotates under `--min-annotated-frac` (default 0.10) of the proteins, or has no
+proteome. Defaults for the tag and emapper arguments equal the module's; a test compares them
+with `conf/profile_BFD.config`. The check cannot prove that an annotation file is complete: a
+protein with no row in a passing file is stored as "no hit".
+
+Dry run on BFD_function_full, 2026-12-21 (reads 10,629 annotation files and proteomes,
+1,008 s with 2 workers): all 10,629 genomes passed; 3,932 species (3,011 with one genome, 123
+with 10 or more); 111,259,042 proteins, 61,192,038 unique within their species (8,462,011 no
+hit); 1,779 repeat sequences had a row different from the first one seen (first kept).
+Annotated share per genome: median 0.93, 5th percentile 0.74, minimum 0.25.
+
+For one species, or for an annotation file set that is not in the standard layout, use the
+lower-level command (use only complete outputs: a protein with no row is stored as "no hit"):
 
     python3 nextflow/bin/eggnog_cache.py seed --cache-dir <dir> \
         --tag <eggnog_cache_version> --args "<same text as the module, see below>" \
