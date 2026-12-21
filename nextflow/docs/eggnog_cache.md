@@ -3,6 +3,8 @@
 `RUN_EGGNOG` (modules/BFD/EGGNOG/main.nf) takes a batch of genomes per task and uses two
 speedups. Both can be turned off. Measurements are from 2026-12-20; the benchmark scripts
 and logs are in `Fungi_BFD_runs/BFD_function_full/eggnog_bench/`.
+The validation, the projected gain, the weaknesses and the run book are in
+`EGGNOG_SPEEDUP.md`.
 
 ## What a task does
 
@@ -66,8 +68,10 @@ Another text gives another cache directory, so the cache is not found, never wro
 | `eggnog_batch_size` | 10 | genomes per task, sorted by species. Not tuned on a full run. |
 | `eggnog_use_cache` | true | read and write the species cache |
 | `eggnog_cache_dir` | `""` | empty means `<outdir>/eggnog_cache` |
-| `eggnog_cache_version` | `emapper-2.1.15_db-5.0.2` | change when the eggNOG DB or emapper changes |
+| `eggnog_cache_version` | `emapper-2.1.15` | change when emapper or its arguments change. The resolved DB directory name (for example `5.0.2`) is added to the cache path by the module, so a repointed `LATEST` link starts a new cache |
 | `eggnog_scratch_db` | true | copy the DB to `$SCRATCH`; falls back to the shared copy if space is short |
+| `eggnog_scratch_min_seqs` | 3000 | copy the DB only if at least this many unique sequences go to emapper (estimate, not tuned) |
+| `eggnog_compact` | true | run `COMPACT_EGGNOG` after the last task to merge new rows into the snapshots |
 | `eggnog_extra_args` | `""` | extra `emapper.py` arguments (part of the cache key) |
 
 ## Measured

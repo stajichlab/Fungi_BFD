@@ -61,6 +61,7 @@ process RUN_EGGNOG {
     def hashText    = "${emapperArgs} sif=${params.eggnog_sif}"
     def useCache    = params.eggnog_use_cache.toString().toBoolean()
     def scratchDb   = params.eggnog_scratch_db.toString().toBoolean()
+    def scratchMin  = (params.eggnog_scratch_min_seqs ?: 0) as int
     def cacheDir    = params.eggnog_cache_dir ? params.eggnog_cache_dir : "${params.outdir}/eggnog_cache"
     def dbDir       = params.eggnog_data_dir
     // The DB name is the last part of the resolved data dir (LATEST -> 5.0.2). If LATEST is
@@ -88,7 +89,10 @@ EGGNOG_MANIFEST_EOF
         module load apptainer
         export TMPDIR=\${SCRATCH:?SCRATCH is not set (expected the SLURM job scratch dir)}
         DATA=${dbDir}
-        if [ "${scratchDb}" = "true" ]; then
+        N_MISS=\$(grep -c '^>' plan/misses.faa)
+        if [ "${scratchDb}" = "true" ] && [ "\$N_MISS" -lt "${scratchMin}" ]; then
+            echo "[eggnog] \$N_MISS sequences to search (< ${scratchMin}): using the shared eggNOG DB, no copy to scratch"
+        elif [ "${scratchDb}" = "true" ]; then
             NEED_KB=5000000
             for f in ${dbFiles}; do
                 NEED_KB=\$(( NEED_KB + \$(stat -L -c %s ${dbDir}/\$f) / 1024 ))

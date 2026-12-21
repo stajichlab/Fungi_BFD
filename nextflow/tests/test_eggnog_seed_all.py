@@ -211,5 +211,21 @@ class Defaults(unittest.TestCase):
         self.assertIn('cacheTag    = "${params.eggnog_cache_version}_db-${dbReal}"', mod)
 
 
+class ConfigParams(unittest.TestCase):
+    def test_new_params_are_in_config_and_schema(self):
+        import json
+        cfg = (NF / "conf" / "profile_BFD.config").read_text()
+        schema = json.loads((NF / "nextflow_schema.json").read_text())
+        props = {}
+        for g in schema.get("$defs", schema.get("definitions", {})).values():
+            props.update(g.get("properties", {}))
+        props.update(schema.get("properties", {}))
+        for name in ("eggnog_scratch_min_seqs", "eggnog_compact", "eggnog_cache_version"):
+            self.assertIn(name, cfg)
+            self.assertIn(name, props, name + " missing from nextflow_schema.json")
+        self.assertEqual(props["eggnog_scratch_min_seqs"]["default"], 3000)
+        self.assertIn("COMPACT_EGGNOG", (NF / "subworkflows" / "local" / "BFD_FUNCTIONAL.nf").read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
