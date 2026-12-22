@@ -9,17 +9,20 @@ import gzip
 import sys
 import argparse
 
+from merge_manifest import add_input_args, input_paths
+
 
 def main():
     parser = argparse.ArgumentParser(description="Merge Phobius -short results")
-    parser.add_argument("short_txts", nargs="+", help="*.phobius.short.txt.gz files")
+    add_input_args(parser, "short_txts", "*.phobius.short.txt.gz files")
     parser.add_argument("-o", "--outfile", default="phobius.csv")
     args = parser.parse_args()
+    files = input_paths(parser, args, "short_txts")
 
     with open(args.outfile, "w", newline="") as of:
         w = csv.writer(of)
         w.writerow(['species_prefix', 'protein_id', 'tm_count', 'sp_predicted', 'prediction'])
-        for f in sorted(args.short_txts):
+        for f in files:
             with gzip.open(f, "rt") as fh:
                 for line in fh:
                     fields = line.split()

@@ -5,15 +5,16 @@ process MERGE_CAZY_CGC {
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path(cgc_tsvs)
+        path manifest
 
     output:
         path("cazy_cgc.parquet"), emit: parquet
 
     script:
     """
-    # code md5 (task cache key): ${codeMd5(['bin/merge_cazy_cgc.py'])}
-    python3 ${projectDir}/bin/merge_cazy_cgc.py -o cazy_cgc.csv ${cgc_tsvs}
+    # code md5 (task cache key): ${codeMd5(['bin/merge_cazy_cgc.py', 'bin/merge_manifest.py'])}
+    set -euo pipefail
+    python3 ${projectDir}/bin/merge_cazy_cgc.py -o cazy_cgc.csv --manifest ${manifest}
     module load duckdb 2>/dev/null || true
     duckdb -c "COPY (SELECT * FROM read_csv_auto('cazy_cgc.csv', sample_size=-1)) TO 'cazy_cgc.parquet' (FORMAT PARQUET);"
     ${coverageCheck('cazy_cgc.parquet')}

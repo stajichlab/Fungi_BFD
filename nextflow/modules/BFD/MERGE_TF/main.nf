@@ -9,7 +9,7 @@ process MERGE_TF {
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path(domtbls)
+        path manifest
 
     output:
         path("tf_inventory.parquet"), emit: parquet
@@ -18,16 +18,14 @@ process MERGE_TF {
     // DuckDB parses the per-genome files directly (bin/duckdb_merge.py +
     // sql/merge/tf.sql); same rows, columns and types as the former Python
     // merge, checked on real BFD files (sql/merge/README_agent*.md, 2026-11-06).
-    // File lists are written with the printf builtin (no ARG_MAX limit) and
-    // sorted like the Python scripts sorted their inputs.
+    // Input: a manifest of the per-genome files, not the files (docs/ADDING_A_BFD_TOOL.md).
     def dm = "python3 ${projectDir}/bin/duckdb_merge.py --threads ${task.cpus} " +
              "--memory-limit ${(task.memory.toGiga() * 0.75) as int}GB"
     """
-    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'sql/merge'])}
+    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'bin/merge_manifest.py', 'sql/merge'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
-    printf '%s\\n' ${domtbls} | LC_ALL=C sort > tf.files
-    ${dm} --sql ${projectDir}/sql/merge/tf.sql --files tf.files --out tf_inventory.parquet --temp-dir \${SCRATCH:-\$PWD} --param tf_domains=${projectDir}/assets/fungal_tf_pfam_domains.csv
+    ${dm} --sql ${projectDir}/sql/merge/tf.sql --files ${manifest} --out tf_inventory.parquet --temp-dir \${SCRATCH:-\$PWD} --param tf_domains=${projectDir}/assets/fungal_tf_pfam_domains.csv
     ${coverageCheck('tf_inventory.parquet')}
     """
 

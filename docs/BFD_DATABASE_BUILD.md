@@ -19,9 +19,9 @@ The database is almost entirely views. Normally one object holds data:
 
 - `swissprot_subject` (575,503 rows), materialized by the builder
 
-Two more can appear: when `targetP.parquet` or `deeploc.parquet` is absent the
-builder creates an empty typed **table** in place of the view, so a build
-missing those inputs lists two or three tables rather than one.
+Up to three more can appear: when `targetP.parquet`, `deeploc.parquet` or
+`kofam.parquet` is absent the builder creates an empty typed **table** in place
+of the view, so a build missing those inputs lists up to four tables rather than one.
 
 The labels layer (`v_genome_labels`, `v_genome_traits`, the FungalTraits and
 SUBPHYLUM reference tables) is not built here. It moved to `BFD_dashboard` on
@@ -56,6 +56,12 @@ that is on you.
 
 Every table is produced by a `MERGE_*` Nextflow process that globs
 `results/function/<tool>/` and writes one Parquet file.
+
+The files are passed as one manifest (a list of paths), not staged. See
+[ADDING_A_BFD_TOOL.md](ADDING_A_BFD_TOOL.md) for why, and for how to add a tool.
+
+A failed merge does not fail the run: after three tries the task is ignored and
+Nextflow exits 0. Check the log for `failed=0` before you use the tables.
 
 ### Control parameters
 

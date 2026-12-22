@@ -34,6 +34,8 @@ import sys
 import tempfile
 import time
 
+from merge_manifest import read_manifest
+
 
 def sql_str(s):
     return "'" + s.replace("'", "''") + "'"
@@ -73,18 +75,8 @@ def main():
     ap.add_argument("--upper", default="", help="col,... written upper-case (e.g. splice_5,splice_3: soft-masked genomes give lower-case)")
     a = ap.parse_args()
 
-    paths = []
-    for line in open(a.manifest):
-        p = line.rstrip("\n").split("\t")[0]
-        if p and p.endswith(a.suffix):
-            paths.append(p)
-    if not paths:
-        sys.exit(f"ERROR: no files in {a.manifest} end with '{a.suffix}'")
-    # File-name order (<LOCUSTAG>.<type>.csv.gz), not path order (sha1 bucket
-    # folders = hash order): rows come out roughly sorted by id and genome, so
-    # Parquet row-group statistics can skip most of the file on a lookup. See
-    # the same note in duckdb_merge.py.
-    paths.sort(key=lambda p: (os.path.basename(p), p))
+    # File-name order, duplicates refused: see merge_manifest.py.
+    paths = read_manifest(a.manifest, a.suffix)
     step = max(1, len(paths) // a.sample_files)
     sample = paths[::step][: a.sample_files]
     delim = sql_str(a.delim)
