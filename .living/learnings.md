@@ -1732,3 +1732,55 @@ New cache rule (`sraQueryCached()` and the matching shell test in SRA_QUERY_BATC
 **Why it matters**: `coverageCheck()` stops a loss of more than 10% of the genomes, not a smaller one.
 **Resolution**: do not merge while result files are being deleted. After a merge, `grep -c "Skipping visit" .nextflow.log` must be 0. There is no automatic guard yet.
 **Tags**: nextflow, glob, merge, gatedGlobIn, silent-loss
+## suppress.txt is not applied by create_samples_file.py; I said regenerating samples.csv would apply it (2026-12-14)
+
+**Category**: gotcha, curation, mistake
+**What happened**: After adding `GCA_062012681.1_Pb339_ONT` and the Massospora assembly to `data/curation/suppress.txt`, I told the user that `samples.csv` must be regenerated for the suppressions to take effect, and that the next regeneration would drop those genomes. That was wrong. `scripts/create_samples_file.py` reads `exclude_asmids.txt`, `keep_dupes.csv`, `preferred_asmids.txt`, `overrides.csv` and `out_suffix.csv`; it does not read `suppress.txt`. The suppress list is read downstream: `nextflow/bin/merge_filter.py`, `publish_table.py`, `species_reuse_clusters.py` and `select_repeat_representatives.py`, and `scripts/detect_stale_runs.py` (`params.suppress = 'suppress.txt'` in `nextflow.config`). 264 suppressed IDs are still rows in `samples.csv` by design. I found the error by grepping the consumers before running the regeneration, so `samples.csv` was not changed.
+**Why it matters**: regenerating `samples.csv` rebuilds every row from the NCBI tables and can overwrite hand edits (ORDER labels, 089 relabels). Doing it for a suppression would have added risk and had no effect. To drop a genome from `samples.csv` itself, use `exclude_asmids.txt`.
+**Before telling the user a curation file takes effect at some step**: grep for the file name in `scripts/` and `nextflow/` and name the consumers.
+**Tags**: curation, suppress, samples.csv, exclude_asmids, mistake
+
+## NCBI atypical warning "unverified source organism": how to list it, and what it does not catch (2026-12-14)
+
+**Category**: data, curation
+**What happened**: `datasets summary genome taxon fungi` JSON (`NCBI_fungi/lib/ncbi_accessions_<date>.json.gz`, key `reports[].assembly_info.atypical` with `is_atypical` and `warnings`) carries the same fields as `dataformat tsv genome --fields accession,assminfo-atypicalis-atypical,assminfo-atypicalwarnings`. Snapshot 2026-12-14 (27,997 reports): warnings seen in the 2026-10-23 snapshot were genome length too large 251, unverified source organism 225, genome length too small 183, contaminated 105, partial 59, hybrid 2, low quality sequence 1. 198 BFD genomes carry "unverified source organism" (same 198 in both snapshots). Of those, 184 have the same organism name at NCBI and in BFD, 11 differ only in formatting (`[Candida] sp.`, `sp. 05/00`, `(nom. inval.)`), and 2 differ in species: `GCA_026225675.1` and `GCA_051107375.1` are *Nakaseomyces glabratus* in BFD and *Saccharomyces cerevisiae* at NCBI now; GmG calls both *N. glabratus* (top 10 hits all *N. glabratus*). `GCA_062012681.1_Pb339_ONT`, the known wrong organism, has no atypical flag.
+**Why it matters**: the warning only says NCBI could not verify the name. It is not a mislabel detector and it misses the case we know about. Output: `data/curation/unverified_source_organism.tsv`; doc: `analysis/ncbi_unverified_organism/NCBI_UNVERIFIED_ORGANISM.md`. The other 196 genomes were not checked for mislabeling.
+**Tags**: ncbi, atypical, taxonomy, curation, datasets, gmg
+
+## GmG: genomes that are in the index need --exclude-ids; gene-stats CSVs have CRLF (2026-12-14)
+
+**Category**: tooling, gotcha
+**What happened**: (1) The GmG index `bfd-2026.10.5-s10000.gmgi` holds BFD genomes under their current labels, so a query genome finds itself with the label under test. `gmg run --exclude-ids <file>` hides those entries (ids as in `index/refs_2026.10.5.txt`, first column); `--exclude-level self|species|genus` is the validation variant. Used for the two *N. glabratus* genomes (job 33065078, 1 s per genome). (2) `build_genestats_table.py` writes `gene_*.csv` with CRLF line endings. An `awk -F,` test on the last column (`$3!=""`) counted every row as filled because the field was `"\r"`. Count with Python `csv` instead.
+**Why it matters**: without `--exclude-ids` the GmG result is circular. A wrong awk count briefly made the blank-codon cases look filled.
+**Tags**: gmg, exclude-ids, validation, crlf, gene-stats
+
+## Testing a config label in isolation: probe process + local executor + resourceLimits (2026-12-14)
+
+**Category**: testing, nextflow
+**What happened**: To test the `infernal` label change (retry on exit 140, memory and time growing with `task.attempt`) without a real cmscan, a probe `.nf` with two processes that use `label 'infernal'` was run under `-profile BFD` with `-c override.config` (`process.executor = 'local'`, `process.resourceLimits = [cpus: 8, memory: 40.GB, time: 100.h]`) from `.nf_launch/20261214_infernal_params_test/`. Each attempt appended `task.attempt/cpus/memory/time` to a log file. Result: exit 140 retried twice (8/16/24 GB, 1/2/3 days) and succeeded on attempt 3; an always-failing process got 3 attempts then was ignored. `nextflow config` does not accept `-params-file`; use `nextflow run ... -stub-run` to test a params file with nf-schema validation (60 stub tasks, 0 failed). `module load biopython` Python has no pytest: build a venv with `--system-site-packages` under the job's `$SCRATCH` (the login-node scratchpad is not visible from compute nodes).
+**Limits**: the exit 140 was simulated and the local executor does not enforce time, so real runtime on large genomes is not measured.
+**Tags**: nextflow, testing, config, retry, stub-run, pytest
+
+## MERGE_CAZY_CGC wrote empty gene lists: the merge script expected column names that dbCAN does not use (2026-12-21)
+
+**Category**: bug, merge
+**What happened**: In the Afum 16-strain run, `tables/cazy_cgc.parquet` had 3,712 rows for 16 strains but every `gene_ids` was ";;;;" and `contig` was null. The per-genome `*.cgc.tsv.gz` files were fine. `bin/merge_cazy_cgc.py` read `Gene_ID`/`Protein_ID` and `Contig_ID`/`Contig`; the real run_dbcan headers are `Protein ID` and `Contig ID` (with spaces). The script's docstring said it was "NOT YET validated against real output". `coverageCheck` passed because it counts genomes, not column content.
+**Why it matters**: a merge can succeed, cover all genomes and still hold no data. Any downstream use of the CGC gene lists would have found nothing.
+**Resolution**: the script now also accepts `Protein ID` and `Contig ID`. Test on 16 real files: 3,712 clusters, 20,342 genes in the lists, no empty list.
+**Before trusting a new merge table**: read a few rows and check that the list and text columns are filled, not only the row and genome counts.
+**Tags**: cazy_cgc, dbcan, merge, validation, mistake
+
+## A changed bin/ script does not invalidate the -resume cache unless the process script carries its md5 (2026-12-21)
+
+**Category**: nextflow, gotcha
+**What happened**: After fixing `bin/merge_cazy_cgc.py`, a `-resume` run with `force_merges: "MERGE_TARGETP,MERGE_CAZY_CGC"` re-ran `MERGE_TARGETP` but reported `cached=1` for `MERGE_CAZY_CGC` and left the empty table. `MERGE_TARGETP` has a line `# code md5 (task cache key): ${codeMd5([...])}` in its script block; `MERGE_CAZY_CGC` did not. `force_merges` only makes the merge wanted; it does not bypass the cache.
+**Resolution**: added the same `codeMd5(['bin/merge_cazy_cgc.py'])` line to `MERGE_CAZY_CGC/main.nf`; the next run executed the task. Modules checked on 2026-12-21: these `MERGE_*` modules have no `codeMd5` line: TRNASCAN, TELOMERES, SAMPLES, PHOBIUS, DEEPTMHMM, DEEPLOC, BUSCO_GENOME, ASM_STATS. I did not check whether each runs a `bin/` script, so I did not change them.
+**Tags**: nextflow, resume, cache, codeMd5, merge
+
+## Merge-only refresh when antiSMASH runs in a separate run (2026-12-21)
+
+**Category**: nextflow, recipe
+**What happened**: A main BFD head job hung on `MERGE_ANTISMASH` because its antiSMASH tasks had failed in this run (antiSMASH was run in a separate run directory on a pruned GFF3). To refresh other merged tables without antiSMASH: copy the params file, set every `run_*` to false (this also drops RUN_ANTISMASH and MERGE_ANTISMASH), set `merge_if_stale: true`, `skip_merges: "MERGE_ANTISMASH"` and `force_merges: "<labels to rebuild>"`. The merge steps read existing files under `results/`. `-preview` shows `merge_if_stale: ... skipped (no input newer than ...)` lines for current tables. The real refresh took 2 min 12 s per run. The merge label was routed to highclock with a small extra config because the epyc account hit `AssocGrpCpuLimit`.
+**Note**: `MERGE_TARGETP` drops `noTP` rows by design, so `targetP.parquet` holds only SP and mTP calls (Afum: 22,981 rows, 16 strains). It is not a per-protein table.
+**Files**: `Metabolism_explore/BFD_run/{params_refresh.yaml,queue_refresh.config,run_BFD_refresh.sh}`.
+**Tags**: nextflow, merge, merge_if_stale, skip_merges, force_merges, antismash, targetp
