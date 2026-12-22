@@ -82,10 +82,18 @@ class Modules(unittest.TestCase):
         for name in re.findall(r"^\s+(MERGE_\w+)\(", wf, re.M):
             if name in STAGED_OK:
                 continue
-            arg = re.search(rf"^\s+{name}\((.*?)\n", wf, re.M).group(1)
-            if arg.strip():                      # one-line call: MERGE_X(x_in)
-                var = arg.strip().rstrip(")")
-                self.assertRegex(wf, rf"def {var} = .*mergeInput\(", f"{name}: {var}")
+            args = re.search(rf"^\s+{name}\((.*?)\n", wf, re.M).group(1)
+            if not args.strip():
+                continue                         # call spans lines; nothing to check here
+            # One-line call: MERGE_X(x_in) or MERGE_X(x_in, file(params.samples)).
+            # Only the first argument is the merge input; a module that needs the
+            # samplesheet too takes it as a second `path samples` (see
+            # test_merge_inputs_are_manifests).
+            parts = [p.strip() for p in args.strip().rstrip(")").split(",")]
+            self.assertRegex(wf, rf"def {parts[0]} = .*mergeInput\(", f"{name}: {parts[0]}")
+            for extra in parts[1:]:
+                self.assertIn("params.samples", extra,
+                              f"{name}: extra argument '{extra}' is not the samplesheet")
         self.assertEqual(len(re.findall(r"mergeFiles\(use_glob", wf)), 1,
                          "only MERGE_SWISSPROT may use mergeFiles(); use mergeInput()")
 
