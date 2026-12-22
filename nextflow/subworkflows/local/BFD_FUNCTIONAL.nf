@@ -72,8 +72,9 @@ include { MERGE_CAZY_CGC  } from '../../modules/BFD/MERGE_CAZY_CGC/main.nf'
 include { gatedGlobIn; toManifest; staleGuard; bucketedOutputs; mergeWanted; hashBucketForType; tablesDir } from '../../modules/common/utils.nf'
 
 // Cached-output paths for staleGuard(). Protein-level tools name their outputs
-// by LOCUSTAG (antiSMASH since 2026-11-21, tRNAscan-SE since 2026-12-22); Infernal and
-// dbCAN CGC still use meta.id; both are hash-bucketed under params.outdir/<type>/.
+// by LOCUSTAG (antiSMASH since 2026-11-21, tRNAscan-SE and Infernal since
+// 2026-12-22); dbCAN CGC still uses meta.id. All are hash-bucketed under
+// params.outdir/<type>/.
 def byLocustag(String type, List suffixes) {
     return { m -> bucketedOutputs(params.outdir as String, type, m.locustag as String, suffixes) }
 }
@@ -363,7 +364,7 @@ workflow BFD_FUNCTIONAL {
     if (run_trnascan)
         RUN_TRNASCAN(staleGuard(genome_ch, byLocustag('trnascan', ['.trnascan.no-overlaps.gff3.gz'])))
     if (run_infernal)
-        RUN_INFERNAL(staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byId('infernal', ['.rfam.tblout.gz'])))
+        RUN_INFERNAL(staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byLocustag('infernal', ['.rfam.tblout.gz'])))
     def cgc_files = Channel.empty()
     if (run_cazy_cgc) {
         SETUP_DBCAN_DB()
@@ -587,9 +588,7 @@ workflow BFD_FUNCTIONAL {
 
         def infernal_in = !mergeWanted(run_infernal, 'MERGE_INFERNAL', params.outdir as String, ["infernal/**/*.rfam.tblout.gz"], ['infernal_rfam.parquet']) ? null : mergeInput(use_glob, run_infernal, run_infernal ? RUN_INFERNAL.out.tblout : null, "infernal/**/*.rfam.tblout.gz", 'infernal')
         if (infernal_in) {
-            // Second input: samples.csv, for the <out> -> LOCUSTAG map that gives
-            // infernal_rfam its species_prefix (see MERGE_INFERNAL/main.nf).
-            MERGE_INFERNAL(infernal_in, file(params.samples))
+            MERGE_INFERNAL(infernal_in)
             merge_outs << MERGE_INFERNAL.out.parquet
         }
 

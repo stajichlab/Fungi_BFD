@@ -9,15 +9,15 @@
 -- could share a prefix. The genome column is now `genome_out`: the full file
 -- name minus '.rfam.tblout.gz' (the `out` key, as in genome_annotation/).
 --
--- Added 2026-12-22: `species_prefix` (= samples.csv LOCUSTAG), the genome key
--- every other BFD table uses. The file names carry only `<out>`, so the merge
--- is given {map}: a two-column `<out>`<TAB>LOCUSTAG TSV written by
--- bin/sample_tag.py, which ports makeSampleTag()/cleanStrain() from
--- modules/common/utils.nf. Before this, infernal_rfam was the one genome-level
--- table that could not be joined to the species/gene/protein tables, and each
--- consumer rebuilt the tag by hand -- see bin/sample_tag.py for how that went.
--- The join is LEFT on purpose: a result file for a genome since dropped from
--- samples.csv keeps its row with a NULL species_prefix instead of vanishing.
+-- Superseded 2026-12-22: RUN_INFERNAL now names its output
+-- <LOCUSTAG>.rfam.tblout.gz, so `species_prefix` -- the genome key every other
+-- BFD table joins on -- comes straight off the file name and the `genome_out`
+-- column is gone. Until then this was the one genome-level table that could not
+-- be joined to the species/gene/protein tables at all; a join on the usual key
+-- returned zero rows and no error, so each consumer rebuilt the `<out>` tag by
+-- hand and the first to try got it wrong (see bin/sample_tag.py).
+--
+-- Existing results were renamed by scripts/one-off/migrate_infernal_to_locustag.py.
 --
 -- --fmt 2 fields (1-based): 1 idx, 2 target name, 3 target accession, 4 query
 -- name (contig), 5 query accession, 6 clan, 7 mdl, 8 mdl from, 9 mdl to,
@@ -27,17 +27,12 @@
 COPY (
   WITH l AS (
     SELECT regexp_split_to_array(trim(line), '\s+') AS f,
-           regexp_replace(parse_filename(filename), '\.rfam\.tblout(\.gz)?$', '') AS genome_out
+           regexp_replace(parse_filename(filename), '\.rfam\.tblout(\.gz)?$', '') AS species_prefix
     FROM read_csv({files}, columns = {'line': 'VARCHAR'}, header = false, delim = chr(1),
                   quote = '', escape = '', auto_detect = false, filename = true)
     WHERE line IS NOT NULL AND line NOT LIKE '#%' AND regexp_matches(line, '\S')
-  ),
-  m AS (
-    SELECT * FROM read_csv({map}, columns = {'out': 'VARCHAR', 'species_prefix': 'VARCHAR'},
-                           delim = chr(9), header = false, auto_detect = false)
   )
-  SELECT m.species_prefix,
-         genome_out,
+  SELECT species_prefix,
          f[2]  AS target_name,
          f[3]  AS target_acc,
          f[4]  AS contig,
@@ -57,10 +52,6 @@ COPY (
          f[27]::INTEGER AS mdl_len,
          f[28]::BIGINT  AS seq_len,
          array_to_string(f[29:], ' ') AS description
-  FROM l LEFT JOIN m ON l.genome_out = m.out
+  FROM l
   WHERE len(f) >= 28
-  -- The join does not preserve the file-name (genome) input order, and Parquet
-  -- row-group statistics are only useful on sorted data: sort explicitly so a
-  -- species_prefix or genome_out filter can skip row groups.
-  ORDER BY m.species_prefix, genome_out, contig, seq_from
 ) TO {out} (FORMAT PARQUET, COMPRESSION ZSTD);

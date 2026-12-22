@@ -1797,8 +1797,16 @@ This is the second time the same lesson has been recorded here. The 2026-09-10 e
 
 **Why it matters**: A key that cannot be joined pushes the reconstruction out to every consumer, and each one gets a private chance to get it subtly wrong. The failure mode is the dangerous one: fewer rows, no error. Three genera in the dropped set (*Agaricus*, *Cladonia*, *Sporothrix*) are ones the intron work cares about.
 
-**Resolution**: Fixed in the merge, not the view. `bin/sample_tag.py` is now the one port of `makeSampleTag()`/`cleanStrain()`; `MERGE_INFERNAL` takes samples.csv as a second input and `sql/merge/infernal.sql` LEFT JOINs the map, so `infernal_rfam` ships with `species_prefix` and no consumer has to rebuild anything. `tests/test_sample_tag.py` checks the port against the `<out>` names the pipeline has actually written to `genome_annotation/` (24,501 current genomes, all matching) rather than against my reading of the Groovy. The guidance is in `docs/ADDING_A_BFD_TOOL.md` under "Give every table the same genome key".
+**Resolution**: Fixed at the source, not in the merge and not in the view. `RUN_INFERNAL` and `RUN_TRNASCAN` now name their output `<LOCUSTAG>....` and bucket `storeDir` by LOCUSTAG, so both merges read the key off the file name like the other ~20 tools and neither needs samples.csv. `scripts/one-off/migrate_infernal_to_locustag.py` renames the 4,747 stored scans in place (dry-run default, quarantine not delete); because `storeDir` reuses output by file presence, that costs no recompute. tRNAscan needed no migration: nothing was stored.
 
-Also fixed in passing: the `MERGE_INFERNAL` stub emitted `species_prefix` and `query_name`, columns the real SQL has not produced since the 2026-11-06 `--fmt 2` fix, so stub-profile checks were validating a schema that never shipped.
+Two corrections to my own first attempt, both worth keeping:
 
-**Tags**: genome-key, merge, infernal, species_prefix, makeSampleTag, silent-data-loss, schema
+1. **A lookup map was the wrong fix, and I shipped it first.** It makes the table joinable but leaves the duplicate-on-rename defect in place -- worse, it *hides* it, by resolving both copies of a renamed genome to one `species_prefix`. The argument is in `migrate_cazy_to_hash_buckets.py`, which was written a month earlier and which I had not read.
+
+2. **I added a third copy of the tag rule while arguing against copies of the tag rule.** `scripts/create_samples_file.py` already had a correct, step-for-step Python port with its own tests and 19 importers. I wrote `nextflow/bin/sample_tag.py` without looking. Deleted; the migration imports the canonical one, as the CAZY migration already did.
+
+What the canonical port was missing, and now has: a test against the `<out>` names the pipeline has actually written to `genome_annotation/`. Every other test compared it with a reading of the Groovy, which cannot catch an error shared by both. The new test is calibrated -- reintroducing the empty-`STRAIN` bug strands 769 of 24,508 directories against a threshold of 25.
+
+**Also fixed in passing**: the `MERGE_INFERNAL` stub emitted columns the real SQL has not produced since the 2026-11-06 `--fmt 2` fix, so stub-profile checks validated a schema that never shipped. And `nextflow/tests/data/input/dna/` was never committed, so the stub run documented in `docs/ADDING_A_BFD_TOOL.md` could not run from a clean clone at all; worse, the fixture held no `<out>`-named genome, so `RUN_INFERNAL`, `RUN_TRNASCAN` and `RUN_ANTISMASH` were skipped in every stub run while it still reported `[SUCCESS] failed=0`.
+
+**Tags**: genome-key, storeDir, infernal, trnascan, species_prefix, makeSampleTag, silent-data-loss, test-coverage, schema

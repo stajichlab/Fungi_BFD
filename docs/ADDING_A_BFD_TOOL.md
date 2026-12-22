@@ -124,43 +124,65 @@ Replace `mytool` everywhere. `6ca1349` (KOfam) is a complete example commit.
 
 Every BFD table must carry `species_prefix`, the samples.csv `LOCUSTAG`. That is
 what joins a table to `species`, to the gene and protein tables, and to every
-other tool's output.
+other tool's output. As of 2026-12-22 every table in BFD does, and an audit of
+all 46 found none that resolved below 99.9% against `species.LOCUSTAG`.
 
-Most tools get this for free: their result files are named `<LOCUSTAG>.<type>...`,
-so the merge SQL reads the key out of the file name. Check which name your tool
-writes before you assume it.
+**Name your tool's output `<LOCUSTAG>.<whatever>` and the merge gets the key for
+free**, straight off the file name. Do that even for a genome-level tool, where
+`meta.id` is the obvious handle: use `meta.locustag` in both the output name and
+the `storeDir` bucket.
 
-A few genome-level tools (Infernal, tRNAscan-SE, dbCAN CGC) name their output
-after `meta.id` instead — the `<out>` tag, built from samples.csv `SPECIES` and
-`STRAIN` by `makeSampleTag()` in `nextflow/modules/common/utils.nf`, the same
-name used by `genome_annotation/`. `<out>` is not `LOCUSTAG` and there is no way
-to get from one to the other without samples.csv.
+The alternative, naming output after `meta.id` (the `<out>` tag that
+`genome_annotation/` uses), is a trap with two separate teeth.
 
-**If your tool is one of those, resolve the key in the merge, not later.** Take
-samples.csv as a second input (`path samples`, which the manifest test already
-allows), build the map with `bin/sample_tag.py`, and `LEFT JOIN` it in the merge
-SQL. `MERGE_INFERNAL` is the worked example.
+**It gives the table a key nothing can join.** `<out>` is not `LOCUSTAG`, and
+there is no way between them without samples.csv. A join on the normal key
+returns zero rows and no error, so it reads as a clean negative result.
+`infernal_rfam` shipped like that; the first consumer to work around it wrote
+its own regexp for the tag and silently dropped 155 of 4,745 genomes.
 
-**Never rebuild the `<out>` tag by hand.** `bin/sample_tag.py` is the only port
-of `makeSampleTag()`, and `tests/test_sample_tag.py` checks it against the names
-the pipeline has actually written. The rule is fiddly in ways that are easy to
-miss: an empty `STRAIN` gives the species name alone, and `.`, `-` and `:` are
-not treated like other punctuation. A consumer that wrote its own regexp for it
-silently dropped 155 of 4,745 genomes (2026-12-22); the table looked complete,
-and the join simply returned fewer rows.
+**It duplicates genomes over time.** `<out>` is `makeSampleTag(SPECIES, STRAIN)`
+— derived, not stable. A taxonomic rename rebuilds it, the next run writes a NEW
+path, and the merge glob then reads the orphan alongside its replacement: two
+copies of one genome in the table. CAZY reached 24 such pairs before moving to
+LOCUSTAG buckets. A lookup map does not fix this — it hides it, by resolving
+both copies to the same `species_prefix`.
 
-A merge that cannot resolve the key should write `NULL`, not drop the row. A
+If you inherit a tool that already names by `<out>`, migrate it rather than
+mapping it. `storeDir` reuses output by file presence, so renaming the stored
+files preserves every result and costs no recompute. Two worked examples:
+`scripts/one-off/migrate_cazy_to_hash_buckets.py` and
+`scripts/one-off/migrate_infernal_to_locustag.py`. Both default to `--dry-run`,
+quarantine rather than delete, and must be applied together with the matching
+module change — either alone points `storeDir` at an empty path and re-runs the
+tool for every genome.
+
+**Never rebuild the `<out>` tag by hand.** `make_sample_tag()` in
+`scripts/create_samples_file.py` is the one Python port of the Groovy
+`makeSampleTag()`/`cleanStrain()`; import it, as the migration scripts do. The
+rule is fiddly in ways that are easy to miss: an empty `STRAIN` gives the
+species name alone, and `.`, `-` and `:` are not treated like other
+punctuation. `nextflow/tests/test_create_samples_file.py` checks that port
+against the names the pipeline has actually written to `genome_annotation/`.
+
+A merge that still cannot resolve a key should write `NULL`, not drop the row. A
 result file whose genome has left samples.csv is worth keeping and worth seeing.
 
 ## Check it before you open a pull request
 
 Run tests in `.nf_launch/<UNIQUE_NAME>/`, never in a production launch folder.
 
-1. `python3 nextflow/tests/test_merge_manifest.py` and, if your merge resolves a
-   genome key, `python3 nextflow/tests/test_sample_tag.py`
+1. `python3 nextflow/tests/test_merge_manifest.py`, and
+   `python3 -m pytest nextflow/tests/test_create_samples_file.py` if you touched
+   anything to do with the genome key
 2. `nextflow lint nextflow/modules/BFD/MERGE_MYTOOL/main.nf nextflow/subworkflows/local/BFD_FUNCTIONAL.nf`
 3. A stub run (`-profile BFD,test -stub-run`). It tests the wiring with
-   `merge_all = false`.
+   `merge_all = false`. It needs about 16 CPUs and 12 GB, since the real
+   resource requests still apply; in a smaller allocation add a config with
+   `process { withName: '.*' { cpus = 1; memory = '1.GB' } }`.
+   Check your process in the task list afterwards -- a tool whose inputs the
+   fixture cannot supply is skipped silently, and the run still says
+   `[SUCCESS] failed=0`.
 4. A real merge with `merge_all: true` on about 40 genomes copied to an isolated
    `--outdir`, with `--tables` in the same test folder. Count the rows yourself
    and compare them with the table.

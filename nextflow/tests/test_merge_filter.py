@@ -62,6 +62,10 @@ def test_asmid_named_files(tmp_path):
 
 
 def test_out_named_files_and_shared_out(tmp_path):
+    # `<out>`-named results are legacy: cazy and antismash moved to LOCUSTAG on
+    # 2026-11-21, tRNAscan-SE and Infernal on 2026-12-22. allowed_keys() still
+    # carries the `<out>` tag so files written before a migration stay
+    # suppressible, which is what these cases cover.
     k = keys(tmp_path)
     assert mf.file_allowed(k, "Fusarium_graminearum_PH-1.overview.tsv.gz")
     # S. cerevisiae CEN.PK113-7D: one assembly suppressed, one kept, same out tag
