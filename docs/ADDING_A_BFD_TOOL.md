@@ -120,11 +120,44 @@ Replace `mytool` everywhere. `6ca1349` (KOfam) is a complete example commit.
    table does not appear in `BFD.duckdb` without it.
 9. **Docs**: how the settings were chosen and checked, in `nextflow/docs/`.
 
+## Give every table the same genome key
+
+Every BFD table must carry `species_prefix`, the samples.csv `LOCUSTAG`. That is
+what joins a table to `species`, to the gene and protein tables, and to every
+other tool's output.
+
+Most tools get this for free: their result files are named `<LOCUSTAG>.<type>...`,
+so the merge SQL reads the key out of the file name. Check which name your tool
+writes before you assume it.
+
+A few genome-level tools (Infernal, tRNAscan-SE, dbCAN CGC) name their output
+after `meta.id` instead — the `<out>` tag, built from samples.csv `SPECIES` and
+`STRAIN` by `makeSampleTag()` in `nextflow/modules/common/utils.nf`, the same
+name used by `genome_annotation/`. `<out>` is not `LOCUSTAG` and there is no way
+to get from one to the other without samples.csv.
+
+**If your tool is one of those, resolve the key in the merge, not later.** Take
+samples.csv as a second input (`path samples`, which the manifest test already
+allows), build the map with `bin/sample_tag.py`, and `LEFT JOIN` it in the merge
+SQL. `MERGE_INFERNAL` is the worked example.
+
+**Never rebuild the `<out>` tag by hand.** `bin/sample_tag.py` is the only port
+of `makeSampleTag()`, and `tests/test_sample_tag.py` checks it against the names
+the pipeline has actually written. The rule is fiddly in ways that are easy to
+miss: an empty `STRAIN` gives the species name alone, and `.`, `-` and `:` are
+not treated like other punctuation. A consumer that wrote its own regexp for it
+silently dropped 155 of 4,745 genomes (2026-12-22); the table looked complete,
+and the join simply returned fewer rows.
+
+A merge that cannot resolve the key should write `NULL`, not drop the row. A
+result file whose genome has left samples.csv is worth keeping and worth seeing.
+
 ## Check it before you open a pull request
 
 Run tests in `.nf_launch/<UNIQUE_NAME>/`, never in a production launch folder.
 
-1. `python3 nextflow/tests/test_merge_manifest.py`
+1. `python3 nextflow/tests/test_merge_manifest.py` and, if your merge resolves a
+   genome key, `python3 nextflow/tests/test_sample_tag.py`
 2. `nextflow lint nextflow/modules/BFD/MERGE_MYTOOL/main.nf nextflow/subworkflows/local/BFD_FUNCTIONAL.nf`
 3. A stub run (`-profile BFD,test -stub-run`). It tests the wiring with
    `merge_all = false`.

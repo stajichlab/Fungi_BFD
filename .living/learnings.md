@@ -1784,3 +1784,21 @@ New cache rule (`sraQueryCached()` and the matching shell test in SRA_QUERY_BATC
 **Note**: `MERGE_TARGETP` drops `noTP` rows by design, so `targetP.parquet` holds only SP and mTP calls (Afum: 22,981 rows, 16 strains). It is not a per-protein table.
 **Files**: `Metabolism_explore/BFD_run/{params_refresh.yaml,queue_refresh.config,run_BFD_refresh.sh}`.
 **Tags**: nextflow, merge, merge_if_stale, skip_merges, force_merges, antismash, targetp
+
+### [2026-12-22] infernal_rfam had no LOCUSTAG, and the downstream fix for that was wrong in a way nothing could see
+
+**Category**: gotcha
+
+**What happened**: `infernal_rfam.parquet` was the only genome-level BFD table without `species_prefix`. It keys on `genome_out`, the `<out>` tag from `makeSampleTag()`, because `RUN_INFERNAL` names its output `${meta.id}.rfam.tblout.gz` rather than `<LOCUSTAG>....`. A join on the normal key returns zero rows and reads as a clean negative result, not as an error.
+
+A consumer (BFD_dashboard `v_infernal_rfam_tagged`, PR #59) worked around this by rebuilding the tag in SQL: `regexp_replace(SPECIES || '_' || STRAIN, '[^A-Za-z0-9_.-]', '_')` with `WHERE STRAIN IS NOT NULL`. That is not `makeSampleTag()`. It missed two things: an empty `STRAIN` makes the tag the species name alone, and the real rule only collapses `[\s/#\[\]?{}]`, leaving `.`, `-` and `:` handling to `cleanStrain()`. The view silently dropped 155 of the 4,745 scanned genomes (3.3%). Every count built on it was a floor, and nothing in the output said so — the view returned rows, just fewer.
+
+This is the second time the same lesson has been recorded here. The 2026-09-10 entry notes `build_repredict_samples_csv.nf` deliberately "reusing the real `makeSampleTag()` so the match is guaranteed correct, not a hand-reimplemented regex". The reasoning was written down; what was missing was a shared implementation to reach for.
+
+**Why it matters**: A key that cannot be joined pushes the reconstruction out to every consumer, and each one gets a private chance to get it subtly wrong. The failure mode is the dangerous one: fewer rows, no error. Three genera in the dropped set (*Agaricus*, *Cladonia*, *Sporothrix*) are ones the intron work cares about.
+
+**Resolution**: Fixed in the merge, not the view. `bin/sample_tag.py` is now the one port of `makeSampleTag()`/`cleanStrain()`; `MERGE_INFERNAL` takes samples.csv as a second input and `sql/merge/infernal.sql` LEFT JOINs the map, so `infernal_rfam` ships with `species_prefix` and no consumer has to rebuild anything. `tests/test_sample_tag.py` checks the port against the `<out>` names the pipeline has actually written to `genome_annotation/` (24,501 current genomes, all matching) rather than against my reading of the Groovy. The guidance is in `docs/ADDING_A_BFD_TOOL.md` under "Give every table the same genome key".
+
+Also fixed in passing: the `MERGE_INFERNAL` stub emitted `species_prefix` and `query_name`, columns the real SQL has not produced since the 2026-11-06 `--fmt 2` fix, so stub-profile checks were validating a schema that never shipped.
+
+**Tags**: genome-key, merge, infernal, species_prefix, makeSampleTag, silent-data-loss, schema

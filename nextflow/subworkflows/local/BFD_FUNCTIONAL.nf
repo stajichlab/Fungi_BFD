@@ -587,7 +587,9 @@ workflow BFD_FUNCTIONAL {
 
         def infernal_in = !mergeWanted(run_infernal, 'MERGE_INFERNAL', params.outdir as String, ["infernal/**/*.rfam.tblout.gz"], ['infernal_rfam.parquet']) ? null : mergeInput(use_glob, run_infernal, run_infernal ? RUN_INFERNAL.out.tblout : null, "infernal/**/*.rfam.tblout.gz", 'infernal')
         if (infernal_in) {
-            MERGE_INFERNAL(infernal_in)
+            // Second input: samples.csv, for the <out> -> LOCUSTAG map that gives
+            // infernal_rfam its species_prefix (see MERGE_INFERNAL/main.nf).
+            MERGE_INFERNAL(infernal_in, file(params.samples))
             merge_outs << MERGE_INFERNAL.out.parquet
         }
 

@@ -55,4 +55,8 @@ echo "=== Merge steps read manifests (docs/ADDING_A_BFD_TOOL.md) ==="
 python3 ${NXFDIR}/tests/test_merge_manifest.py
 
 echo ""
+echo "=== <out> genome tag port matches makeSampleTag() (docs/ADDING_A_BFD_TOOL.md) ==="
+python3 ${NXFDIR}/tests/test_sample_tag.py
+
+echo ""
 echo "Lint complete."

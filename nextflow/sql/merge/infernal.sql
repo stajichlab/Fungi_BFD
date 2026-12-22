@@ -9,6 +9,16 @@
 -- could share a prefix. The genome column is now `genome_out`: the full file
 -- name minus '.rfam.tblout.gz' (the `out` key, as in genome_annotation/).
 --
+-- Added 2026-12-22: `species_prefix` (= samples.csv LOCUSTAG), the genome key
+-- every other BFD table uses. The file names carry only `<out>`, so the merge
+-- is given {map}: a two-column `<out>`<TAB>LOCUSTAG TSV written by
+-- bin/sample_tag.py, which ports makeSampleTag()/cleanStrain() from
+-- modules/common/utils.nf. Before this, infernal_rfam was the one genome-level
+-- table that could not be joined to the species/gene/protein tables, and each
+-- consumer rebuilt the tag by hand -- see bin/sample_tag.py for how that went.
+-- The join is LEFT on purpose: a result file for a genome since dropped from
+-- samples.csv keeps its row with a NULL species_prefix instead of vanishing.
+--
 -- --fmt 2 fields (1-based): 1 idx, 2 target name, 3 target accession, 4 query
 -- name (contig), 5 query accession, 6 clan, 7 mdl, 8 mdl from, 9 mdl to,
 -- 10 seq from, 11 seq to, 12 strand, 13 trunc, 14 pass, 15 gc, 16 bias,
@@ -21,8 +31,13 @@ COPY (
     FROM read_csv({files}, columns = {'line': 'VARCHAR'}, header = false, delim = chr(1),
                   quote = '', escape = '', auto_detect = false, filename = true)
     WHERE line IS NOT NULL AND line NOT LIKE '#%' AND regexp_matches(line, '\S')
+  ),
+  m AS (
+    SELECT * FROM read_csv({map}, columns = {'out': 'VARCHAR', 'species_prefix': 'VARCHAR'},
+                           delim = chr(9), header = false, auto_detect = false)
   )
-  SELECT genome_out,
+  SELECT m.species_prefix,
+         genome_out,
          f[2]  AS target_name,
          f[3]  AS target_acc,
          f[4]  AS contig,
@@ -42,6 +57,10 @@ COPY (
          f[27]::INTEGER AS mdl_len,
          f[28]::BIGINT  AS seq_len,
          array_to_string(f[29:], ' ') AS description
-  FROM l
+  FROM l LEFT JOIN m ON l.genome_out = m.out
   WHERE len(f) >= 28
+  -- The join does not preserve the file-name (genome) input order, and Parquet
+  -- row-group statistics are only useful on sorted data: sort explicitly so a
+  -- species_prefix or genome_out filter can skip row groups.
+  ORDER BY m.species_prefix, genome_out, contig, seq_from
 ) TO {out} (FORMAT PARQUET, COMPRESSION ZSTD);
