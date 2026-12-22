@@ -895,3 +895,23 @@ Had a `fable`-model second opinion review this specifically for large-scale-NFS 
 **Open**: no real (non-stub) GeneMark run has gone through the new `afterScript` yet; Prodigal, RNA-seq and chunked routes not tested end to end; `do_annotation/genemark_store` and other small stores (13 GB plain) not converted (live run).
 
 **Tags**: genemark, storage, compression, nextflow, decision
+
+## R: Keep Nakaseomyces glabratus for two genomes NCBI now lists as Saccharomyces cerevisiae (2026-12-14)
+
+**Decision**: No taxonomy change for `GCA_026225675.1_ASM2622567v1` and `GCA_051107375.1_ASM5110737v1`. `overrides.csv` keeps SPECIES_IN, GENUS, SPECIES and NCBI_TAXONID (5478) for *N. glabratus*. Both stay in `suppress.txt` for low quality (2026-10-05). The user asked for the check and a README note, not for a change.
+**Why**: GmG v0.3.2 (index 2026.10.5, own entries hidden with `--exclude-ids`) calls both *N. glabratus* at species level; all 10 top hits of each are *N. glabratus* (shared hashes 1,076 to 1,174). No *S. cerevisiae* hit is in the top 10.
+**Open**: this does not show why NCBI changed the organism. NCBI could have a reason. The other 196 "unverified source organism" genomes were not checked for mislabeling.
+**Tags**: curation, taxonomy, gmg, ncbi
+
+## S: Suppress Pb339_ONT and the Massospora platypediae megahit assembly (2026-12-14)
+
+**Decision**: Added to `data/curation/suppress.txt`: `GCA_062012681.1_Pb339_ONT` (listed as *Paracoccidioides brasiliensis*; GC 48.6%, no skani hit to 1,032 references, genes closest to Eurotiales; the user says Aspergillus, not verified) and `GCA_006912095.1_Mplat_NP02_megahit` (*Massospora platypediae*; too fragmented to be useful, user decision). Pb339_ONT stays in `samples.csv` with the wrong taxonomy until a GMG-based `overrides.csv` fix; the README table in `data/curation/README.md` records the evidence. The README states no fragmentation numbers for Massospora because none were measured.
+**Why**: the user decided on 2026-12-14. The ANI check, which the earlier README note said had to run first, was finished.
+**Tags**: curation, suppress, Pb339, Massospora
+
+## T: Afum 16-strain set: run antiSMASH outside the main BFD run; refresh tables with a merge-only run (2026-12-21)
+
+**Decision**: For `Metabolism_explore` the main BFD run keeps `run_antismash: false` in `params_refresh.yaml` and skips `MERGE_ANTISMASH`. antiSMASH results come from `BFD_run_antismash` (pruned GFF3, own tables). The partial `targetP.parquet` and `cazy_cgc.parquet` were refreshed with a merge-only run that forces `MERGE_TARGETP` and `MERGE_CAZY_CGC`. The user asked for the refresh and for antiSMASH to stay in its separate run. The user also asked for the Fungi_BFD fixes to be committed (commit eb3b194 on `flag-mixed-assemblies-066`: CGC merge column names, `codeMd5` for `MERGE_CAZY_CGC`, empty SignalP output now fails the task).
+**Why**: the antiSMASH tasks in the main run failed on the unpruned GFF3 and `MERGE_ANTISMASH` waited forever. The merged tables were written before all strains had results.
+**Open**: no antiSMASH table in `BFD_run/tables` (it is in `BFD_run_antismash/tables`). eb3b194 is not pushed. The other uncommitted changes in this checkout are not from this work.
+**Tags**: antismash, merge, targetp, cazy_cgc, afum
