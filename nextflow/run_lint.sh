@@ -51,4 +51,8 @@ python3 -m py_compile ${NXFDIR}/bin/merge_predgpi.py  && echo "  OK  merge_predg
 python3 -m py_compile ${NXFDIR}/tests/validate_outputs.py && echo "  OK  validate_outputs.py"
 
 echo ""
+echo "=== Merge steps read manifests (docs/ADDING_A_BFD_TOOL.md) ==="
+python3 ${NXFDIR}/tests/test_merge_manifest.py
+
+echo ""
 echo "Lint complete."

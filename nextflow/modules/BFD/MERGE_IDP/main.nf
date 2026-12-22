@@ -5,8 +5,8 @@ process MERGE_IDP {
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path 'idp/*'
-        path 'sum/*'
+        path idp_manifest
+        path sum_manifest
 
     output:
         path("idp.parquet"),         emit: idp
@@ -14,21 +14,21 @@ process MERGE_IDP {
 
     script:
     // DuckDB reads the staged .csv.gz files directly (bin/manifest_to_parquet.py);
-    // the file lists are written with the printf builtin (no exec, no ARG_MAX
-    // limit). On 1,018 genomes: 98 s -> 8.6 s, identical output (2026-11-06).
+    // the inputs arrive as two manifest files (one path per line), not as staged
+    // files. Staging 24,353 genomes x 2 files made Nextflow write a ~49,000-line
+    // nxf_stage function into .command.run; bash dumped core (exit 139) on it
+    // (job 33426509, 2026-12-21). Same pattern as MERGE_AA_FREQ. On 1,018
+    // genomes the DuckDB reader took 98 s -> 8.6 s, identical output (2026-11-06).
     def m2p = "python3 ${projectDir}/bin/manifest_to_parquet.py --threads ${task.cpus} " +
               "--memory-limit ${(task.memory.toGiga() * 0.75) as int}GB"
     """
-    # code md5 (task cache key): ${codeMd5(['bin/manifest_to_parquet.py'])}
+    # code md5 (task cache key): ${codeMd5(['bin/manifest_to_parquet.py', 'bin/merge_manifest.py'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
-    printf '%s\\n' idp/*.idp.csv.gz         > idp.list
-    printf '%s\\n' sum/*.idp_summary.csv.gz > sum.list
-    ${m2p} --manifest idp.list --out idp.parquet         --temp-dir \${SCRATCH:-\$PWD}
+    ${m2p} --manifest ${idp_manifest} --out idp.parquet         --temp-dir \${SCRATCH:-\$PWD}
     ${coverageCheck('idp.parquet')}
-    ${m2p} --manifest sum.list --out idp_summary.parquet --temp-dir \${SCRATCH:-\$PWD}
+    ${m2p} --manifest ${sum_manifest} --out idp_summary.parquet --temp-dir \${SCRATCH:-\$PWD}
     ${coverageCheck('idp_summary.parquet')}
-    rm -f idp.list sum.list
     """
 
     stub:

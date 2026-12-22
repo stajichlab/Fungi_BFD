@@ -1716,3 +1716,19 @@ New cache rule (`sraQueryCached()` and the matching shell test in SRA_QUERY_BATC
 **Resolution**: Cancelled my run (jobs 32375135 + 3 children) and relaunched from `.nf_launch/20261122b_rnaseq_rebuild_isolated` with local `rnaseq_data`, local `rnaseq_reads` (symlinks to the 4 species' files, local copies of their SRA query caches) and all outputs local. The earlier decision (N, 2026-11-22) to share these two stores is reversed.
 **Before any test run**: check `ps`/`squeue` and the other launch directories' `.nextflow.log` for runs that use the same stores, and check each symlink in the launch directory for who else writes through it.
 **Tags**: nextflow, storeDir, shared-state, production-run, rnaseq_data, T-040
+
+## MERGE_* steps that stage their inputs overflow the bash stack at tens of thousands of files (2026-12-21)
+
+**Category**: gotcha, nextflow
+**What happened**: `MERGE_IDP` failed three times with exit 139 (job 33426509): 24,353 genomes x 2 staged files gave a 48,706-line `nxf_stage()` function in `.command.run`, and bash dumped core. A synthetic function reproduces it: with `ulimit -s` 8 MB, 24,000 lines work and 44,000 crash; with `ulimit -s unlimited`, 97,000 work. The run still ended with exit 0, because `errorStrategy` ignores a task after the third failure.
+**Why it matters**: every `MERGE_*` in `BFD_FUNCTIONAL` staged its files. `MERGE_CAZY` (2 files per genome) was next to fail at full coverage; the one-file merges were at about 24,400 lines.
+**Resolution**: all of them take one manifest now (`mergeInput()` -> `toManifest()`, read by `bin/merge_manifest.py`). Only `MERGE_SWISSPROT` stages files, one hash bucket per task. Old and new code gave the same rows in 62 tables on a 40-genome fixture. Guide: `docs/ADDING_A_BFD_TOOL.md`; check: `nextflow/tests/test_merge_manifest.py`.
+**Tags**: nextflow, merge, manifest, nxf_stage, exit-139, staging, bash
+
+## Nextflow `files()` returns a short list when a file disappears during the walk (2026-12-21)
+
+**Category**: gotcha, nextflow
+**What happened**: a test merge listed `results/function/phobius` while another job deleted bad Phobius files there. The manifest had 10,357 files; 18,080 were on disk. The only trace was a DEBUG line in `.nextflow.log`: `No such file or directory: ... -- Skipping visit`.
+**Why it matters**: `coverageCheck()` stops a loss of more than 10% of the genomes, not a smaller one.
+**Resolution**: do not merge while result files are being deleted. After a merge, `grep -c "Skipping visit" .nextflow.log` must be 0. There is no automatic guard yet.
+**Tags**: nextflow, glob, merge, gatedGlobIn, silent-loss

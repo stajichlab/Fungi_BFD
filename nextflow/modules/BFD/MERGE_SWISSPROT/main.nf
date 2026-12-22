@@ -20,7 +20,7 @@ process MERGE_SWISSPROT {
 
     script:
     """
-    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'sql/merge'])}
+    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'bin/merge_manifest.py', 'sql/merge'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
     printf '%s\\n' ${blasttabs} | LC_ALL=C sort > swissprot.files
