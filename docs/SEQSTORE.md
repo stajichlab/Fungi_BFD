@@ -44,7 +44,11 @@ is ignored, because dbcanlight writes it in random order):
 - 8 *Microsporum canis* genomes: cazymes and substrates identical. 68,370 proteins, 9,601 distinct:
   288 s on 16 CPUs against 2,243 s for the `RUN_CAZY` task.
 
-Not measured: a full run, and memory for a 100,000-sequence chunk (4.2 GB peak for 9,601).
+- 10 genomes of 10 classes through the BFD pipeline with `cazy_mode = 'store'`: all 30 files identical
+  (9,156 rows). 97,080 proteins in one chunk: 37 min on 16 CPUs (EPYC Milan), 4.6 GB peak.
+
+Not measured: a run over all genomes, in particular time and memory of `SEQSTORE_PLAN` and the commits
+at about 60 million distinct sequences.
 
 ## Adding a tool
 
