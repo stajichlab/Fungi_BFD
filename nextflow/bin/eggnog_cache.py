@@ -152,6 +152,34 @@ def make_zdict(rows, n=3000):
     return "".join(rows[:n]).encode()[-32768:]
 
 
+def _rank(has, row):
+    """Sort key of a row: a hit beats no hit, then higher bit score, then lower e-value.
+    eggNOG columns: query (removed), seed_ortholog, evalue, score, ..."""
+    if not has or not row:
+        return (0, 0.0, 0.0)
+    f = row.split("\t")
+    try:
+        return (1, float(f[2]), -float(f[1]))
+    except (IndexError, ValueError):
+        return (1, 0.0, 0.0)
+
+
+def better(new, old):
+    """True if row `new` should replace row `old`. Each is (has_hit, row) or None. The rule is
+    a strict total order on distinct rows, so the row that is kept does not depend on the
+    order in which rows are seen (seeding order, delta order, task order)."""
+    if old is None:
+        return True
+    if new is None or tuple(new) == tuple(old):
+        return False
+    rn, ro = _rank(*new), _rank(*old)
+    if rn != ro:
+        return rn > ro
+    kn = ((new[1] or "").split("\t")[0], new[1] or "")      # seed ortholog id, then whole row
+    ko = ((old[1] or "").split("\t")[0], old[1] or "")
+    return kn < ko
+
+
 class SpeciesCache:
     """Read side of one species cache. The snapshot is copied to the work dir first, so the
     shared file is read once, sequentially, and sqlite never locks a network file."""
@@ -178,18 +206,21 @@ class SpeciesCache:
                 if rec[0] == "header":
                     self.header = self.header or rec[1]
                 else:
-                    self.deltas.setdefault(rec[1], (rec[3], rec[4]))
+                    cur = self.deltas.get(rec[1])
+                    new = (rec[3], rec[4])
+                    if cur is None or better(new, cur):
+                        self.deltas[rec[1]] = new
 
     def get(self, dig):
         """Return (has_hit, row) or None."""
-        hit = self.deltas.get(dig.hex())
-        if hit is not None:
-            return hit
+        best = self.deltas.get(dig.hex())
         if self.conn is not None:
             r = self.conn.execute("select has_hit, row from entries where sha=?", (dig,)).fetchone()
             if r is not None:
-                return (bool(r[0]), unpack_row(r[1], self.zdict) if r[0] else None)
-        return None
+                snap = (bool(r[0]), unpack_row(r[1], self.zdict) if r[0] else None)
+                if best is None or better(snap, best):
+                    best = snap
+        return best
 
 
 def atomic_write_gz(path, lines):
@@ -361,6 +392,27 @@ def cmd_assemble(a):
     log("assemble: %d genomes, %d annotation rows" % (len(rows), n_hits))
 
 
+# --------------------------------------------------------------------------- split
+
+def cmd_split(a):
+    """Split a FASTA into chunks of at most --max-letters residues (a record is never cut).
+    Writes PREFIX_1.faa, PREFIX_2.faa, ... and prints the number of chunks. Diamond 2.0.x
+    changes from query-indexed to double-indexed search above about 33.5 M query letters, and
+    the two modes can return different hits (docs/EGGNOG_SPEEDUP.md)."""
+    chunks, cur, letters = [], [], 0
+    for name, seq in read_fasta(a.fasta):
+        if cur and a.max_letters and letters + len(seq) > a.max_letters:
+            chunks.append(cur); cur, letters = [], 0
+        cur.append((name, seq)); letters += len(seq)
+    if cur:
+        chunks.append(cur)
+    for i, ch in enumerate(chunks, 1):
+        with open("%s_%d.faa" % (a.prefix, i), "w") as fh:
+            for name, seq in ch:
+                fh.write(">%s\n%s\n" % (name, seq))
+    print(len(chunks))
+
+
 # ------------------------------------------------------------------------- compact
 
 def _open_snapshot_rw(species_dir):
@@ -399,7 +451,7 @@ def compact_one(species_dir, keep_deltas=False):
             del sample
         else:
             zdict = bytes(zrow[0]) if zrow[0] else b""
-        added = conflicts = 0
+        added = conflicts = replaced = 0
         for f in deltas:
             for rec in parse_delta(f):
                 if rec[0] == "header":
@@ -414,8 +466,13 @@ def compact_one(species_dir, keep_deltas=False):
                     added += 1
                 else:
                     old_row = unpack_row(old[1], zdict) if old[0] else None
-                    if (bool(old[0]), old_row) != (has, row if has else None):
-                        conflicts += 1          # first row wins
+                    cur = (bool(old[0]), old_row)
+                    if cur != (has, row if has else None):
+                        conflicts += 1
+                        if better((has, row if has else None), cur):
+                            conn.execute("update entries set len=?, has_hit=?, row=? where sha=?",
+                                         (ln, 1 if has else 0, pack_row(row, zdict) if has else None, dg))
+                            replaced += 1
         n = conn.execute("select count(*) from entries").fetchone()[0]
         conn.execute("insert or replace into meta values ('rows', ?)", (str(n),))
         conn.execute("insert or replace into meta values ('compacted', ?)", (time.strftime("%FT%T"),))
@@ -427,8 +484,8 @@ def compact_one(species_dir, keep_deltas=False):
             os.makedirs(os.path.join(species_dir, "merged"), exist_ok=True)
             for f in deltas:
                 os.replace(f, os.path.join(species_dir, "merged", os.path.basename(f)))
-        log("compact %s: %d delta files, %d rows added, %d conflicting repeats (first kept), "
-            "%d rows total" % (species_dir, len(deltas), added, conflicts, n))
+        log("compact %s: %d delta files, %d rows added, %d conflicting repeats (%d replaced by a "
+            "better row), %d rows total" % (species_dir, len(deltas), added, conflicts, replaced, n))
         return added, conflicts
     finally:
         os.unlink(lock)
@@ -481,6 +538,8 @@ def cmd_seed(a):
                 d[hx] = (len(s),) + new
             elif d[hx][1:] != new:
                 conflicts += 1
+                if better(new, d[hx][1:]):
+                    d[hx] = (len(s),) + new
         log("seed: %s %s %d proteins" % (sp, lt, len(rows)))
     for sp, d in sorted(per_sp.items()):
         sdir = cache_path(a.cache_dir, sp, a.tag, a.args)
@@ -489,7 +548,7 @@ def cmd_seed(a):
         log("seed: %s: %d unique sequences -> %s" % (sp, len(entries), path))
         if a.compact:
             compact_one(sdir)
-    log("seed: %d repeat sequences had a different row than the first one seen (first kept)" % conflicts)
+    log("seed: %d repeat sequences had a different row (the best row by score is kept)" % conflicts)
 
 
 # --------------------------------------------------------------------------- stats
@@ -539,6 +598,11 @@ def main(argv=None):
     p.add_argument("--pairs", required=True, help="TSV: LOCUSTAG, SPECIES, PROTEINS, ANNOTATIONS")
     p.add_argument("--compact", action="store_true")
     p.set_defaults(fn=cmd_seed)
+
+    p = sub.add_parser("split")
+    p.add_argument("--fasta", required=True); p.add_argument("--prefix", required=True)
+    p.add_argument("--max-letters", type=int, default=0)
+    p.set_defaults(fn=cmd_split)
 
     p = sub.add_parser("stats"); common(p, True); p.set_defaults(fn=cmd_stats)
 
