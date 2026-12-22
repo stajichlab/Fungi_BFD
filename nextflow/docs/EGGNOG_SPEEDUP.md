@@ -5,8 +5,8 @@ reference for the cache layout and the parameters. This page gives the evidence,
 projected gain, the weaknesses, and the run book.
 
 All numbers below were measured on UCR HPCC in December 2026 unless the text says
-"model" or "estimate". Raw scripts and logs are in
-`BFD_function_full/eggnog_bench/` (see "Where the evidence is").
+"model" or "estimate". Raw scripts, logs and result tables are in
+`BFD_function_full/eggnog_bench_evidence.tar.zst` (see "Where the evidence is").
 
 ## Summary
 
@@ -371,11 +371,26 @@ covers two species, not all.
    result did not depend on pool size in the one large test. Batch size 1 is no longer needed
    for exactness. Pools above about 35 M letters (10 genomes of 3.5 M letters) are not tested
    beyond this one case.
-2. **Seed the whole set.** About 2.5 h on 2 workers (estimate from 1,855 genomes). Needs the
-   owner's approval because it writes about 14 GB (extrapolated) to `eggnog_cache`.
-3. **`run_eggnog`** is still false in `params_full_nomerge.yaml`.
+2. **Seed the whole set.** Done on 2026-12-21 (Slurm job 33437546, 1 h 41 min, 6 workers).
+   10,629 genomes seeded, none skipped. Result: 3,932 species caches, 61,192,038 rows,
+   13,928.5 MB in `results/function/eggnog_cache`, 0 pending deltas, no stale lock files.
+3. **`run_eggnog`** was set to true in `params_full_nomerge.yaml` on 2026-12-21. The next
+   full-run launch runs eggNOG on the genomes that have no eggNOG output (about 13,700).
 
 ## 10. Where the evidence is
 
-`BFD_function_full/eggnog_bench/`: `out/`, `cache_e2e/`, `validation/` (multi-species,
-fresh, algo, model), `seed_all/` (dry run), `wave/` (mixed-species wave).
+The test folder `BFD_function_full/eggnog_bench/` was deleted on 2026-12-22 (7.8 GB).
+Its scripts, Slurm logs and result tables (172 files) are kept in
+`BFD_function_full/eggnog_bench_evidence.tar.zst` (3.1 MB). The paths in this document
+(`eggnog_bench/...`) are paths inside that archive. The archive has: `cache_proto/`, `cache_e2e/`,
+`validation/` (multi-species, fresh, algo, model), `seed_all/` (dry run and production
+seeding), `wave/` (mixed-species wave), `solo/`, `algo_exp/` and `replay_rule/`.
+The Nextflow work folders, test caches, eggNOG output copies (including all of `out/`) and
+FASTA files were not kept.
+
+List or extract it with:
+
+```bash
+zstd -dc eggnog_bench_evidence.tar.zst | tar -tf -
+zstd -dc eggnog_bench_evidence.tar.zst | tar -xf - eggnog_bench/wave/
+```
