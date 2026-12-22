@@ -916,7 +916,7 @@
                 },
                 "kofam_db_dir": {
                     "type": "string",
-                    "default": "/srv/projects/db/koscan/2023-07-11",
+                    "default": "/srv/projects/db/koscan/2026-11-30",
                     "description": "Pinned KOfam release directory with ko_list and profiles/. Its resolved name is the release tag of the pickle."
                 },
                 "kofam_pkl_dir": {
