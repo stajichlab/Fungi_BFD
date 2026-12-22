@@ -147,5 +147,45 @@ class TestAgainstWrittenNames(unittest.TestCase):
                            "too few matches: the ground-truth set looks wrong")
 
 
+class TestTrnascanMergeKey(unittest.TestCase):
+    """bin/merge_trnascan.py reads LOCUSTAG off the file name, not a split('.')."""
+
+    GFF = ("##gff-version 3\n"
+           "ctg1\ttRNAscan-SE\ttRNA\t100\t172\t.\t+\t.\tID=t1;product=tRNA-Ala;note=n\n")
+
+    def run_merge(self, filename):
+        import gzip as gz
+        import shutil
+        import subprocess
+        bindir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "bin")
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        gff = os.path.join(tmp, filename)
+        with gz.open(gff, "wt") as fh:
+            fh.write(self.GFF)
+        manifest = os.path.join(tmp, "manifest.tsv")
+        with open(manifest, "w") as fh:
+            fh.write(f"{gff}\t0\t0\n")
+        outfile = os.path.join(tmp, "trnascan.csv")
+        subprocess.run([sys.executable, os.path.join(bindir, "merge_trnascan.py"),
+                        "--manifest", manifest, "-o", outfile],
+                       check=True, capture_output=True, text=True)
+        with open(outfile, newline="") as fh:
+            return list(csv.DictReader(fh))
+
+    def test_locustag_filename_becomes_species_prefix(self):
+        rows = self.run_merge("F0ABCDEF.trnascan.no-overlaps.gff3.gz")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["species_prefix"], "F0ABCDEF")
+
+    def test_a_dotted_name_is_not_truncated(self):
+        # RUN_TRNASCAN now writes <LOCUSTAG>..., which has no dots. This guards
+        # the parsing itself: the old split(".")[0] turned any dotted stem into
+        # a prefix, which is how Absidia_glauca_CBS_101.48 became
+        # Absidia_glauca_CBS_101 in the Infernal merge before 2026-11-06.
+        rows = self.run_merge("Absidia_glauca_CBS_101.48.trnascan.no-overlaps.gff3.gz")
+        self.assertEqual(rows[0]["species_prefix"], "Absidia_glauca_CBS_101.48")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

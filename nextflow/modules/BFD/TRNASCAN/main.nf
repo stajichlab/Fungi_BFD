@@ -14,16 +14,24 @@ include { hashBucketForType; plainName; gzInflate } from '../../common/utils.nf'
 //      funannotate's validate_tRNA(). No assembly-gap track here (BFD's
 //      cleaned assemblies are the same ones already gap-filtered upstream by
 //      GENOME_CLEAN), so only the gene-overlap intersection is applied.
+// Outputs are named and bucketed by LOCUSTAG, not by meta.id (the `<out>` tag).
+// `<out>` is makeSampleTag(SPECIES, STRAIN): derived, so a taxonomic rename
+// rebuilds it, the next run writes a NEW path, and the merge glob then reads the
+// orphan alongside its replacement -- two copies of one genome in the table.
+// That is measured, not theoretical: CAZY accumulated 24 such pairs before it
+// moved to LOCUSTAG buckets on 2026-11-21 (scripts/one-off/migrate_cazy_to_hash_buckets.py).
+// LOCUSTAG does not move when taxonomy does, and it is the key every BFD table
+// joins on, so the merge reads it straight off the file name with no map.
 process RUN_TRNASCAN {
     tag        "${meta.id}"
     label      'trnascan'
-    storeDir   { "${params.outdir}/trnascan/${hashBucketForType('trnascan', meta.id)}" }
+    storeDir   { "${params.outdir}/trnascan/${hashBucketForType('trnascan', meta.locustag)}" }
 
     input:
         tuple val(meta), path(gff3), path(genome)
 
     output:
-        path("${meta.id}.trnascan.no-overlaps.gff3.gz"), emit: gff3
+        path("${meta.locustag}.trnascan.no-overlaps.gff3.gz"), emit: gff3
 
     script:
     def gff3_plain = plainName(gff3)
@@ -56,14 +64,14 @@ process RUN_TRNASCAN {
     bedtools sort -i ${gff3_plain}                        > ${meta.id}.genes.sorted.gff3
     bedtools intersect -sorted -v \\
         -a ${meta.id}.trnascan.sorted.gff3 \\
-        -b ${meta.id}.genes.sorted.gff3 > ${meta.id}.trnascan.no-overlaps.gff3
+        -b ${meta.id}.genes.sorted.gff3 > ${meta.locustag}.trnascan.no-overlaps.gff3
 
-    pigz ${meta.id}.trnascan.no-overlaps.gff3
+    pigz ${meta.locustag}.trnascan.no-overlaps.gff3
     ${genome_rm}
     """
 
     stub:
     """
-    printf '##gff-version 3\\n' | gzip > ${meta.id}.trnascan.no-overlaps.gff3.gz
+    printf '##gff-version 3\\n' | gzip > ${meta.locustag}.trnascan.no-overlaps.gff3.gz
     """
 }

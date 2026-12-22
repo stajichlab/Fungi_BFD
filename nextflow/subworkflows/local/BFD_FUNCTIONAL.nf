@@ -72,8 +72,8 @@ include { MERGE_CAZY_CGC  } from '../../modules/BFD/MERGE_CAZY_CGC/main.nf'
 include { gatedGlobIn; toManifest; staleGuard; bucketedOutputs; mergeWanted; hashBucketForType; tablesDir } from '../../modules/common/utils.nf'
 
 // Cached-output paths for staleGuard(). Protein-level tools name their outputs
-// by LOCUSTAG (antiSMASH too, since 2026-11-21), genome-level tools (tRNAscan-SE, Infernal, dbCAN CGC)
-// by meta.id; both are hash-bucketed under params.outdir/<type>/.
+// by LOCUSTAG (antiSMASH since 2026-11-21, tRNAscan-SE since 2026-12-22); Infernal and
+// dbCAN CGC still use meta.id; both are hash-bucketed under params.outdir/<type>/.
 def byLocustag(String type, List suffixes) {
     return { m -> bucketedOutputs(params.outdir as String, type, m.locustag as String, suffixes) }
 }
@@ -361,7 +361,7 @@ workflow BFD_FUNCTIONAL {
         )
     }
     if (run_trnascan)
-        RUN_TRNASCAN(staleGuard(genome_ch, byId('trnascan', ['.trnascan.no-overlaps.gff3.gz'])))
+        RUN_TRNASCAN(staleGuard(genome_ch, byLocustag('trnascan', ['.trnascan.no-overlaps.gff3.gz'])))
     if (run_infernal)
         RUN_INFERNAL(staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byId('infernal', ['.rfam.tblout.gz'])))
     def cgc_files = Channel.empty()
