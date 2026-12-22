@@ -31,6 +31,7 @@ include { RUN_SWISSPROT } from '../../modules/BFD/SWISSPROT/main.nf'
 // ── New functional-annotation tools (2026-08-20 followup) ──────────────────
 include { SETUP_KOFAM_DB  } from '../../modules/BFD/SETUP_KOFAM_DB/main.nf'
 include { RUN_KOFAM       } from '../../modules/BFD/KOFAM/main.nf'
+include { RUN_DEEPKOALA   } from '../../modules/BFD/DEEPKOALA/main.nf'
 include { RUN_EGGNOG; COMPACT_EGGNOG } from '../../modules/BFD/EGGNOG/main.nf'
 include { RUN_PHOBIUS     } from '../../modules/BFD/PHOBIUS/main.nf'
 include { RUN_DEEPTMHMM   } from '../../modules/BFD/DEEPTMHMM/main.nf'
@@ -58,6 +59,7 @@ include { MERGE_PREDGPI   } from '../../modules/BFD/MERGE_PREDGPI/main.nf'
 
 include { MERGE_EGGNOG    } from '../../modules/BFD/MERGE_EGGNOG/main.nf'
 include { MERGE_KOFAM     } from '../../modules/BFD/MERGE_KOFAM/main.nf'
+include { MERGE_DEEPKOALA } from '../../modules/BFD/MERGE_DEEPKOALA/main.nf'
 include { MERGE_PHOBIUS   } from '../../modules/BFD/MERGE_PHOBIUS/main.nf'
 include { MERGE_DEEPTMHMM } from '../../modules/BFD/MERGE_DEEPTMHMM/main.nf'
 include { MERGE_TCDB      } from '../../modules/BFD/MERGE_TCDB/main.nf'
@@ -167,6 +169,7 @@ workflow BFD_FUNCTIONAL {
     def run_swissprot_annot = params.run_swissprot_annot.toBoolean()
     def run_eggnog    = params.run_eggnog.toBoolean()
     def run_kofam     = params.run_kofam.toBoolean()
+    def run_deepkoala = params.run_deepkoala.toBoolean()
     def run_phobius   = params.run_phobius.toBoolean()
     def run_deeptmhmm = params.run_deeptmhmm.toBoolean()
     def run_tcdb      = params.run_tcdb.toBoolean()
@@ -287,6 +290,24 @@ workflow BFD_FUNCTIONAL {
                 .toList()
                 .flatMap { l -> kofamBatches(l) },
             SETUP_KOFAM_DB.out.pkl
+        )
+    }
+    if (run_deepkoala) {
+        // Batched like RUN_KOFAM: each distinct sequence of a batch is predicted once, so genomes
+        // are sorted by species. Only genomes with no stored output go in.
+        def dk_outs = byLocustag('deepkoala', [".deepkoala_${params.deepkoala_release}.tsv.gz"])
+        RUN_DEEPKOALA(
+            staleGuard(proteins_ch, dk_outs)
+                .filter { meta, _prot -> !dk_outs.call(meta)[0].exists() }
+                .toList()
+                .flatMap { l ->
+                    def sorted = l.sort(false) { a, b ->
+                        ((a[0].species ?: '') <=> (b[0].species ?: '')) ?: (a[0].locustag <=> b[0].locustag)
+                    }
+                    sorted.collate(params.deepkoala_batch_size as int).collect { batch ->
+                        tuple(batch.collect { it[0] }, batch.collect { it[1] })
+                    }
+                }
         )
     }
     if (run_phobius)
@@ -515,6 +536,13 @@ workflow BFD_FUNCTIONAL {
         if (kofam_in) {
             MERGE_KOFAM(kofam_in)
             merge_outs << MERGE_KOFAM.out.parquet
+        }
+
+        def dk_glob = "deepkoala/**/*.deepkoala_${params.deepkoala_release}.tsv.gz"
+        def dk_in = !mergeWanted(run_deepkoala, 'MERGE_DEEPKOALA', params.outdir as String, [dk_glob], ['deepkoala.parquet']) ? null : mergeInput(use_glob, run_deepkoala, run_deepkoala ? RUN_DEEPKOALA.out.results : null, dk_glob, 'deepkoala')
+        if (dk_in) {
+            MERGE_DEEPKOALA(dk_in)
+            merge_outs << MERGE_DEEPKOALA.out.parquet
         }
 
         def phobius_in = !mergeWanted(run_phobius, 'MERGE_PHOBIUS', params.outdir as String, ["phobius/**/*.phobius.short.txt.gz"], ['phobius.parquet']) ? null : mergeInput(use_glob, run_phobius, run_phobius ? RUN_PHOBIUS.out.short_txt : null, "phobius/**/*.phobius.short.txt.gz", 'phobius')

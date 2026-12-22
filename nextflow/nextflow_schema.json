@@ -810,6 +810,11 @@
                     "default": false,
                     "description": "Run KOfam KEGG Orthology annotation (RUN_KOFAM, KofamScan-equivalent with pyhmmer)."
                 },
+                "run_deepkoala": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Run DeepKOALA KEGG Orthology assignment (RUN_DEEPKOALA, GPU)."
+                },
                 "run_phobius": {
                     "type": "boolean",
                     "default": false,
@@ -885,6 +890,11 @@
                     "default": 3000,
                     "description": "Copy the eggNOG DB to $SCRATCH only if at least this many unique sequences go to emapper in the task. Below this the shared DB is used."
                 },
+                "eggnog_dmnd_algo": {
+                    "type": "string",
+                    "default": "1",
+                    "description": "Diamond --dmnd_algo for the emapper search (1 = query-indexed at any pool size; empty = diamond auto mode). Not part of the cache hash."
+                },
                 "eggnog_compact": {
                     "type": "boolean",
                     "default": true,
@@ -922,13 +932,13 @@
                 "kofam_batch_size_species": {
                     "type": "integer",
                     "minimum": 1,
-                    "default": 24,
+                    "default": 16,
                     "description": "Most genomes per RUN_KOFAM batch of one species (split into nearly equal batches)."
                 },
                 "kofam_batch_size": {
                     "type": "integer",
                     "minimum": 1,
-                    "default": 4,
+                    "default": 6,
                     "description": "Genomes per RUN_KOFAM batch for species with fewer than kofam_species_min genomes (pooled, sorted by species)."
                 },
                 "kofam_threshold_scale": {
@@ -936,6 +946,31 @@
                     "exclusiveMinimum": 0,
                     "default": 1.0,
                     "description": "Multiplier for the ko_list bit-score thresholds (KofamScan -T)."
+                },
+                "deepkoala_sif": {
+                    "type": "string",
+                    "description": "DeepKOALA image (deepkoala_container); the models are not in it."
+                },
+                "deepkoala_db_dir": {
+                    "type": "string",
+                    "default": "/srv/projects/db/deepkoala",
+                    "description": "Folder with one <YYYYMM>/ model release per subfolder."
+                },
+                "deepkoala_release": {
+                    "type": ["string", "integer"],
+                    "default": "202612",
+                    "description": "Model release (YYYYMM). Part of the output file name and of deepkoala.parquet (model_release)."
+                },
+                "deepkoala_gpu": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Run DeepKOALA on a GPU; false uses the CPU."
+                },
+                "deepkoala_batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1500,
+                    "description": "Genomes per RUN_DEEPKOALA task, sorted by species."
                 },
                 "deeptmhmm_sif": {
                     "type": "string",

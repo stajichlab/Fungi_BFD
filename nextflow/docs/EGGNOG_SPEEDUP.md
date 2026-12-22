@@ -10,20 +10,23 @@ All numbers below were measured on UCR HPCC in December 2026 unless the text say
 
 ## Summary
 
-- **Same answer?** Rows served from the cache match the stock rows in 99.997% of cases
-  (18 of 715,167 rows differ in the 80-genome wave; 17 of 217,632 rows in the 9-species held-out test, searched or cached).
-  Pooling many genomes in one emapper run changes some marginal rows (263 of 715,167 in the wave,
-  mostly *R. solani*; 0.6% of rows in the worst genome). A single-genome run reproduces stock
-  exactly. See sections 2 and 7.
+- **Same answer?** Per class, in the 80-genome wave: cached rows differ from stock in 18 of
+  about 465,000 rows (0.004%); rows from sequences emapper searched in this run differ in 263 of
+  249,757 (0.11%). Of those 263, 256 are in one task whose pooled query set was 34.9 M letters,
+  above the size where diamond 2.0.15 auto mode switches search algorithm (not proven; see
+  7.3). Searching that same pool with `--dmnd_algo 1` cut the differences from 256 to 7 of
+  72,428 rows (0.35% to 0.010%). The module now forces `--dmnd_algo 1`. The other 7 batches
+  show 0 to 0.016% differing rows. A single-genome run reproduces stock exactly.
+  See sections 2 and 7.
 - **Speed measured on a real wave** (80 genomes, Slurm `short`, 8 seeded species + 16 singletons):
   5.1 task-hours against 35 for stock (about 6.8x). A second pass over the same genomes took
   11 to 26 s per task.
 - **Projected for the 13,725 genomes without output** (model): 2.5x to 3.8x fewer task-hours
   (5,450 down to 1,430 to 2,170). Most of it comes from the scratch DB and batching; the
   seeded cache adds about 30% on top. See section 5 for the assumptions.
-- **Weaknesses:** 14 listed in section 6. The two largest are the batch-composition effect
-  (no fix; open decision) and the load of the 51 GB DB copy on shared storage (reduced by a
-  threshold).
+- **Weaknesses:** 14 listed in section 6. The two largest are the dependence of marginal rows
+  on the query set (reduced by forcing `--dmnd_algo 1`; evidence is one large pool) and the
+  load of the 51 GB DB copy on shared storage (reduced by a threshold).
 
 ## 1. What changed
 
@@ -79,8 +82,8 @@ had at most 40,000 proteins.
 Reading of the differences (the 14 rows of *R. irregularis* and *R. arrhizus* were classified; the other 3 were counted only):
 
 - 8 of the 11 differing rows in *R. irregularis* are rows that were served from the cache. 3
-  are rows that emapper searched again in this test. So emapper itself did not repeat its own
-  earlier answer for these 3 sequences.
+  are rows that emapper searched again in this test, in a different query set than the stock
+  run.
 - In the 11 differing rows, the best seed ortholog changed between two similar hits in the
   same family (for example `588596.U9SQ21` to `588596.U9T8Q1`). The e-value changed in every
   row, from 1.25e-10 to 6.08e-07 at the largest change. Six of the 11 rows have an e-value
@@ -100,9 +103,12 @@ outputs) and searched them again with emapper on a scratch DB copy
 | Annotated sequences that return a row | 7,500 of 7,500 |
 | Annotated rows identical to stock | 7,498 of 7,500 (99.97%) |
 
-So a fresh search is also not 100% repeatable. Stock emapper differs from itself at the
-level of about 0.03% of rows. The cache adds the cached-versus-fresh difference on top of
-that, and the measured size is 0 to 0.03% of rows per species (11 of 39,242 at the worst).
+A fresh search of these sequences, together with a different set of queries than in the stock
+run, does not return exactly the stock rows (about 0.03% of rows). This shows that a row
+depends on which other sequences are searched in the same call. It does not show that one
+identical run repeats differently: the only repeat on the same input (a single genome searched
+alone, section 7.1) matched stock in 7,141 of 7,141 rows. The cached-versus-stock difference
+measured was 0 to 0.03% of rows per species (11 of 39,242 at the worst).
 
 ### 2.4 Alternative diamond modes (rejected)
 
@@ -115,8 +121,8 @@ Same 1,000 annotated proteins, 8 CPUs, scratch DB (`validation/algo/`):
 | `ctg` (contig mode) | 51 s | 985 | 927 |
 | `0` (double-indexed) | not finished (26 min for 40 proteins) | - | - |
 
-`ctg` is 6.6x faster but it loses 15 rows and changes 58. The speed-up from this module
-does not use it. `0` was stopped by me (job 33418484).
+`ctg` is 6.6x faster but it loses 15 rows and changes 58. This module does not use it.
+`--dmnd_algo 1` gave identical rows here and is the setting the module now forces (section 7.3). `0` was stopped by me (job 33418484).
 
 ## 3. Where the time goes (measured)
 
@@ -214,14 +220,14 @@ Limits of this model:
 | 4 | The 51 GB DB copy is slow when many tasks start together. | 39 s alone; 75 to 146 s with 9 jobs; 250 to 260 s with 8 jobs started in one minute. | Copy only if at least `eggnog_scratch_min_seqs` (3000) sequences are searched. The value is an estimate, not tuned. Test: a task with 36 sequences used the shared DB, took 7 min 11 s and matched stock in 10,345 of 10,345 rows. |
 | 5 | A cold cache is silent. | - | `plan` now logs `WARNING ... COLD` and the cache directory. |
 | 6 | Tasks that run at the same time do not see each other's new rows. | Model: B=10 cold cache searches 65.5%, serial 44%. | Run seeding first (see run book). Not fixed in code. |
-| 7 | Cache rows differ from a fresh search in up to 0.03% of rows. | Section 2. | Accepted. Marginal hits only. Document the cache path in the run notes. |
+| 7 | Cache rows differ from a fresh search in up to 0.03% of rows. | Section 2. Stock rows for identical sequences split between two rows in the seed genomes (for example 22 to 19 for one *P. oryzae* sequence; 45 to 43 for one *A. fumigatus* sequence). | When two rows exist, the better one is kept (hit beats no-hit, then higher bit score, then lower e-value, then lower seed id), independent of order. The rule is tested by replay (section 7.4). |
 | 8 | Memory. A scratch run reached 12.6 GB RSS. | Probably page cache; not confirmed. | The `eggnog` label requests 16 GB. Not changed. |
 | 9 | Seeding all genomes costs time and disk. | 1,855 genomes took 1,572 s with 2 workers (0.85 s per genome). | Estimate for 10,629 genomes: about 2.5 h on 2 workers. Disk about 14 GB (extrapolated, not measured). |
 | 10 | 130 of 10,629 stock outputs have under 50% of proteins annotated. | Dry run. | `--min-annotated-frac` (default 0.10) skips only the worst; use a higher value if you want to exclude these. |
 | 11 | `--dmnd_algo ctg` looks like a free speed-up. | Section 2.4. | Not used. |
-| 12 | **Batching changes some emapper results.** Pooled queries give a different best seed for some marginal hits. | Section 7.1: solo run equals stock (7,141 of 7,141 rows); in the batch 0.6% of the rows of one genome differ. Whole wave: 263 of 715,167 rows (0.037%) from searches, 254 of them in *R. solani*. | Not fixed. It is a trade-off: batch size 1 reproduces stock exactly but pays about 590 s of fixed cost per genome. The decision is open (section 9). |
+| 12 | **Pooled query sets above about 33.5 M letters gave different rows.** Diamond 2.0.15 source switches from query-indexed to double-indexed search near this size. | One 34.9 M-letter pool: 256 of 72,428 searched rows differ from stock (0.35%). The other 7 wave pools (8.2 to 25.2 M letters): 0 to 1 differing rows in each of 6 pools, 6 in the 19.8 M pool. Same pool with `--dmnd_algo 1`: 7 differ (0.010%); two halves under 28 M letters in auto mode: 22 differ (0.030%). | The module forces `--dmnd_algo 1` (not in the cache hash). Evidence is one large pool and one small test (1,000 proteins identical). The mechanism is a correlation plus a source constant, not a diamond test. |
 | 13 | The DB copy puts a heavy read load on shared storage. | The DB is 50.9 GB. 8 tasks that started together copied it in 250 to 260 s each, about 1.6 GB/s in total. At B=10 the model has 5,381 tasks, which is about 274 TB of reads if every task copies. | The threshold (weakness 4) removes the copy for small tasks. Larger batches also reduce it (B=50: 4,847 tasks in the model, a small change). Not solved for large tasks. |
-| 14 | The linear time model underestimates large batches. | 70,776 sequences: model 48 min, measured 82 min. | Use the model for ranking, not for time limits. Keep the `eggnog` label time at 4 h or more. |
+| 14 | The linear time model underestimates large batches. | 70,776 sequences: model 48 min, measured 82 min. The same pool with `--dmnd_algo 1` took 45.5 min of emapper time plus a 62 s copy. The slow run was probably the algorithm switch (not tested). | Use the model for ranking, not for time limits. Keep the `eggnog` label time at 4 h or more. |
 
 ## 7. Wave test through `BFD_FUNCTIONAL` on Slurm `short`
 
@@ -255,19 +261,20 @@ queue `short`, `--constraint=milan`, 8 CPUs and 16 GB per task, `eggnog_batch_si
 
 How to read this:
 
-- The cache is not the main source of differences. Cached rows differ from stock in 18 of
-  715,167 rows. Rows from fresh searches differ in 263 rows, 254 of them in *R. solani*.
-- The *R. solani* differences are not explained. It is not a cache effect (all 254 rows were
-  searched). A consistent explanation is that emapper/diamond results for marginal hits depend
-  on the composition of the query set, because the same sequence was searched together with a
-  different set of queries than in the stock run. The earlier fresh-search test (section 2.3)
-  saw this at 0.03% of rows. *R. solani* has a high share of weak hits, but I did not show that
-  this causes the difference. A diagnostic run of one *R. solani* genome alone is in
-  section 7.1.
+- Cached rows differ from stock in 18 of about 465,000 rows (0.004%). Rows from sequences
+  emapper searched in this run differ in 263 of 249,757 (0.11%); 256 of the 263 are in one
+  task (see 7.3).
+- Task size explains more than species. Per task, searched rows that differ: 0 of 43,027
+  (25.2 M letters), 1 of 35,231 (17.5 M), 6 of 38,586 (19.8 M), 0 in the four smaller tasks,
+  and 256 of 57,544 (34.9 M). *R. solani* looked special only because 6 of its 8 genomes were in
+  the largest task. The 2 *R. solani* genomes in the 19.8 M task had 0 of 20,440 rows differ.
+- The rows that differ are not all marginal. In genome F6B9087F, 30 of 33 differing rows change
+  `eggNOG_OGs`, 18 change `Description` and 13 change `KEGG_ko`. Bit scores change by -29 to
+  +37. In 31 of 33 rows the new seed ortholog is not in the solo hit list.
 - The 6.8x task-hour gain is for this sample. These species were chosen because they have
   many genomes and a seeded cache. It is above the model range of 2.5x to 3.8x for the whole
   remaining set (section 5). Use the model range for planning.
-- The model underestimates the largest task. For the batch with 70,776 sequences to search
+- The model underestimates the largest task, probably because of the same algorithm switch (not tested). For the batch with 70,776 sequences to search
   the model gives 591 + 251 + 29 x 70.8 = 2,900 s (48 min). The task took 82 min. Diamond time
   per sequence is higher for large mixed batches than the 9-point fit suggests. Across all 8
   tasks the model gives 4.2 h and the measurement is 5.1 h (18% low).
@@ -285,14 +292,10 @@ the stock output and with the wave output (`eggnog_bench/solo/`).
 | solo emapper vs stock | 7,141 / 7,141 | 7,141 | 0 | 0 | 0 |
 | solo emapper vs wave module | 7,141 / 7,149 | 7,108 | 33 | 0 | 8 |
 
-Result: a single-genome emapper run reproduces the stock output exactly. The same genome
-searched inside a 10-genome batch (70,776 pooled sequences) gives different rows for 0.6% of
-its rows. So **pooling queries in one emapper run changes some marginal results.** This is a
-property of batching, not of the cache. The mechanism is not established (I did not test
-diamond settings). In the 33 differing rows the best seed ortholog changed in all 33. The
-median e-value of the stock row was 3.1e-12 and of the new row 1.3e-13, so the new rows are
-not weaker. The 8 extra rows have e-values from 7e-7 to 9e-4. Six of the 33 stock rows have
-an e-value of 1e-5 or worse, against 4.2% of all rows of this genome.
+Result: a single-genome emapper run (4.2 M query letters) reproduces the stock output exactly.
+The same genome inside the 34.9 M-letter pool gives different rows for 0.6% of its rows. See
+7.3 for the cause. In the 33 differing rows the best seed ortholog changed in all 33, and
+the rows are not all weak: see the bullet list above.
 
 ### 7.2 Second pass (all sequences cached)
 
@@ -305,6 +308,48 @@ Result:
 - 80 of 80 output files are byte-identical to the first pass. The cache therefore returns the
   same rows each time, and the second pass read the compacted snapshots correctly.
 - First pass for comparison: 20 to 82 min per task.
+
+### 7.3 Diamond algorithm experiment on the 34.9 M-letter pool
+
+The pooled sequences of the largest wave task (70,776 sequences, 34,906,102 letters) were
+searched again on a scratch DB (`eggnog_bench/algo_exp/`, diamond 2.0.15 in the container) and
+compared with stock for the 10 genomes of that task (72,428 rows):
+
+| Search | Rows that differ from stock | emapper time | RSS (`time -v`) |
+|---|---|---|---|
+| Original wave task, auto mode | 256 (0.353%) | task 82 min including a 250 s copy | not measured |
+| `--dmnd_algo 1`, whole pool | 7 (0.010%) | 45.5 min | 9.8 GB |
+| Auto mode, two halves of 17.45 M letters | 22 (0.030%) | 50.7 and 17.4 min (two nodes) | 7.4 GB |
+
+Both changes remove most of the differences. `--dmnd_algo 1` is closest to stock and keeps one
+emapper call. Limits: one pool; the species mix is mostly *R. solani*; I did not run diamond
+with `--log` to read the algorithm line; the node load differed between the runs (the halves
+took 50.7 and 17.4 min for the same size). The module now passes `--dmnd_algo 1`
+(`eggnog_dmnd_algo`). The flag is not part of the cache hash. On small pools it gave identical
+rows (1,000 proteins), so caches seeded without the flag stay valid. The wave caches from the
+34.9 M-letter task were written from auto-mode rows: do not use the wave cache directory for
+production.
+
+### 7.4 Replay of the order-independent row rule
+
+Method (`eggnog_bench/replay_rule/replay.py`, Slurm job 33433120): seed the 8 wave species from
+the existing stock outputs with the 80 wave genomes excluded, using the new rule; then read every
+wave protein that the first-wins cache had served and compare it with the stock row.
+
+| Check | Result |
+|---|---|
+| Seeding repeat conflicts, per species | *A. fumigatus* 45, *P. oryzae* 25, *C. auris* 100, *F. oxysporum* 138, *S. cerevisiae* 3, *R. solani* 7, *R. arrhizus* 12, *C. neoformans* 0 |
+| Order test: *R. arrhizus* (77,344 entries) and *C. neoformans* (97,566), forward and reverse genome order | Entries identical in both (0 rows differ) |
+| Cached rows replayed | 496,652 |
+| Rows that differ from stock, first-wins (earlier run) | 18 |
+| Rows that differ from stock, new rule | 28 (22 differ, 3 only in stock, 3 only in the cache) |
+
+Reading: the rule makes the cache independent of seeding order, which first-wins was not. It
+does **not** bring the cache closer to stock: 10 more rows disagree with stock (28 against 18 of
+about 497,000, 0.006% against 0.004%). This is expected, because the highest-scoring row is not
+the row most stock runs happened to give. The 3 extra only-in-cache rows come from "a hit beats
+a no-hit". Whether the new rule is better in a biological sense was not tested. The order test
+covers two species, not all.
 
 ## 8. Run book
 
@@ -322,11 +367,10 @@ Result:
 
 ## 9. Open decisions
 
-1. **Batch size.** `eggnog_batch_size=10` (default now) gives the gain in section 5. Batch size 1
-   gives stock-identical results for searched rows, but it loses most of the gain (the fixed
-   cost of about 590 s per task). The data do not give a batch size that avoids the
-   composition effect. Choose one: keep 10, or reduce it for species where exact stock
-   reproduction matters.
+1. **Batch size.** `eggnog_batch_size=10` stays the default. With `--dmnd_algo 1` the pooled
+   result did not depend on pool size in the one large test. Batch size 1 is no longer needed
+   for exactness. Pools above about 35 M letters (10 genomes of 3.5 M letters) are not tested
+   beyond this one case.
 2. **Seed the whole set.** About 2.5 h on 2 workers (estimate from 1,855 genomes). Needs the
    owner's approval because it writes about 14 GB (extrapolated) to `eggnog_cache`.
 3. **`run_eggnog`** is still false in `params_full_nomerge.yaml`.

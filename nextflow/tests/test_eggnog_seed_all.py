@@ -209,6 +209,10 @@ class Defaults(unittest.TestCase):
         self.assertIn('"--itype proteins -m diamond --no_file_comments ${params.eggnog_extra_args ?: \'\'}".trim()', mod)
         self.assertIn('hashText    = "${emapperArgs} sif=${params.eggnog_sif}"', mod)
         self.assertIn('cacheTag    = "${params.eggnog_cache_version}_db-${dbReal}"', mod)
+        # --dmnd_algo is passed to emapper but must stay out of the cache hash text
+        self.assertIn("${emapperArgs} ${algoArg}", mod)
+        self.assertNotIn("algoArg}\"", mod.split("hashText")[1].split("\n")[0])
+        self.assertIn('eggnog_dmnd_algo', cfg)
 
 
 class ConfigParams(unittest.TestCase):
@@ -220,7 +224,7 @@ class ConfigParams(unittest.TestCase):
         for g in schema.get("$defs", schema.get("definitions", {})).values():
             props.update(g.get("properties", {}))
         props.update(schema.get("properties", {}))
-        for name in ("eggnog_scratch_min_seqs", "eggnog_compact", "eggnog_cache_version"):
+        for name in ("eggnog_scratch_min_seqs", "eggnog_compact", "eggnog_cache_version", "eggnog_dmnd_algo"):
             self.assertIn(name, cfg)
             self.assertIn(name, props, name + " missing from nextflow_schema.json")
         self.assertEqual(props["eggnog_scratch_min_seqs"]["default"], 3000)

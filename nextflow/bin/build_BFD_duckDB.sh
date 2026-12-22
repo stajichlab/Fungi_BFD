@@ -211,6 +211,17 @@ CREATE TABLE kofam(species_prefix VARCHAR, protein_id VARCHAR, ko VARCHAR,
 " "$DB"
 fi
 
+# DeepKOALA (RUN_DEEPKOALA): one row per protein with a KO at or above the KO's threshold.
+# Empty typed table when deepkoala.parquet does not exist yet (run_deepkoala is opt-in).
+if [ -f "$SRC/deepkoala.parquet" ]; then
+mkview deepkoala deepkoala.parquet              1
+else
+duckdb -c "
+CREATE TABLE deepkoala(species_prefix VARCHAR, protein_id VARCHAR, ko VARCHAR,
+    probability FLOAT, threshold FLOAT, definition VARCHAR, ec VARCHAR, model_release VARCHAR);
+" "$DB"
+fi
+
 mkview wolfpsort wolfpsort.parquet              1
 mkview predgpi   predgpi.parquet                1
 mkview tmhmm     tmhmm.parquet                  1

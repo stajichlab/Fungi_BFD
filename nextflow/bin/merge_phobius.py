@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Merge per-species phobius.pl -short output into a tables-loadable CSV.
 
--short format columns: SEQENCE_ID  TM  SP  Prediction
+-short format columns: SEQENCE ID  TM  SP  PREDICTION (phobius.pl spells it that way,
+with a space, so the header line splits into "SEQENCE" and "ID").
 """
 
 import csv
@@ -26,7 +27,7 @@ def main():
             with gzip.open(f, "rt") as fh:
                 for line in fh:
                     fields = line.split()
-                    if len(fields) < 4 or fields[0] == "SEQENCE_ID":
+                    if len(fields) < 4 or fields[0] in ("SEQENCE", "SEQENCE_ID"):
                         continue
                     protein_id, tm_count, sp, prediction = fields[0], fields[1], fields[2], fields[3]
                     if tm_count == "0" and sp == "0":

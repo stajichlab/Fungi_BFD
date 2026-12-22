@@ -323,5 +323,50 @@ class Seed(Base):
         self.assertEqual(set(rows), {"G_1", "G_3"})
 
 
+class RowRule(unittest.TestCase):
+    """The kept row must not depend on the order rows are seen."""
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(NF / "bin"))
+        import eggnog_cache as ec
+        cls.ec = ec
+
+    def row(self, seed, ev, score):
+        return (True, "%s\t%s\t%s\tOG\t" % (seed, ev, score))
+
+    def test_order_independent(self):
+        import itertools
+        rows = [None, (False, None), self.row("A", "1e-5", "50"), self.row("B", "1e-7", "60"),
+                self.row("C", "1e-7", "60"), self.row("A", "1e-9", "60")]
+        rows = [r for r in rows if r is not None]
+        for perm in itertools.permutations(rows):
+            best = None
+            for r in perm:
+                if best is None or self.ec.better(r, best):
+                    best = r
+            self.assertEqual(best, self.row("A", "1e-9", "60"))
+
+    def test_hit_beats_no_hit(self):
+        self.assertTrue(self.ec.better(self.row("A", "1e-3", "40"), (False, None)))
+        self.assertFalse(self.ec.better((False, None), self.row("A", "1e-3", "40")))
+
+    def test_identical_row_is_not_better(self):
+        r = self.row("A", "1e-5", "50")
+        self.assertFalse(self.ec.better(r, r))
+
+
+class Split(Base):
+    def test_split_by_letters(self):
+        fa = os.path.join(self.tmp, "m.faa")
+        with open(fa, "w") as fh:
+            for i in range(5):
+                fh.write(">s%d\n%s\n" % (i, "M" * 40))
+        r = subprocess.run([sys.executable, str(NF / "bin" / "eggnog_cache.py"), "split", "--fasta", fa,
+                            "--prefix", os.path.join(self.tmp, "c"), "--max-letters", "100"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "3")           # 2 + 2 + 1 records
+        self.assertEqual(sum(open(os.path.join(self.tmp, "c_%d.faa" % i)).read().count(">") for i in (1, 2, 3)), 5)
+
+
 if __name__ == "__main__":
     unittest.main()
