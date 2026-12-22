@@ -19,9 +19,9 @@ The database is almost entirely views. Normally one object holds data:
 
 - `swissprot_subject` (575,503 rows), materialized by the builder
 
-Up to three more can appear: when `targetP.parquet`, `deeploc.parquet` or
-`kofam.parquet` is absent the builder creates an empty typed **table** in place
-of the view, so a build missing those inputs lists up to four tables rather than one.
+Up to four more can appear: when `targetP.parquet`, `deeploc.parquet`, `kofam.parquet` or
+`deepkoala.parquet` is absent the builder creates an empty typed **table** in place
+of the view, so a build missing those inputs lists up to five tables rather than one.
 
 The labels layer (`v_genome_labels`, `v_genome_traits`, the FungalTraits and
 SUBPHYLUM reference tables) is not built here. It moved to `BFD_dashboard` on

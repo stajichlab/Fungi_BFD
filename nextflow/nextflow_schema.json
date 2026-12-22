@@ -810,6 +810,11 @@
                     "default": false,
                     "description": "Run KOfam KEGG Orthology annotation (RUN_KOFAM, KofamScan-equivalent with pyhmmer)."
                 },
+                "run_deepkoala": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Run DeepKOALA KEGG Orthology assignment (RUN_DEEPKOALA, GPU)."
+                },
                 "run_phobius": {
                     "type": "boolean",
                     "default": false,
@@ -936,6 +941,31 @@
                     "exclusiveMinimum": 0,
                     "default": 1.0,
                     "description": "Multiplier for the ko_list bit-score thresholds (KofamScan -T)."
+                },
+                "deepkoala_sif": {
+                    "type": "string",
+                    "description": "DeepKOALA image (deepkoala_container); the models are not in it."
+                },
+                "deepkoala_db_dir": {
+                    "type": "string",
+                    "default": "/srv/projects/db/deepkoala",
+                    "description": "Folder with one <YYYYMM>/ model release per subfolder."
+                },
+                "deepkoala_release": {
+                    "type": ["string", "integer"],
+                    "default": "202612",
+                    "description": "Model release (YYYYMM). Part of the output file name and of deepkoala.parquet (model_release)."
+                },
+                "deepkoala_gpu": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Run DeepKOALA on a GPU; false uses the CPU."
+                },
+                "deepkoala_batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1500,
+                    "description": "Genomes per RUN_DEEPKOALA task, sorted by species."
                 },
                 "deeptmhmm_sif": {
                     "type": "string",
