@@ -12,17 +12,20 @@ import sys
 import argparse
 from collections import defaultdict
 
+from merge_manifest import add_input_args, input_paths
+
 
 def main():
     parser = argparse.ArgumentParser(description="Merge run_dbcan CGC results")
-    parser.add_argument("cgc_tsvs", nargs="+", help="*.cgc.tsv.gz files")
+    add_input_args(parser, "cgc_tsvs", "*.cgc.tsv.gz files")
     parser.add_argument("-o", "--outfile", default="cazy_cgc.csv")
     args = parser.parse_args()
+    files = input_paths(parser, args, "cgc_tsvs")
 
     with open(args.outfile, "w", newline="") as of:
         w = csv.writer(of)
         w.writerow(['species_prefix', 'cgc_id', 'contig', 'gene_ids'])
-        for f in sorted(args.cgc_tsvs):
+        for f in files:
             species_prefix = f.split("/")[-1].split(".")[0]
             genes_by_cgc = defaultdict(list)
             contig_by_cgc = {}

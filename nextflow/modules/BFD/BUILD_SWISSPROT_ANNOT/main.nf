@@ -22,7 +22,7 @@ process BUILD_SWISSPROT_ANNOT {
     // staleness inputs in BFD_FUNCTIONAL.nf).
     script:
     """
-    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'sql/merge'])}
+    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'bin/merge_manifest.py', 'sql/merge'])}
     set -euo pipefail
     python3 ${projectDir}/bin/parse_uniprot_sprot.py ${dat} -o swissprot_annot.csv
     module load duckdb 2>/dev/null || true

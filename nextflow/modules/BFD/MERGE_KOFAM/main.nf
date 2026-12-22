@@ -7,7 +7,7 @@ process MERGE_KOFAM {
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path(results)
+        path manifest
 
     output:
         path("kofam.parquet"), emit: parquet
@@ -16,11 +16,10 @@ process MERGE_KOFAM {
     def dm = "python3 ${projectDir}/bin/duckdb_merge.py --threads ${task.cpus} " +
              "--memory-limit ${(task.memory.toGiga() * 0.75) as int}GB"
     """
-    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'sql/merge/kofam.sql'])}
+    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'bin/merge_manifest.py', 'sql/merge/kofam.sql'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
-    printf '%s\\n' ${results} | LC_ALL=C sort > kofam.files
-    ${dm} --sql ${projectDir}/sql/merge/kofam.sql --files kofam.files --out kofam.parquet --temp-dir \${SCRATCH:-\$PWD}
+    ${dm} --sql ${projectDir}/sql/merge/kofam.sql --files ${manifest} --out kofam.parquet --temp-dir \${SCRATCH:-\$PWD}
     ${coverageCheck('kofam.parquet')}
     """
 

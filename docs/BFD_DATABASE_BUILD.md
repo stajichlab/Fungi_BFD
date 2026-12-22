@@ -57,6 +57,12 @@ that is on you.
 Every table is produced by a `MERGE_*` Nextflow process that globs
 `results/function/<tool>/` and writes one Parquet file.
 
+The files are passed as one manifest (a list of paths), not staged. See
+[ADDING_A_BFD_TOOL.md](ADDING_A_BFD_TOOL.md) for why, and for how to add a tool.
+
+A failed merge does not fail the run: after three tries the task is ignored and
+Nextflow exits 0. Check the log for `failed=0` before you use the tables.
+
 ### Control parameters
 
 Set in `nextflow/nextflow.config`, overridden per run by a params file.

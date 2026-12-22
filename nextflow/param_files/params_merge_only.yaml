@@ -38,6 +38,7 @@ run_predgpi: false
 run_busco_genome: false
 run_busco_pep: false
 run_eggnog: false
+run_deepkoala: false
 run_phobius: false
 run_tcdb: false
 run_antismash: false

@@ -8,7 +8,7 @@ process MERGE_ANTISMASH {
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path(tables)
+        path manifest
 
     output:
         path("bgc_cluster.parquet"),      emit: parquet
@@ -21,11 +21,10 @@ process MERGE_ANTISMASH {
     def cov = (!params.merge_all.toBoolean() || params.allow_shrink.toBoolean()) ? '' :
         "python3 ${projectDir}/bin/check_table_coverage.py --new bgc_cluster.parquet --old ${tablesDir()}/bgc_cluster.parquet --key locustag --min-frac ${params.coverage_min_frac} || exit 1"
     """
-    # code md5 (task cache key): ${codeMd5(['bin/merge_antismash.py', 'sql/merge/antismash.sql'])}
+    # code md5 (task cache key): ${codeMd5(['bin/merge_antismash.py', 'bin/merge_manifest.py', 'sql/merge/antismash.sql'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
-    printf '%s\\n' ${tables} | LC_ALL=C sort > antismash.files
-    python3 ${projectDir}/bin/merge_antismash.py --threads ${task.cpus} -o . @antismash.files
+    python3 ${projectDir}/bin/merge_antismash.py --threads ${task.cpus} -o . --manifest ${manifest}
     ${cov}
     """
 

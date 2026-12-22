@@ -2,13 +2,12 @@ include { tablesDir; coverageCheck; codeMd5 } from '../../common/utils.nf'
 
 // One row per protein with a DeepKOALA KO at or above the KO's threshold.
 // DuckDB parses the per-genome files directly (bin/duckdb_merge.py + sql/merge/deepkoala.sql).
-// The input is a manifest (toManifest() in utils.nf), not one staged file per genome.
 process MERGE_DEEPKOALA {
     label      'merge'
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path(manifest)
+        path manifest
 
     output:
         path("deepkoala.parquet"), emit: parquet
@@ -17,7 +16,7 @@ process MERGE_DEEPKOALA {
     def dm = "python3 ${projectDir}/bin/duckdb_merge.py --threads ${task.cpus} " +
              "--memory-limit ${(task.memory.toGiga() * 0.75) as int}GB"
     """
-    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'sql/merge/deepkoala.sql'])}
+    # code md5 (task cache key): ${codeMd5(['bin/duckdb_merge.py', 'bin/merge_manifest.py', 'sql/merge/deepkoala.sql'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
     ${dm} --sql ${projectDir}/sql/merge/deepkoala.sql --files ${manifest} --out deepkoala.parquet \\

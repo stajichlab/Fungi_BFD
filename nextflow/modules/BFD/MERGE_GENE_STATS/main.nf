@@ -30,7 +30,7 @@ process MERGE_GENE_STATS {
     def excl = [gene_transcripts: 'CDS_sequence', gene_proteins: 'peptide', gene_introns: 'seq'].get(table, '')
     def upper = table == 'gene_introns' ? 'splice_5,splice_3' : ''
     """
-    # code md5 (task cache key): ${codeMd5(['bin/manifest_to_parquet.py'])}
+    # code md5 (task cache key): ${codeMd5(['bin/manifest_to_parquet.py', 'bin/merge_manifest.py'])}
     set -euo pipefail
     module load duckdb 2>/dev/null || true
     start=\$(date +%s)
