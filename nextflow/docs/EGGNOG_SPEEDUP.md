@@ -5,8 +5,8 @@ reference for the cache layout and the parameters. This page gives the evidence,
 projected gain, the weaknesses, and the run book.
 
 All numbers below were measured on UCR HPCC in December 2026 unless the text says
-"model" or "estimate". Raw scripts and logs are in
-`BFD_function_full/eggnog_bench/` (see "Where the evidence is").
+"model" or "estimate". Raw scripts, logs and result tables are in
+`BFD_function_full/eggnog_bench_evidence.tar.zst` (see "Where the evidence is").
 
 ## Summary
 
@@ -377,5 +377,18 @@ covers two species, not all.
 
 ## 10. Where the evidence is
 
-`BFD_function_full/eggnog_bench/`: `out/`, `cache_e2e/`, `validation/` (multi-species,
-fresh, algo, model), `seed_all/` (dry run), `wave/` (mixed-species wave).
+The test folder `BFD_function_full/eggnog_bench/` was deleted on 2026-12-22 (7.8 GB).
+Its scripts, Slurm logs and result tables (172 files) are kept in
+`BFD_function_full/eggnog_bench_evidence.tar.zst` (3.1 MB). The paths in this document
+(`eggnog_bench/...`) are paths inside that archive. The archive has: `cache_proto/`, `cache_e2e/`,
+`validation/` (multi-species, fresh, algo, model), `seed_all/` (dry run and production
+seeding), `wave/` (mixed-species wave), `solo/`, `algo_exp/` and `replay_rule/`.
+The Nextflow work folders, test caches, eggNOG output copies (including all of `out/`) and
+FASTA files were not kept.
+
+List or extract it with:
+
+```bash
+zstd -dc eggnog_bench_evidence.tar.zst | tar -tf -
+zstd -dc eggnog_bench_evidence.tar.zst | tar -xf - eggnog_bench/wave/
+```
