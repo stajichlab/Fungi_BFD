@@ -805,6 +805,11 @@
                     "default": false,
                     "description": "Run eggnog-mapper (RUN_EGGNOG) for GO/KEGG/orthology annotation."
                 },
+                "run_kofam": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Run KOfam KEGG Orthology annotation (RUN_KOFAM, KofamScan-equivalent with pyhmmer)."
+                },
                 "run_phobius": {
                     "type": "boolean",
                     "default": false,
@@ -894,6 +899,43 @@
                     "type": "string",
                     "default": "",
                     "description": "Extra emapper.py arguments. They are part of the cache key."
+                },
+                "kofam_sif": {
+                    "type": "string",
+                    "description": "pykofamsearch image (pyhmmer 0.10.15) that runs bin/kofam_batch.py and builds the KOfam pickle."
+                },
+                "kofam_db_dir": {
+                    "type": "string",
+                    "default": "/srv/projects/db/koscan/2023-07-11",
+                    "description": "Pinned KOfam release directory with ko_list and profiles/. Its resolved name is the release tag of the pickle."
+                },
+                "kofam_pkl_dir": {
+                    "type": "string",
+                    "description": "Where SETUP_KOFAM_DB stores kofam_<release>.pkl.gz (built once per release)."
+                },
+                "kofam_species_min": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 4,
+                    "description": "A species with at least this many genomes gets RUN_KOFAM batches of its own."
+                },
+                "kofam_batch_size_species": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 24,
+                    "description": "Most genomes per RUN_KOFAM batch of one species (split into nearly equal batches)."
+                },
+                "kofam_batch_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 4,
+                    "description": "Genomes per RUN_KOFAM batch for species with fewer than kofam_species_min genomes (pooled, sorted by species)."
+                },
+                "kofam_threshold_scale": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "default": 1.0,
+                    "description": "Multiplier for the ko_list bit-score thresholds (KofamScan -T)."
                 },
                 "deeptmhmm_sif": {
                     "type": "string",

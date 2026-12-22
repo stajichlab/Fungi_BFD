@@ -199,6 +199,18 @@ CREATE TABLE deeploc(species_prefix VARCHAR, protein_id VARCHAR, model VARCHAR,
 " "$DB"
 fi
 
+# KOfam (RUN_KOFAM): one row per protein and KO above the ko_list threshold.
+# Empty typed table when kofam.parquet does not exist yet (run_kofam is opt-in).
+if [ -f "$SRC/kofam.parquet" ]; then
+mkview kofam     kofam.parquet                  1
+else
+duckdb -c "
+CREATE TABLE kofam(species_prefix VARCHAR, protein_id VARCHAR, ko VARCHAR,
+    threshold DOUBLE, score DOUBLE, evalue DOUBLE, score_type VARCHAR,
+    definition VARCHAR, ec VARCHAR);
+" "$DB"
+fi
+
 mkview wolfpsort wolfpsort.parquet              1
 mkview predgpi   predgpi.parquet                1
 mkview tmhmm     tmhmm.parquet                  1
