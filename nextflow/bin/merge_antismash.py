@@ -12,11 +12,14 @@ only collects the files and fills the placeholders. No sequences are stored.
 Header-only files (genomes with no cluster) are fine. Files with no header at all (empty
 gzip, e.g. from the stub block) are skipped. Hits above --topn are dropped (default 5).
 
-Usage: merge_antismash.py [-o OUTDIR] [--topn 5] FILE [FILE ...]
-An argument "@LIST" reads one path per line from the file LIST (needed above ~20,000 genomes,
-where the paths no longer fit in the 2 MB argument limit).
+Usage: merge_antismash.py [-o OUTDIR] [--topn 5] (--manifest FILE | FILE [FILE ...])
+The pipeline passes --manifest (toManifest() in modules/common/utils.nf). By hand, an argument
+"@LIST" reads one path per line from the file LIST: above ~20,000 genomes the paths no longer
+fit in the 2 MB argument limit.
 """
 import argparse, gzip, os, subprocess, sys
+
+from merge_manifest import add_input_args, input_paths
 
 KINDS = ("regions", "cds", "known", "known_pairs")
 
@@ -35,7 +38,7 @@ def usable(path):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("files", nargs="+")
+    add_input_args(ap, "files", "*.antismash.{regions,cds,known,known_pairs}.tsv.gz files, or @LIST")
     ap.add_argument("-o", "--outdir", default=".")
     ap.add_argument("--topn", type=int, default=5)
     ap.add_argument("--sql", default=None, help="SQL template (default: nextflow/sql/merge/antismash.sql)")
@@ -48,6 +51,7 @@ def main():
         else:
             files.append(f)
     a.files = files
+    a.files = input_paths(ap, a, "files")
 
     by = {k: [] for k in KINDS}
     skipped = 0

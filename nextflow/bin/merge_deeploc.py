@@ -21,7 +21,8 @@ import argparse
 import re
 import subprocess
 import sys
-from pathlib import Path
+
+from merge_manifest import add_input_args, input_paths
 
 # (column name in the DeepLoc CSV, column name in the Parquet table)
 PROB_COLUMNS = [
@@ -105,7 +106,7 @@ def check_inputs(files: list[str]) -> None:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("inputs", nargs="+", help="*.deeploc_<model>.csv.gz files")
+    add_input_args(ap, "inputs", "*.deeploc_<model>.csv.gz files")
     ap.add_argument("-o", "--outfile", default="deeploc.parquet")
     ap.add_argument("--duckdb", default="duckdb", help="duckdb CLI to run")
     ap.add_argument("--memory-limit", default="",
@@ -114,7 +115,7 @@ def main():
     ap.add_argument("--sql-only", action="store_true", help="print the SQL and exit")
     args = ap.parse_args()
 
-    files = sorted(str(Path(f)) for f in args.inputs)
+    files = input_paths(ap, args, "inputs")
     check_inputs(files)
     sql = build_sql(files, args.outfile, args.memory_limit, args.threads)
     if args.sql_only:

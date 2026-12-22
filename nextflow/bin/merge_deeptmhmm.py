@@ -11,17 +11,20 @@ import gzip
 import sys
 import argparse
 
+from merge_manifest import add_input_args, input_paths
+
 
 def main():
     parser = argparse.ArgumentParser(description="Merge DeepTMHMM TMRs.gff3 results")
-    parser.add_argument("gff3s", nargs="+", help="*.deeptmhmm.gff3.gz files")
+    add_input_args(parser, "gff3s", "*.deeptmhmm.gff3.gz files")
     parser.add_argument("-o", "--outfile", default="deeptmhmm.csv")
     args = parser.parse_args()
+    files = input_paths(parser, args, "gff3s")
 
     with open(args.outfile, "w", newline="") as of:
         w = csv.writer(of)
         w.writerow(['species_prefix', 'protein_id', 'feature', 'start', 'end'])
-        for f in sorted(args.gff3s):
+        for f in files:
             with gzip.open(f, "rt") as fh:
                 for line in fh:
                     if line.startswith("#") or not line.strip():

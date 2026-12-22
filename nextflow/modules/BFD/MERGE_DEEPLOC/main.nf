@@ -1,4 +1,4 @@
-include { tablesDir } from '../../common/utils.nf'
+include { tablesDir; codeMd5 } from '../../common/utils.nf'
 
 // One row per protein (DeepLoc predicts every protein), so this table is large
 // at full BFD scale. bin/merge_deeploc.py reads the gz CSVs with DuckDB and
@@ -8,7 +8,7 @@ process MERGE_DEEPLOC {
     publishDir path: { tablesDir() }, mode: 'copy'
 
     input:
-        path(results)
+        path manifest
 
     output:
         path("deeploc.parquet"), emit: parquet
@@ -18,9 +18,11 @@ process MERGE_DEEPLOC {
     // the task memory; it spills the ORDER BY to duckdb_tmp/ in the work dir.
     def mem_gb = Math.max(1, (task.memory.toGiga() * 0.75) as int)
     """
+    # code md5 (task cache key): ${codeMd5(['bin/merge_deeploc.py', 'bin/merge_manifest.py'])}
+    set -euo pipefail
     module load duckdb 2>/dev/null || true
     python3 ${projectDir}/bin/merge_deeploc.py -o deeploc.parquet \\
-        --memory-limit ${mem_gb}GB --threads ${task.cpus} ${results}
+        --memory-limit ${mem_gb}GB --threads ${task.cpus} --manifest ${manifest}
     rm -rf duckdb_tmp
     """
 
