@@ -22,7 +22,19 @@ process RUN_PHOBIUS {
     """
     ${gzInflate(proteins)}
     module load phobius
-    phobius.pl -short ${proteins_plain} > ${meta.locustag}.phobius.short.txt
+    # phobius.pl rejects the whole file (exit 100) if one sequence holds a '*' (in-frame stop), so
+    # clean_proteins.py drops a final '*' and recodes an internal one to X. The task shell has no
+    # -e: without the checks below that failure left a header-only table that storeDir kept as a
+    # finished genome (6,274 of 24,354 genomes, 2026-12-21).
+    python3 ${projectDir}/bin/clean_proteins.py -i ${proteins_plain} -o phobius_in.faa || exit 1
+    phobius.pl -short phobius_in.faa > ${meta.locustag}.phobius.short.txt \\
+        || { echo "[ERROR] phobius.pl failed for ${meta.locustag}" >&2; exit 1; }
+    NSEQ=\$(grep -c '^>' phobius_in.faa)
+    NROW=\$(( \$(wc -l < ${meta.locustag}.phobius.short.txt) - 1 ))
+    if [ "\$NSEQ" -ne "\$NROW" ]; then
+        echo "[ERROR] ${meta.locustag}: \$NSEQ proteins but \$NROW Phobius rows" >&2; exit 1
+    fi
+    rm -f phobius_in.faa
     pigz ${meta.locustag}.phobius.short.txt
     """
 
