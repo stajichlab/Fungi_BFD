@@ -77,20 +77,57 @@ Batches of real BFD genomes, 32 threads:
 - The 16-genome and the 8-species runs shared one node, so those two times may be high.
 - Run one at a time, the 16 genomes would take about 147 min (16 x 9.2 min): the batch took 48.
 
+## Pipeline test run (2026-12-21)
+
+Isolated launch dir `/bigdata/stajichlab/jstajich/projects/kofamscan/nf_test` (only
+`run_kofam: true`; kofam and merge tasks sent to `short` by a local override config), 9 genomes:
+6 A. fumigatus and 3 genomes of single-genome species.
+
+| task | realtime | peak RSS | CPU |
+|---|---|---|---|
+| SETUP_KOFAM_DB (1.29 GB pickle) | 836 s | 8.7 GB | |
+| RUN_KOFAM, 6 A. fumigatus (59,727 proteins, 25,950 distinct, 56.6% duplicates) | 1,251 s | 22.5 GB | 3,092% |
+| RUN_KOFAM, 3 species (56,697 proteins, 56,327 distinct) | 1,788 s | 22.0 GB | 3,096% |
+| MERGE_KOFAM | 2 s | | |
+
+- kofamBatches made the expected 2 batches (one species batch, one pooled batch).
+- `tables/kofam.parquet`: 39,475 rows = the sum of the 9 per-genome files; 3,870 KOs.
+- The 5 genomes also in the 16-genome benchmark have byte-identical files.
+- A second launch submitted no task (stored genomes are skipped).
+
 ## Batching (kofamBatches in subworkflows/local/BFD_FUNCTIONAL.nf)
 
-Run time follows the number of distinct sequences, not genomes. In the BFD input
-(24,394 genomes, 6,483 species) 13,053 genomes are in 166 species with more than 16 genomes,
-and 4,509 species have one genome.
+Search time follows the distinct residues of a batch, not its genome or sequence count
+(32 threads, EPYC 7713):
+
+| batch | distinct residues | search | s per Mres | node |
+|---|---|---|---|---|
+| C. glabrata | 2.7 M | 274 s | 102 | alone |
+| 1 A. fumigatus | 4.9 M | 530 s | 109 | alone |
+| 4 A. fumigatus | 11.6 M | 1,004 s | 86 | alone |
+| 6 A. fumigatus (pipeline) | 13.6 M | 1,231 s | 90 | shared |
+| 3 species (pipeline) | 24.0 M | 1,768 s | 74 | shared |
+| 16 A. fumigatus | 20.0 M | 2,872 s | 144 | shared with the next row |
+| 8 species | 47.6 M | about 7,800 s (projected) | about 164 | shared |
+
+So about 75-110 s per million distinct residues, up to about 160 on a busy node. Genomes of
+species with fewer than 4 genomes: median 5.2 Mres each (p10 2.6, p90 7.5, max 13.5; 120
+sampled) and almost no shared sequences.
 
 | parameter | default | meaning |
 |---|---|---|
 | `kofam_species_min` | 4 | a species with at least this many genomes gets batches of its own |
-| `kofam_batch_size_species` | 24 | most genomes per one-species batch, split into nearly equal batches |
-| `kofam_batch_size` | 4 | genomes per batch for the other genomes, pooled and sorted by species |
+| `kofam_batch_size_species` | 16 | most genomes per one-species batch, split into nearly equal batches |
+| `kofam_batch_size` | 6 | genomes per batch for the other genomes, pooled and sorted by species |
 
-24 and 4 are estimates for about 1-1.5 h per task, not measured as such. Check `realtime` in
-the trace of the first production run and adjust.
+Expected per task: pooled 6 genomes, median ~31 Mres -> 39-57 min (p90 ~45 Mres -> 56-82 min);
+16 A. fumigatus genomes ~20 Mres -> 25-37 min; a species with ~50% shared sequences, 16
+genomes ~42 Mres -> 52-77 min. These are estimates from the rates above. For the 24,608
+genomes in BFD_function_full/samples.csv this gives 1,415 species batches + 1,409 pooled
+batches = 2,824 tasks. Check `realtime` in the trace of the first production run.
+
+Queue: the `kofam` label uses `epyc`. On 2026-12-21 a 32-CPU `epyc` job had an estimated
+start of 2027-01-05; `intel` 2026-12-23; `short` the same day (but a 2 h limit).
 
 ## Not done yet (possible next steps)
 
