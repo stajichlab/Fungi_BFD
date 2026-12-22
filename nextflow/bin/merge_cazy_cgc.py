@@ -32,8 +32,9 @@ def main():
                     cgc_id = row.get("CGC_id") or row.get("CGC#")
                     if not cgc_id:
                         continue
-                    gene_id = row.get("Gene_ID") or row.get("Protein_ID", "")
-                    contig = row.get("Contig_ID") or row.get("Contig", "")
+                    # run_dbcan cgc_standard_out.tsv headers use spaces ("Protein ID", "Contig ID"); older layouts used underscores
+                    gene_id = row.get("Gene_ID") or row.get("Protein_ID") or row.get("Protein ID", "")
+                    contig = row.get("Contig_ID") or row.get("Contig ID") or row.get("Contig", "")
                     genes_by_cgc[cgc_id].append(gene_id)
                     contig_by_cgc[cgc_id] = contig
             for cgc_id, genes in genes_by_cgc.items():

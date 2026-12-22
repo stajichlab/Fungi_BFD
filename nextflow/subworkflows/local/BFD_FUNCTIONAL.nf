@@ -28,9 +28,9 @@ include { RUN_PREDGPI   } from '../../modules/BFD/PREDGPI/main.nf'
 include { RUN_SWISSPROT } from '../../modules/BFD/SWISSPROT/main.nf'
 
 // ── New functional-annotation tools (2026-08-20 followup) ──────────────────
-include { RUN_EGGNOG      } from '../../modules/BFD/EGGNOG/main.nf'
 include { SETUP_KOFAM_DB  } from '../../modules/BFD/SETUP_KOFAM_DB/main.nf'
 include { RUN_KOFAM       } from '../../modules/BFD/KOFAM/main.nf'
+include { RUN_EGGNOG; COMPACT_EGGNOG } from '../../modules/BFD/EGGNOG/main.nf'
 include { RUN_PHOBIUS     } from '../../modules/BFD/PHOBIUS/main.nf'
 include { RUN_DEEPTMHMM   } from '../../modules/BFD/DEEPTMHMM/main.nf'
 include { SETUP_TCDB_DB   } from '../../modules/BFD/SETUP_TCDB_DB/main.nf'
@@ -251,6 +251,9 @@ workflow BFD_FUNCTIONAL {
                     }
                 }
         )
+        // Merge this run's new cache rows into the species snapshots when all tasks are done.
+        if (params.eggnog_use_cache.toString().toBoolean() && params.eggnog_compact.toString().toBoolean())
+            COMPACT_EGGNOG(RUN_EGGNOG.out.annotations.collect())
     }
     if (run_kofam) {
         // Batched: one task searches the distinct protein sequences of its genomes once

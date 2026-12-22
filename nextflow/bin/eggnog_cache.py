@@ -278,6 +278,10 @@ def cmd_plan(a):
     with open(os.path.join(a.out_dir, "plan.json"), "w") as fh:
         json.dump(stats, fh, indent=1)
     log("plan: %s" % json.dumps(stats))
+    for sp, c in caches.items():
+        if c.n_snapshot == 0 and not c.deltas:
+            log("WARNING: cache for species %s is COLD (no snapshot, no deltas): %s" % (sp, c.path))
+    log("cache dir: %s" % (a.cache_dir or "(cache disabled)"))
     pct = 100.0 * n_cached / max(1, n_cached + n_miss)
     log("plan: %d of %d unique sequences cached (%.1f%%); %d go to emapper"
         % (n_cached, n_cached + n_miss, pct, len(miss_seq)))
