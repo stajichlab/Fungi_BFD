@@ -29,6 +29,8 @@ include { RUN_SWISSPROT } from '../../modules/BFD/SWISSPROT/main.nf'
 
 // ── New functional-annotation tools (2026-08-20 followup) ──────────────────
 include { RUN_EGGNOG      } from '../../modules/BFD/EGGNOG/main.nf'
+include { SETUP_KOFAM_DB  } from '../../modules/BFD/SETUP_KOFAM_DB/main.nf'
+include { RUN_KOFAM       } from '../../modules/BFD/KOFAM/main.nf'
 include { RUN_PHOBIUS     } from '../../modules/BFD/PHOBIUS/main.nf'
 include { RUN_DEEPTMHMM   } from '../../modules/BFD/DEEPTMHMM/main.nf'
 include { SETUP_TCDB_DB   } from '../../modules/BFD/SETUP_TCDB_DB/main.nf'
@@ -54,6 +56,7 @@ include { MERGE_WOLFPSORT } from '../../modules/BFD/MERGE_WOLFPSORT/main.nf'
 include { MERGE_PREDGPI   } from '../../modules/BFD/MERGE_PREDGPI/main.nf'
 
 include { MERGE_EGGNOG    } from '../../modules/BFD/MERGE_EGGNOG/main.nf'
+include { MERGE_KOFAM     } from '../../modules/BFD/MERGE_KOFAM/main.nf'
 include { MERGE_PHOBIUS   } from '../../modules/BFD/MERGE_PHOBIUS/main.nf'
 include { MERGE_DEEPTMHMM } from '../../modules/BFD/MERGE_DEEPTMHMM/main.nf'
 include { MERGE_TCDB      } from '../../modules/BFD/MERGE_TCDB/main.nf'
@@ -111,6 +114,30 @@ def mergeInput(boolean useGlob, boolean ran, out_ch, String glob) {
     gatedGlob(ran ? out_ch.collect() : Channel.of(true), glob)
 }
 
+// RUN_KOFAM batches from a list of tuple(meta, proteins). A species with at least
+// params.kofam_species_min genomes gets batches of its own, of at most
+// params.kofam_batch_size_species genomes, split into nearly equal parts (17 genomes at
+// 16 -> 9 + 8, not 16 + 1). Genomes of smaller species are pooled, sorted by species, in
+// batches of params.kofam_batch_size. Everything is sorted (species, then LOCUSTAG), so
+// the batches are the same on -resume.
+def kofamBatches(List l) {
+    def minSp   = params.kofam_species_min as int
+    def bySp    = l.groupBy { it[0].species ?: '' }
+    def batches = []
+    def pool    = []
+    bySp.keySet().sort().each { sp ->
+        def items = bySp[sp].sort(false) { a, b -> a[0].locustag <=> b[0].locustag }
+        if (sp && items.size() >= minSp) {
+            def k = Math.ceil(items.size() / (params.kofam_batch_size_species as int)) as int
+            batches.addAll(items.collate(Math.ceil(items.size() / k) as int))
+        } else {
+            pool.addAll(items)
+        }
+    }
+    batches.addAll(pool.collate(params.kofam_batch_size as int))
+    batches.collect { b -> tuple(b.collect { it[0] }, b.collect { it[1] }) }
+}
+
 workflow BFD_FUNCTIONAL {
     take:
     proteins_ch   // tuple(meta, proteins)
@@ -136,6 +163,7 @@ workflow BFD_FUNCTIONAL {
     def run_swissprot = params.run_swissprot.toBoolean()
     def run_swissprot_annot = params.run_swissprot_annot.toBoolean()
     def run_eggnog    = params.run_eggnog.toBoolean()
+    def run_kofam     = params.run_kofam.toBoolean()
     def run_phobius   = params.run_phobius.toBoolean()
     def run_deeptmhmm = params.run_deeptmhmm.toBoolean()
     def run_tcdb      = params.run_tcdb.toBoolean()
@@ -222,6 +250,25 @@ workflow BFD_FUNCTIONAL {
                         tuple(batch.collect { it[0] }, batch.collect { it[1] })
                     }
                 }
+        )
+    }
+    if (run_kofam) {
+        // Batched: one task searches the distinct protein sequences of its genomes once
+        // (bin/kofam_batch.py). Run time follows the number of distinct sequences, not of
+        // genomes: strains of one species share most sequences (16 A. fumigatus genomes:
+        // 77% duplicates), genomes of different species almost none (1.9%). So batches
+        // are packed by species (kofamBatches, above). Only genomes with no stored output go
+        // in; staleGuard() first deletes outputs older than their proteins.
+        def kofam_release = file(params.kofam_db_dir).toRealPath().getFileName().toString()
+        SETUP_KOFAM_DB(Channel.value(kofam_release))
+        def kofam_outs = byLocustag('kofam', ['.kofam.tsv.gz'])
+        def kofam_todo = staleGuard(proteins_ch, kofam_outs)
+            .filter { meta, _prot -> !kofam_outs.call(meta)[0].exists() }
+        RUN_KOFAM(
+            kofam_todo
+                .toList()
+                .flatMap { l -> kofamBatches(l) },
+            SETUP_KOFAM_DB.out.pkl
         )
     }
     if (run_phobius)
@@ -445,6 +492,12 @@ workflow BFD_FUNCTIONAL {
         if (eggnog_in) {
             MERGE_EGGNOG(eggnog_in)
             merge_outs << MERGE_EGGNOG.out.parquet
+        }
+
+        def kofam_in = !mergeWanted(run_kofam, 'MERGE_KOFAM', params.outdir as String, ["kofam/**/*.kofam.tsv.gz"], ['kofam.parquet']) ? null : mergeInput(use_glob, run_kofam, run_kofam ? RUN_KOFAM.out.results : null, "kofam/**/*.kofam.tsv.gz")
+        if (kofam_in) {
+            MERGE_KOFAM(kofam_in)
+            merge_outs << MERGE_KOFAM.out.parquet
         }
 
         def phobius_in = !mergeWanted(run_phobius, 'MERGE_PHOBIUS', params.outdir as String, ["phobius/**/*.phobius.short.txt.gz"], ['phobius.parquet']) ? null : mergeInput(use_glob, run_phobius, run_phobius ? RUN_PHOBIUS.out.short_txt : null, "phobius/**/*.phobius.short.txt.gz")
