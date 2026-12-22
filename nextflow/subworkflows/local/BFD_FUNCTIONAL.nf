@@ -16,6 +16,7 @@
 
 include { RUN_PFAM      } from '../../modules/BFD/PFAM/main.nf'
 include { RUN_CAZY      } from '../../modules/BFD/CAZY/main.nf'
+include { CAZY_STORE    } from '../../modules/BFD/CAZY_STORE/main.nf'
 include { RUN_MEROPS    } from '../../modules/BFD/MEROPS/main.nf'
 include { RUN_SIGNALP   } from '../../modules/BFD/SIGNALP/main.nf'
 include { RUN_TMHMM     } from '../../modules/BFD/TMHMM/main.nf'
@@ -159,13 +160,25 @@ workflow BFD_FUNCTIONAL {
                 done: cazyOutputs(meta).every { f -> f.exists() }
                 todo: true
             }
-        RUN_CAZY(
-            cazy_checked.todo
-                .buffer(size: (params.cazy_batch_size ?: 8) as int, remainder: true)
-                .map { batch -> tuple(batch.collect { it[0] }, batch.collect { it[1] }) }
-        )
+        // 'store' searches each distinct protein once (modules/BFD/CAZY_STORE); 'direct' runs
+        // dbcanlight per genome. Same output files either way.
+        def cazy_mode = params.cazy_mode.toString()
+        if (!(cazy_mode in ['store', 'direct']))
+            error "cazy_mode must be store or direct, got '${params.cazy_mode}'"
+        def cazy_stored
+        if (cazy_mode == 'store') {
+            CAZY_STORE(cazy_checked.todo)
+            cazy_stored = CAZY_STORE.out.stored
+        } else {
+            RUN_CAZY(
+                cazy_checked.todo
+                    .buffer(size: (params.cazy_batch_size ?: 8) as int, remainder: true)
+                    .map { batch -> tuple(batch.collect { it[0] }, batch.collect { it[1] }) }
+            )
+            cazy_stored = RUN_CAZY.out.stored
+        }
         cazy_files = cazy_checked.done.flatMap { meta, _prot -> cazyOutputs(meta) }
-            .mix(RUN_CAZY.out.stored.splitText().map { line -> file(line.trim()) })
+            .mix(cazy_stored.splitText().map { line -> file(line.trim()) })
     }
     if (run_merops)
         RUN_MEROPS(staleGuard(proteins_ch, byLocustag('merops', ['.blasttab.gz'])))
