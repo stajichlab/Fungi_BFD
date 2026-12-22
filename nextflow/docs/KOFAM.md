@@ -129,6 +129,31 @@ batches = 2,824 tasks. Check `realtime` in the trace of the first production run
 Queue: the `kofam` label uses `epyc`. On 2026-12-21 a 32-CPU `epyc` job had an estimated
 start of 2027-01-05; `intel` 2026-12-23; `short` the same day (but a 2 h limit).
 
+## KOfam release and DeepKOALA (2026-12-22)
+
+Default release is now 2026-11-30 (28,559 KOs in ko_list, 28,036 profiles, 26,682 with a
+threshold). The measurements above used 2023-07-11 (24,151 with a threshold). Plan: DeepKOALA
+(RUN_DEEPKOALA, docs/DEEPKOALA.md) replaces RUN_KOFAM in later runs.
+
+*C. glabrata* CBS138 against KEGG's own KO assignments (organism `cgr`; 1,364 genes with a KO;
+same reference and scoring as docs/DEEPKOALA.md):
+
+| tool | pairs called | correct | precision | recall |
+|---|---|---|---|---|
+| KOfam 2023-07-11 | 1,245 | 1,145 | 0.920 | 0.839 |
+| KOfam 2026-11-30 | 1,293 | 1,202 | 0.930 | 0.881 |
+| DeepKOALA 202612 | 1,267 | 1,216 | 0.960 | 0.891 |
+| both agree | 1,128 | 1,106 | 0.980 | 0.811 |
+| either | 1,432 | 1,312 | 0.916 | 0.962 |
+
+- Per gene, exact McNemar: KOfam 2026-11-30 vs DeepKOALA 96 vs 110 discordant genes, p = 0.37
+  (no difference shown). KOfam 2023-07-11 vs 2026-11-30: 25 vs 82, p = 3e-8.
+- KOfam calls more than one KO on some genes; DeepKOALA calls one. This lowers KOfam precision.
+- One reference genome (a yeast). Both tools are built from KEGG GENES, so both may have seen
+  these sequences.
+- Cost: KOfam 2026-11-30, C. glabrata + 1 A. fumigatus genome: 22 min on 32 CPUs, 25 GB
+  (search 1,311 s; more profiles than 2023-07-11). DeepKOALA: 10 genomes in 22 s on one A100.
+
 ## Not done yet (possible next steps)
 
 - A persistent per-species store of results keyed by sequence hash (as `eggnog_cache.py` does)
