@@ -1077,6 +1077,36 @@
                     "default": "",
                     "description": "Local CAZyDB release dir (e.g. /srv/projects/db/CAZY/CAZyDB/v15.0). RUN_CAZY points dbcanlight at it (private HOME/.dbcanlight); SETUP_DBCAN_DB links its CAZy.dmnd, dbCAN.hmm, dbCAN-sub.hmm and substrate map into dbcan_dbdir and downloads only the rest. Empty = download all and use ~/.dbcanlight."
                 },
+                "cazy_mode": {
+                    "type": "string",
+                    "default": "direct",
+                    "description": "CAZY execution: direct (per genome) or store (each distinct protein once)."
+                },
+                "cazy_store_dir": {
+                    "type": "string",
+                    "default": "",
+                    "description": "CAZY sequence store directory. One store holds one database release."
+                },
+                "cazy_chunk_size": {
+                    "type": "integer",
+                    "default": 100000,
+                    "description": "Distinct proteins per CAZY store task."
+                },
+                "seqstore_python": {
+                    "type": "string",
+                    "default": "/usr/bin/python3.12",
+                    "description": "Python with duckdb and pyarrow for bin/seqstore.py."
+                },
+                "seqstore_slice": {
+                    "type": "integer",
+                    "default": 100,
+                    "description": "Genomes per sequence-store hash or expand task."
+                },
+                "seqstore_commit_chunks": {
+                    "type": "integer",
+                    "default": 50,
+                    "description": "Finished chunks per sequence-store commit."
+                },
                 "cazy_batch_size": {
                     "type": "integer",
                     "minimum": 1,
