@@ -922,13 +922,13 @@
                 "kofam_batch_size_species": {
                     "type": "integer",
                     "minimum": 1,
-                    "default": 24,
+                    "default": 16,
                     "description": "Most genomes per RUN_KOFAM batch of one species (split into nearly equal batches)."
                 },
                 "kofam_batch_size": {
                     "type": "integer",
                     "minimum": 1,
-                    "default": 4,
+                    "default": 6,
                     "description": "Genomes per RUN_KOFAM batch for species with fewer than kofam_species_min genomes (pooled, sorted by species)."
                 },
                 "kofam_threshold_scale": {
