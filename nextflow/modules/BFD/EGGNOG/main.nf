@@ -59,6 +59,12 @@ process RUN_EGGNOG {
     }.join('\n')
     def emapperArgs = "--itype proteins -m diamond --no_file_comments ${params.eggnog_extra_args ?: ''}".trim()
     def hashText    = "${emapperArgs} sif=${params.eggnog_sif}"
+    // --dmnd_algo is NOT part of hashText on purpose. Diamond 2.0.15 picks query-indexed search
+    // for small pools and double-indexed search above about 33.5 M query letters, and the two can
+    // return different hits. Forcing algorithm 1 gives the same rows as auto mode on small pools
+    // (1,000 proteins: identical) and keeps large pools on the same algorithm (docs/EGGNOG_SPEEDUP.md).
+    // Because small-pool rows are unchanged, caches seeded without this flag stay valid.
+    def algoArg     = params.eggnog_dmnd_algo ? "--dmnd_algo ${params.eggnog_dmnd_algo}" : ""
     def useCache    = params.eggnog_use_cache.toString().toBoolean()
     def scratchDb   = params.eggnog_scratch_db.toString().toBoolean()
     def scratchMin  = (params.eggnog_scratch_min_seqs ?: 0) as int
@@ -113,7 +119,7 @@ EGGNOG_MANIFEST_EOF
             fi
         fi
         apptainer exec --bind \${PWD}:\${PWD},\${DATA}:\${DATA},\${TMPDIR}:\${TMPDIR} ${params.eggnog_sif} \\
-            emapper.py -i plan/misses.faa ${emapperArgs} \\
+            emapper.py -i plan/misses.faa ${emapperArgs} ${algoArg} \\
             --data_dir \${DATA} \\
             --cpu ${task.cpus} \\
             --output pool \\

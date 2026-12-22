@@ -880,6 +880,11 @@
                     "default": 3000,
                     "description": "Copy the eggNOG DB to $SCRATCH only if at least this many unique sequences go to emapper in the task. Below this the shared DB is used."
                 },
+                "eggnog_dmnd_algo": {
+                    "type": "string",
+                    "default": "1",
+                    "description": "Diamond --dmnd_algo for the emapper search (1 = query-indexed at any pool size; empty = diamond auto mode). Not part of the cache hash."
+                },
                 "eggnog_compact": {
                     "type": "boolean",
                     "default": true,
