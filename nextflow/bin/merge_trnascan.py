@@ -8,7 +8,14 @@ column called species_prefix. That was the `<out>` tag cut at its first dot
 (Absidia_glauca_CBS_101.48... -> Absidia_glauca_CBS_101), the same truncation
 fixed in the Infernal merge on 2026-11-06, under a column name claiming to be
 the standard key. trnascan.parquet had never been built, so no shipped table
-carried it. Strip the whole known suffix rather than splitting on '.'.
+carried it.
+
+How often that bit, measured on the 348 files in Fungi_BFD_runs/trnascan_archive:
+44 (12.6%) have a dot in the `<out>` name, and split('.')[0] collapses the 348
+into 341 keys -- 5 collisions merging 12 distinct genomes. It is not a corner
+case, because the dot usually comes from the species name, not the strain:
+"Absidia sp. YW-2025b", "Acarospora aff. strigata", "Agmasoma carcini nom. nud."
+are ordinary fungal taxonomy. Strip the whole known suffix; never split on '.'.
 """
 
 import csv
