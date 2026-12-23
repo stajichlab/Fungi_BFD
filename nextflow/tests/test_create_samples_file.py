@@ -328,3 +328,37 @@ def test_override_is_applied_before_the_clash_check(tmp_path):
     assert p.returncode == 0, p.stderr
     assert clash == [], "the override gave them different folder keys"
     assert {r["SPECIES"] for r in out_rows} == {"Aspergillus niger", "Aspergillus awamori"}
+
+
+# ── The port against the names the pipeline actually wrote ──────────────────
+# Every test above compares make_sample_tag() with a reading of the Groovy.
+# This one compares it with the `out` names Nextflow itself put on disk, which
+# is the only check that cannot be wrong in the same direction as the port.
+# Skipped off the cluster, where the trees are not reachable.
+
+RUNS_ROOT = Path("/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD_runs")
+GENOME_ANNOTATION = RUNS_ROOT / "genome_annotation"
+LIVE_SAMPLES = Path("/bigdata/stajichlab/shared/projects/BFD/Fungi_BFD/samples.csv")
+
+
+@pytest.mark.skipif(not (GENOME_ANNOTATION.is_dir() and LIVE_SAMPLES.is_file()),
+                    reason="live genome_annotation/ or samples.csv not reachable")
+def test_make_sample_tag_reproduces_every_written_out_name():
+    csf = _load_module()
+    with LIVE_SAMPLES.open(newline="") as fh:
+        produced = {csf.make_sample_tag(r.get("SPECIES", ""), r.get("STRAIN", ""))
+                    for r in csv.DictReader(fh)}
+    # A directory may outlive its samples.csv row (strain replaced, genome
+    # suppressed), so only names still in samples.csv are the port's business.
+    # '_'-prefixed entries are bookkeeping, not genomes.
+    on_disk = {p.name for p in GENOME_ANNOTATION.iterdir()
+               if p.is_dir() and not p.name.startswith("_")}
+    reproduced = on_disk & produced
+    unexplained = on_disk - produced
+    assert len(reproduced) > 10000, "ground-truth set looks wrong, not the port"
+    # 7 of 24,508 on 2026-12-22, all genomes whose samples.csv row has since
+    # changed strain or been dropped. A real regression in the port does not
+    # look like this: dropping empty-STRAIN genomes alone would strand ~155.
+    assert len(unexplained) < 0.001 * len(on_disk), (
+        f"{len(unexplained)} of {len(on_disk)} <out> dir names the port does not "
+        f"produce, e.g. {sorted(unexplained)[:5]}")

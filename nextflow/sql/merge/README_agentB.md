@@ -48,6 +48,9 @@ Column types equal the current tables in `Fungi_BFD_runs/tables/` (tf_inventory 
    Also note: the Python scripts sort by the staged basename. The runner keeps the list order,
    so the list must be sorted the same way to get the same file order.
 2. INFERNAL output is wrong today, and the template copies it on purpose.
+   (Historical note, 2026-11-06. `bin/merge_infernal.py` was deleted on 2026-12-22:
+   sql/merge/infernal.sql replaced it and nothing had called it since. Both faults
+   below are fixed there. The paragraph is kept as the record of what was wrong.)
    `merge_infernal.py` uses `--fmt 1` column indexes, but the files are cmscan `--fmt 2`
    (leading `idx` column and a `clan name` column). So: target_name = idx (BIGINT),
    target_acc = target name, query_name and contig = Rfam accession, mdl_from = clan,
