@@ -55,8 +55,10 @@ echo "=== Merge steps read manifests (docs/ADDING_A_BFD_TOOL.md) ==="
 python3 ${NXFDIR}/tests/test_merge_manifest.py
 
 echo ""
-echo "=== <out> genome tag port matches makeSampleTag() (docs/ADDING_A_BFD_TOOL.md) ==="
-python3 ${NXFDIR}/tests/test_sample_tag.py
+echo "=== make_sample_tag() port matches every <out> name the pipeline wrote ==="
+# The canonical port lives in scripts/create_samples_file.py. bin/sample_tag.py was a
+# second copy and is gone; BFD tool output is now named by LOCUSTAG, not the <out> tag.
+python3 -m pytest ${NXFDIR}/tests/test_create_samples_file.py -q
 
 echo ""
 echo "Lint complete."
