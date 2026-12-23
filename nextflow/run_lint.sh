@@ -61,4 +61,8 @@ echo "=== make_sample_tag() port matches every <out> name the pipeline wrote ===
 python3 -m pytest ${NXFDIR}/tests/test_create_samples_file.py -q
 
 echo ""
+echo "=== Fungal Rfam list and Infernal scan planner ==="
+python3 -m pytest ${NXFDIR}/tests/test_infernal_fungal_models.py -q
+
+echo ""
 echo "Lint complete."
