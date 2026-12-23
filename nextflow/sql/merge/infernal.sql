@@ -17,7 +17,12 @@
 -- returned zero rows and no error, so each consumer rebuilt the `<out>` tag by
 -- hand and the first to try got it wrong (see bin/sample_tag.py).
 --
--- Existing results were renamed by scripts/one-off/migrate_infernal_to_locustag.py.
+-- Existing results must be renamed by scripts/one-off/migrate_infernal_to_locustag.py
+-- (--dry-run by default, --apply to act). Apply it together with the module change,
+-- not after: storeDir decides by file presence, so a store still holding <out> names
+-- looks empty to the new path and cmscan re-runs for every genome. As of 2026-12-22
+-- the migration has been dry-run only (4747 files, 0 phantoms, 0 collisions); it has
+-- NOT been applied.
 --
 -- --fmt 2 fields (1-based): 1 idx, 2 target name, 3 target accession, 4 query
 -- name (contig), 5 query accession, 6 clan, 7 mdl, 8 mdl from, 9 mdl to,
