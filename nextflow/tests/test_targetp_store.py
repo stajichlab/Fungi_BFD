@@ -29,7 +29,7 @@ def key(seq, n=200):
     return hashlib.blake2b(seq[:n].encode(), digest_size=16).hexdigest()
 
 
-def fake_targetp(fasta, out, fragment_for=()):
+def fake_targetp(fasta, out, fragment_for=(), override={}):
     """Write a TargetP-style summary. The call depends on the sequence hash, so it is stable."""
     gold = {}
     for l in open(ASSETS / "targetp_canaries.tsv"):
@@ -46,6 +46,9 @@ def fake_targetp(fasta, out, fragment_for=()):
         for i in ids:
             if i in gold:
                 o.write(i + "\t" + "\t".join(gold[i]) + "\n")
+                continue
+            if i in override:
+                o.write(f"{i}\t{override[i]}\n")
                 continue
             d = int(i[:4], 16) % 3
             if d == 0:
@@ -90,11 +93,11 @@ class Base(unittest.TestCase):
             "--chunk-size", chunk, "--out-dir", out, "--threads", 2, "--memory-limit", "1GB")
         return out, json.load(open(out / "plan.json"))
 
-    def run_chunk(self, fa, fragment_for=(), lib=None):
+    def run_chunk(self, fa, fragment_for=(), lib=None, override={}):
         base = self.d / fa.stem
         run_fa = self.d / (fa.stem + ".run.fa")
         run_fa.write_text((ASSETS / "targetp_canaries.fa").read_text() + fa.read_text())
-        fake_targetp(run_fa, f"{base}.summary", fragment_for)
+        fake_targetp(run_fa, f"{base}.summary", fragment_for, override)
         run("targetp_validate.py", "--fasta", run_fa, "--summary", f"{base}.summary",
             "--canaries", ASSETS / "targetp_canaries.tsv", "--lib", lib or self.lib,
             "--targetp-bin", self.tp, "--out", base)
@@ -225,6 +228,33 @@ class TestValidate(Base):
 
     def test_fragment_cleavage_text_is_accepted(self):
         self.assertEqual(self.validate().returncode, 0)   # canary_13 uses the fragment form
+
+    # TargetP 2.0 can call luTP (a plant class) with -org non-pl. Real rows, run of 2026-12-22, chunks 01409 and
+    # 01657. The three printed probabilities have no luTP value, so the call need not be the largest of them.
+    LUTP = ("luTP\t0.487734\t0.000920\t0.511347\tCS pos luTP: 95-96. AFA-VA. Pr: 0.8067; CS pos cTP: 95-96. Pr: 0.5871",
+            "luTP\t0.660375\t0.010093\t0.329532\tCS pos luTP: 73-74. VLA-AP. Pr: 0.8470; CS pos cTP: 73-74. Pr: 0.7892")
+
+    @staticmethod
+    def last_row(rest):
+        return lambda l: l[:-1] + [l[-1].split("\t")[0] + "\t" + rest]
+
+    def test_lutp_call_is_accepted_and_kept_as_printed(self):
+        import pyarrow.parquet as pq
+        for rest in self.LUTP:
+            p = self.validate(self.last_row(rest))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            t = pq.read_table(self.d / "v.rows.parquet").to_pylist()
+            self.assertEqual([(r["call"], r["rest"]) for r in t if r["call"] == "luTP"], [("luTP", rest)])
+            self.assertIn("1 luTP", p.stderr)
+
+    def test_malformed_lutp_rows_are_refused(self):
+        good = self.LUTP[0]
+        for bad in (good.split("\tCS pos")[0] + "\t",                      # no cleavage text
+                    good.replace("0.487734", "0.900000"),                  # does not sum to 1
+                    good.split("\tCS pos")[0] + "\tCS pos: 19-20. AAA-BB. Pr: 0.5000",   # text of another class
+                    "mTP" + good[4:],                                      # luTP text on an mTP call
+                    "cTP" + good[4:]):                                     # a class never seen in this mode
+            self.assertNotEqual(self.validate(self.last_row(bad)).returncode, 0, bad)
 
 
 class TestCommit(Base):
@@ -407,6 +437,26 @@ class TestExpand(Base):
         out, _ = self.expand(h)
         txt = [r[5] for r in self.read(out / "LA_summary.targetp2.gz") if len(r) > 5 and r[5]]
         self.assertTrue(any("Probable protein fragment" in t for t in txt))
+
+    def test_lutp_row_reaches_the_genome_file_and_the_merged_table(self):
+        a = self.fasta("LA", [S("MAAAA"), S("MKKKK")])
+        h = self.hash_slice("s1", [("LA", a)])
+        plan_dir, _ = self.plan([h["prefix.tsv.gz"]])
+        fa = next(plan_dir.glob("chunk_*.fa"))
+        k = key(S("MKKKK"))
+        rest = TestValidate.LUTP[0]
+        self.commit([self.run_chunk(fa, override={k: rest})])
+        out, rep = self.expand(h)
+        self.assertEqual(rep["LA"][1], "written")
+        f = out / "LA_summary.targetp2.gz"
+        self.assertEqual([r[1:] for r in self.read(f) if r[0] == "LA_1"], [rest.split("\t")])
+        import duckdb
+        sql = (NF / "sql/merge/targetp.sql").read_text()
+        pq = self.d / "t.parquet"
+        duckdb.connect().execute(sql.replace("{files}", f"['{f}']").replace("{out}", f"'{pq}'"))
+        rows = duckdb.connect().execute(f"SELECT prediction, probability, cleavage_position_start FROM '{pq}' "
+                                        "WHERE protein_id = 'LA_1'").fetchall()
+        self.assertEqual(rows, [("luTP", None, 0)])      # TargetP prints no luTP probability in this mode
 
     def test_second_genome_reuses_store(self):
         seqs = [S(f"M{i:05d}") for i in range(200)]
