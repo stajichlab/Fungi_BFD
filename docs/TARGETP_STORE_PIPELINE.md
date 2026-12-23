@@ -65,6 +65,12 @@ channel, so a `collect()`-based merge sees all genomes.
 5. A cleavage text is present exactly when the call is not `noTP`, and has a known form (`CS pos: N-N. XXX-XX. Pr: 0.dddd` or `CS pos: ?. Probable protein fragment`).
 6. The 15 canary sequences (`assets/targetp_canaries.fa`) give the stored golden values (`assets/targetp_canaries.tsv`) within 2e-6.
 
+**Exception: `luTP`.** TargetP 2.0 can call `luTP` (thylakoid luminal peptide, a plant class) with `-org non-pl`.
+It prints no `luTP` probability in that mode, so the "most probable class" check does not apply to these rows. The
+cleavage text must have the form `CS pos luTP: N-N. XXX-XX. Pr: 0.dddd; CS pos cTP: N-N. Pr: 0.dddd`. The row is stored as printed.
+In `targetP.parquet` it has `prediction = 'luTP'`, `probability = NULL` and cleavage positions 0. `cTP` was never seen in this mode and still
+stops the task. Seen on 2026-12-22: 2 sequences in 3,268 finished chunks (about 98 M sequences); 1 row in 100.7 M rows of the older direct results.
+
 The canaries detect a changed library or model. The golden values come from TF 2.18.0; the bundled TF 1.7
 differs from them in one probability, by 1e-06.
 

@@ -9,6 +9,10 @@ check, so a bad chunk never reaches the store. Checks:
   * each row: 5-6 tab fields, probabilities in [0,1] summing to 1 (+-3e-6), the call is the
     most probable class, a cleavage-site text exists exactly when the call is not noTP, and
     the text has a known form
+  * luTP rows are the one exception. TargetP 2.0 can call luTP (thylakoid luminal peptide, a plant
+    class) with -org non-pl, but it prints no luTP probability in that mode. So the call is not
+    compared with the three probabilities; the cleavage text must have the luTP form. The row is
+    kept as printed.
   * canary records (ids canary_*) reproduce stored golden results: same call and cleavage
     text, probabilities within 2e-6. They catch a wrong library, wrong -org or a bad node.
 Canary rows are not written to the output.
@@ -30,7 +34,8 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 CS_RE = re.compile(r"^CS pos: (\d+-\d+\. \S+\. Pr: [0-9.]+|\?\. Probable protein fragment.*)$")
-CALLS = ("noTP", "SP", "mTP")
+CS_LUTP_RE = re.compile(r"^CS pos luTP: \d+-\d+\. \S+\. Pr: [0-9.]+; CS pos cTP: \d+-\d+\. Pr: [0-9.]+$")
+CALLS = ("noTP", "SP", "mTP")          # the classes with a probability column in non-plant mode
 
 
 def fail(msg):
@@ -63,7 +68,7 @@ def check_row(rid, f):
     if len(f) not in (5, 6):
         fail(f"{rid}: {len(f)} fields")
     call = f[1]
-    if call not in CALLS:
+    if call not in CALLS and call != "luTP":
         fail(f"{rid}: unknown call {call!r}")
     try:
         p = [float(x) for x in f[2:5]]
@@ -71,12 +76,12 @@ def check_row(rid, f):
         fail(f"{rid}: non-numeric probability")
     if any(x < 0 or x > 1 for x in p) or abs(sum(p) - 1) > 3e-6:
         fail(f"{rid}: probabilities {p} do not sum to 1")
-    if p[CALLS.index(call)] < max(p) - 2e-6:
+    if call in CALLS and p[CALLS.index(call)] < max(p) - 2e-6:
         fail(f"{rid}: call {call} is not the most probable class {p}")
     cs = f[5] if len(f) == 6 else ""
     if (cs != "") != (call != "noTP"):
         fail(f"{rid}: cleavage text {'missing' if call != 'noTP' else 'present'} for call {call}")
-    if cs and not CS_RE.match(cs):
+    if cs and not (CS_LUTP_RE if call == "luTP" else CS_RE).match(cs):
         fail(f"{rid}: unknown cleavage text {cs!r}")
     return call, p, cs
 
@@ -152,6 +157,9 @@ def main():
         info["targetp_sha256"] = sha256(a.targetp_bin)
     json.dump(info, open(f"{a.out}.lib.json", "w"), indent=1)
     print(json.dumps(info), file=sys.stderr)
+    if "luTP" in calls:
+        print(f"[WARN] {calls.count('luTP')} luTP call(s) in non-plant mode, kept as printed: "
+              f"{[k for k, c in zip(keys, calls) if c == 'luTP'][:5]}", file=sys.stderr)
 
 
 if __name__ == "__main__":
