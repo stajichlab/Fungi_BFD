@@ -18,7 +18,16 @@ skip_merge: false
 merge_all: true
 merge_if_stale: true
 # Tools set aside: TargetP results exist for 125 genomes only (DeepLoc replaces it);
-skip_merges: "MERGE_TARGETP,MERGE_INFERNAL"
+# MERGE_CAZY_CGC until RUN_CAZY_CGC names its output by LOCUSTAG. It still writes
+# <out>.cgc.tsv.gz and bin/merge_cazy_cgc.py cuts that name at its first '.', so
+# building the table today would pool genomes that share a prefix. Measured on the
+# live store 2026-12-23: 15,717 files, 2,046 with a dot, collapsing to 202 colliding
+# keys over 1,260 genomes (8.6%) -- 90 genomes under `Aspergillus_sp` alone, 57 under
+# `Coemansia_sp`. cazy_cgc.parquet is 153 bytes from 2026-12-02 and has never held a
+# row, so nothing is lost by waiting and a wrong first build is avoided.
+# The store itself is sound: every file post-dates the 2026-12-19 GFF-dialect fix, so
+# this is a naming fix, not a rescan. Remove this entry with that change.
+skip_merges: "MERGE_TARGETP,MERGE_INFERNAL,MERGE_CAZY_CGC"
 run_build_duckdb: true
 
 # Producers off: merges read existing files under results/
