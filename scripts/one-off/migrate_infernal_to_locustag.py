@@ -38,6 +38,20 @@ sibling, `infernal.superseded_<DATE>/`, which no glob reads:
                    the current `out` name wins, else the newest by mtime
   PHANTOM          the `out` name is not in samples.csv at all
   UNRESOLVED       the LOCUSTAG could not be determined -- never guessed
+  TRUNCATED        cmscan never wrote its final `# [ok]` line, so the scan is
+                   partial. Quarantining it empties the storeDir path for that
+                   genome, which is what makes the next run redo the scan.
+
+Why TRUNCATED is checked here
+-----------------------------
+A partial tblout does not look partial. Measured on the live store 2026-12-23:
+14 of 4,747 files lacked `# [ok]`, 11 of them exactly 512K (a block boundary,
+so a truncated write rather than cmscan dying), spread over the whole 2026-12-06
+to 2026-12-11 run rather than clustered at its end. Three carried 1,604 rows
+each, well above the 217-row median of a complete scan, so no row-count check
+would flag them. They were already in infernal_rfam.parquet, contributing
+partial ncRNA inventories with no marker. RUN_INFERNAL refuses to store such a
+file since PR #152, but that guard cannot reach files already stored; this can.
 
 Resuming
 --------
@@ -104,10 +118,42 @@ def stored_files(infernal_dir):
     return found
 
 
-def build_plan(infernal_dir, out_by_lt):
+def scan_complete(path):
+    """True when the tblout ends with cmscan's `# [ok]`.
+
+    cmscan writes that line last, so its absence means the file is partial.
+    Reads the whole member because gzip has no seekable tail, keeping only the
+    last line; the live store is 2.3 GB, a few minutes single-threaded.
+    """
+    import gzip
+    import zlib
+    try:
+        last = ""
+        with gzip.open(path, "rt", errors="replace") as fh:
+            for line in fh:
+                if line.strip():
+                    last = line
+        return last.startswith("# [ok]")
+    except (OSError, EOFError, zlib.error):
+        # An unreadable or corrupt member is not a complete scan either.
+        # zlib.error is NOT an OSError, so it must be named: a corrupt member
+        # would otherwise abort the whole migration instead of being
+        # quarantined. gzip.BadGzipFile is already an OSError subclass.
+        return False
+
+
+def build_plan(infernal_dir, out_by_lt, check_ok=True):
     """One row per stored file: (stem, locustag, action, target_bucket, reason)."""
     lt_by_out = {out: lt for lt, out in out_by_lt.items()}
     files = stored_files(infernal_dir)
+
+    # A partial scan must not be migrated, and must not win a duplicate claim
+    # over a complete file, so this is decided before anything else.
+    truncated = set()
+    if check_ok:
+        for _bucket, stem, path in files:
+            if not scan_complete(path):
+                truncated.add(stem)
 
     resolved = {}
     for _bucket, stem, path in files:
@@ -119,7 +165,7 @@ def build_plan(infernal_dir, out_by_lt):
     claims = {}
     for _bucket, stem, path in files:
         lt = resolved[stem]
-        if lt:
+        if lt and stem not in truncated:
             claims.setdefault(lt, []).append((stem, path))
     winner = {}
     for lt, items in claims.items():
@@ -133,7 +179,10 @@ def build_plan(infernal_dir, out_by_lt):
     plan = []
     for _bucket, stem, path in files:
         lt = resolved[stem]
-        if lt is None:
+        if stem in truncated:
+            plan.append((stem, lt or "", "TRUNCATED", "",
+                         "no final '# [ok]': partial scan, quarantine to force a re-run"))
+        elif lt is None:
             plan.append((stem, "", "PHANTOM", "", "stem not in samples.csv"))
         elif winner[lt] != stem:
             plan.append((stem, lt, "DUPLICATE_LOSER", "",
@@ -156,6 +205,9 @@ def main():
     g.add_argument("--dry-run", action="store_true", default=True,
                    help="write the manifest and change nothing (default)")
     g.add_argument("--apply", action="store_true", help="actually move the files")
+    ap.add_argument("--no-ok-check", action="store_true",
+                    help="skip the '# [ok]' completeness check (it reads every "
+                         "file, a few minutes over the live store)")
     a = ap.parse_args()
 
     infernal_dir = a.infernal_dir or os.path.join(a.runs_root, "results", "function", "infernal")
@@ -164,7 +216,8 @@ def main():
         sys.exit(f"ERROR: no such directory: {infernal_dir}")
 
     out_by_lt = load_samples(samples)
-    plan, path_by_stem = build_plan(infernal_dir, out_by_lt)
+    plan, path_by_stem = build_plan(infernal_dir, out_by_lt,
+                                    check_ok=not a.no_ok_check)
 
     counts = {}
     for _stem, _lt, action, _b, _why in plan:
