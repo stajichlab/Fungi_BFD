@@ -4,15 +4,24 @@ tables-loadable CSV. Column layout follows run_dbcan's cgc_standard_out.tsv
 (CGC_id, contig, gene coordinates/annotations per cluster member) -- NOT YET
 validated against real output (see modules/BFD/CAZY_CGC/main.nf); adjust the
 column indices here once a real cgc_standard_out.tsv is available.
+
+The input files are <LOCUSTAG>.cgc.tsv.gz, so species_prefix is the file name
+without that suffix. Until 2026-12-23 they carried the `<out>` tag and this merge
+cut it at the first dot, which put genomes such as every "Aspergillus sp." under
+one key. A LOCUSTAG has no underscore and an `<out>` tag does (genus_species), so
+a file that was not renamed stops the merge instead of adding a wrong key.
 """
 
 import csv
 import gzip
+import os
 import sys
 import argparse
 from collections import defaultdict
 
 from merge_manifest import add_input_args, input_paths
+
+SUFFIX = ".cgc.tsv.gz"
 
 
 def main():
@@ -21,12 +30,16 @@ def main():
     parser.add_argument("-o", "--outfile", default="cazy_cgc.csv")
     args = parser.parse_args()
     files = input_paths(parser, args, "cgc_tsvs")
+    old = [f for f in files if "_" in os.path.basename(f) or not f.endswith(SUFFIX)]
+    if old:
+        sys.exit(f"ERROR: {len(old)} of {len(files)} files are not named <LOCUSTAG>{SUFFIX}, e.g. {old[0]}. "
+                 "Run scripts/one-off/migrate_cgc_to_locustag.py first.")
 
     with open(args.outfile, "w", newline="") as of:
         w = csv.writer(of)
         w.writerow(['species_prefix', 'cgc_id', 'contig', 'gene_ids'])
         for f in files:
-            species_prefix = f.split("/")[-1].split(".")[0]
+            species_prefix = os.path.basename(f)[:-len(SUFFIX)]
             genes_by_cgc = defaultdict(list)
             contig_by_cgc = {}
             with gzip.open(f, "rt") as fh:

@@ -65,4 +65,8 @@ echo "=== Fungal Rfam list and Infernal scan planner ==="
 python3 -m pytest ${NXFDIR}/tests/test_infernal_fungal_models.py -q
 
 echo ""
+echo "=== CGC output named by LOCUSTAG ==="
+python3 -m pytest ${NXFDIR}/tests/test_cgc_locustag.py -q
+
+echo ""
 echo "Lint complete."

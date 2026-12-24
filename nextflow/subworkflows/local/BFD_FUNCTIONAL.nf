@@ -72,15 +72,12 @@ include { MERGE_CAZY_CGC  } from '../../modules/BFD/MERGE_CAZY_CGC/main.nf'
 
 include { gatedGlobIn; toManifest; staleGuard; bucketedOutputs; mergeWanted; hashBucketForType; tablesDir } from '../../modules/common/utils.nf'
 
-// Cached-output paths for staleGuard(). Protein-level tools name their outputs
+// Cached-output paths for staleGuard(). Every per-genome tool names its outputs
 // by LOCUSTAG (antiSMASH since 2026-11-21, tRNAscan-SE and Infernal since
-// 2026-12-22); dbCAN CGC still uses meta.id. All are hash-bucketed under
+// 2026-12-22, dbCAN CGC since 2026-12-23). All are hash-bucketed under
 // params.outdir/<type>/.
 def byLocustag(String type, List suffixes) {
     return { m -> bucketedOutputs(params.outdir as String, type, m.locustag as String, suffixes) }
-}
-def byId(String type, List suffixes) {
-    return { m -> bucketedOutputs(params.outdir as String, type, m.id as String, suffixes) }
 }
 // CAZY was the last type on the old one-subdirectory-per-genome layout keyed by
 // meta.id; it moved to LOCUSTAG hash buckets on 2026-11-21 (see
@@ -402,7 +399,7 @@ workflow BFD_FUNCTIONAL {
                         if (!f.exists()) log.warn "RUN_CAZY_CGC: skipped, no ${f} (run RUN_CAZY first)"
                         f.exists()
                     }
-        def cgc_out = byId('cazy_cgc', ['.cgc.tsv.gz'])
+        def cgc_out = byLocustag('cazy_cgc', ['.cgc.tsv.gz'])
         def cgc_checked = staleGuard(
                 cgc_ch
                     .map { m, gff, pep -> tuple(m.locustag as String, m, gff, pep) }

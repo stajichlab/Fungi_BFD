@@ -35,10 +35,15 @@ include { hashBucketForType } from '../../common/utils.nf'
 //    params.cazy_cgc_batch_parallel at a time, each with
 //    task.cpus / cazy_cgc_batch_parallel CPUs. PER-GENOME STORE, no storeDir
 //    (same pattern as RUN_ANTISMASH and RUN_CAZY): each genome's
-//    <meta.id>.cgc.tsv.gz is written to params.outdir/cazy_cgc/<bucket>/ as soon
+//    <LOCUSTAG>.cgc.tsv.gz is written to params.outdir/cazy_cgc/<bucket>/ as soon
 //    as it finishes (temp name + mv), so a failed or preempted batch keeps the
 //    finished genomes. The caller drops genomes with a stored table before
 //    batching. Output `stored` lists the stored paths of the batch.
+//  * Named by LOCUSTAG since 2026-12-23, like every other per-genome tool; before
+//    that by meta.id, the `<out>` tag, which a taxonomic rename changes.
+//    scripts/one-off/migrate_cgc_to_locustag.py renames the stored files. That
+//    script and this module go together: the caller skips a genome when its file
+//    exists, so either one alone re-runs every genome (24,317 stored files).
 process RUN_CAZY_CGC {
     tag        "${metas instanceof List ? metas[0].id + '+' + (metas.size() - 1) : metas.id}"
     label      'cazy_cgc'
@@ -59,12 +64,12 @@ process RUN_CAZY_CGC {
     def par  = Math.max(1, (params.cazy_cgc_batch_parallel ?: 1) as int)
     def cpus_each = Math.max(1, task.cpus.intdiv(par))
     def store = "${params.outdir}/cazy_cgc"
-    // One line per genome: ID GFF3 PROTEINS SUBSTRATES BUCKET (xargs -n 5).
+    // One line per genome: LOCUSTAG GFF3 PROTEINS SUBSTRATES BUCKET (xargs -n 5).
     def rows = [metaList, gffList, protList, subList].transpose().collect { m, g, p, su ->
-        "${m.id} ${g.name} ${p.name} ${su.name} ${hashBucketForType('cazy_cgc', m.id as String)}"
+        "${m.locustag} ${g.name} ${p.name} ${su.name} ${hashBucketForType('cazy_cgc', m.locustag as String)}"
     }.join('\n')
     def stored = metaList.collect { m ->
-        "${store}/${hashBucketForType('cazy_cgc', m.id as String)}/${m.id}.cgc.tsv.gz"
+        "${store}/${hashBucketForType('cazy_cgc', m.locustag as String)}/${m.locustag}.cgc.tsv.gz"
     }.join('\n')
     // run_dbcan's dbCANsub_hmm_results.tsv header (dbCAN 5.2.9). dbcanlight's
     // substrates.tsv has the same 13 columns in the same order; run_dbcan adds
@@ -142,8 +147,8 @@ STORED_EOF
     // Stub writes under stub_store/ in the task dir, never into the real store.
     def metaList = metas instanceof List ? metas : [metas]
     def cmds = metaList.collect { m ->
-        def d = "stub_store/${hashBucketForType('cazy_cgc', m.id as String)}"
-        "mkdir -p ${d} && printf 'CGC_id\\n' | gzip > ${d}/${m.id}.cgc.tsv.gz && echo \"\$PWD/${d}/${m.id}.cgc.tsv.gz\" >> stored.txt"
+        def d = "stub_store/${hashBucketForType('cazy_cgc', m.locustag as String)}"
+        "mkdir -p ${d} && printf 'CGC_id\\n' | gzip > ${d}/${m.locustag}.cgc.tsv.gz && echo \"\$PWD/${d}/${m.locustag}.cgc.tsv.gz\" >> stored.txt"
     }.join('\n')
     """
     : > stored.txt
