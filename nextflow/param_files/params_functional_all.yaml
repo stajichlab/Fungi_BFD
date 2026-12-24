@@ -32,6 +32,9 @@ run_tf: true
 run_antismash: true
 run_trnascan: true
 run_infernal: false
+# Fungal genomes only: search the Rfam families already seen in fungi (speed). "full" = all of Rfam,
+# for one genome per new genus and for non-fungal genomes. See README_BFD.md.
+infernal_models: fungal
 run_cazy_cgc: true
 run_busco_genome: true
 run_busco_pep: true

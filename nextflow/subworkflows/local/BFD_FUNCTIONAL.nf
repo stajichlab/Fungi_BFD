@@ -39,6 +39,7 @@ include { SETUP_TCDB_DB   } from '../../modules/BFD/SETUP_TCDB_DB/main.nf'
 include { RUN_TCDB        } from '../../modules/BFD/TCDB/main.nf'
 include { RUN_ANTISMASH   } from '../../modules/BFD/ANTISMASH/main.nf'
 include { RUN_TRNASCAN    } from '../../modules/BFD/TRNASCAN/main.nf'
+include { SETUP_RFAM_FUNGAL } from '../../modules/BFD/SETUP_RFAM_FUNGAL/main.nf'
 include { RUN_INFERNAL    } from '../../modules/BFD/INFERNAL/main.nf'
 include { SETUP_DBCAN_DB  } from '../../modules/BFD/SETUP_DBCAN_DB/main.nf'
 include { RUN_CAZY_CGC    } from '../../modules/BFD/CAZY_CGC/main.nf'
@@ -363,8 +364,29 @@ workflow BFD_FUNCTIONAL {
     }
     if (run_trnascan)
         RUN_TRNASCAN(staleGuard(genome_ch, byLocustag('trnascan', ['.trnascan.no-overlaps.gff3.gz'])))
-    if (run_infernal)
-        RUN_INFERNAL(staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byLocustag('infernal', ['.rfam.tblout.gz'])))
+    if (run_infernal) {
+        // Which Rfam models to search: 'fungal' = only families seen in fungi (speed),
+        // 'full' = all of Rfam. See modules/BFD/INFERNAL/main.nf.
+        def rfam_ch
+        if (params.infernal_models == 'full') {
+            rfam_ch = Channel.value(["${params.rfam_dbdir}/Rfam.cm", "${params.rfam_dbdir}/Rfam.clanin"])
+        } else if (params.infernal_models == 'fungal') {
+            def rfam_list = file(params.rfam_fungal_models, checkIfExists: true)
+            // The Rfam release and the list decide the model file, so both are in its name.
+            def key = ("${params.rfam_dbdir}\n" + rfam_list.text).md5().take(8)
+            SETUP_RFAM_FUNGAL(Channel.value(rfam_list), "Rfam.fungal-${key}".toString())
+            rfam_ch = SETUP_RFAM_FUNGAL.out.cm
+                .combine(SETUP_RFAM_FUNGAL.out.clanin)
+                .map { cm, clanin -> [cm.toString(), clanin.toString()] }
+                .first()
+        } else {
+            error "infernal_models must be 'fungal' or 'full', not '${params.infernal_models}'"
+        }
+        RUN_INFERNAL(
+            staleGuard(genome_ch.map { meta, _gff, dna -> tuple(meta, dna) }, byLocustag('infernal', ['.rfam.tblout.gz'])),
+            rfam_ch
+        )
+    }
     def cgc_files = Channel.empty()
     if (run_cazy_cgc) {
         SETUP_DBCAN_DB()

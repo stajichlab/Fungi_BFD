@@ -1063,6 +1063,22 @@
                     "format": "directory-path",
                     "description": "cmpress'd Rfam.cm + Rfam.clanin dir."
                 },
+                "infernal_models": {
+                    "type": "string",
+                    "enum": ["fungal", "full"],
+                    "default": "fungal",
+                    "description": "Rfam models RUN_INFERNAL searches. 'fungal': only families already seen in fungal genomes, for speed. 'full': all Rfam models, for one genome per new genus and for non-fungal genomes."
+                },
+                "rfam_fungal_models": {
+                    "type": "string",
+                    "format": "file-path",
+                    "description": "TSV list of Rfam families for infernal_models 'fungal' (bin/select_rfam_fungal_models.py)."
+                },
+                "rfam_fungal_dbdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "SETUP_RFAM_FUNGAL's storeDir for the reduced, cmpress'd model files."
+                },
                 "dbcan_cgc_sif": {
                     "type": "string",
                     "description": "run_dbcan (full, not dbcanlight) Singularity image for CGC/PUL clustering."

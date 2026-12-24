@@ -10,6 +10,22 @@ include { hashBucketForType; plainName; gzInflate } from '../../common/utils.nf'
 // --rfam (heuristic filters tuned for whole-genome scans) and --clanin
 // (keeps only the best-scoring member of each overlapping clan, e.g. the many
 // SSU/LSU rRNA subfamilies).
+//
+// TARGETED TO FUNGI FOR SPEED (params.infernal_models):
+//   'fungal' (default)  only the Rfam families already seen in fungal genomes,
+//                       built by SETUP_RFAM_FUNGAL from assets/rfam_fungal_models.tsv.
+//                       About 7x less CPU than all models. One list for all
+//                       fungi, not one per lineage. It cannot find a family that
+//                       has never been seen in a fungus.
+//   'full'              all Rfam models. Use it for one genome of every new genus
+//                       (bin/plan_infernal_scan.py picks them), then rebuild the
+//                       list, and for anything that is not a fungus.
+// Evidence and update steps: assets/rfam_fungal_models.NOTES.md.
+// Changing the setting or the list does NOT redo finished genomes (storeDir). The
+// '# Target file:' line in each tblout names the models that genome was searched with.
+//
+// One CPU per genome on purpose: threads made cmscan cost about twice the CPU
+// hours (label 'infernal' in conf/profile_BFD.config). '--cpu 0' means no worker threads.
 // Outputs are named and bucketed by LOCUSTAG, not by meta.id (the `<out>` tag).
 // `<out>` is makeSampleTag(SPECIES, STRAIN): derived, so a taxonomic rename
 // rebuilds it, the next run writes a NEW path, and the merge glob reads the
@@ -28,6 +44,7 @@ process RUN_INFERNAL {
 
     input:
         tuple val(meta), path(genome)
+        tuple val(cm), val(clanin)   // absolute paths; the cmpress index files sit next to the .cm
 
     output:
         path("${meta.locustag}.rfam.tblout.gz"), emit: tblout
@@ -46,14 +63,17 @@ process RUN_INFERNAL {
     # parent dir too, or apptainer won't see the symlink target inside the
     # container.
     GENOME_REAL_DIR=\$(dirname \$(readlink -f ${genome_plain}))
-    SING_BINDS="--bind ${params.rfam_dbdir}:${params.rfam_dbdir},\${GENOME_REAL_DIR}:\${GENOME_REAL_DIR},\${PWD}:\${PWD},\$TMPDIR:\$TMPDIR"
+    CM_DIR=\$(dirname ${cm})
+    SING_BINDS="--bind \${CM_DIR}:\${CM_DIR},\${GENOME_REAL_DIR}:\${GENOME_REAL_DIR},\${PWD}:\${PWD},\$TMPDIR:\$TMPDIR"
     apptainer exec \${SING_BINDS} ${params.infernal_sif} cmscan \\
         --cut_ga --rfam --nohmmonly \\
-        --clanin ${params.rfam_dbdir}/Rfam.clanin \\
+        --clanin ${clanin} \\
         --fmt 2 \\
         --tblout ${meta.locustag}.rfam.tblout \\
-        --cpu ${task.cpus} \\
-        ${params.rfam_dbdir}/Rfam.cm ${genome_plain} > /dev/null
+        --cpu ${task.cpus > 1 ? task.cpus : 0} \\
+        ${cm} ${genome_plain} > /dev/null
+    # A scan that stopped early has no final [ok] line; do not store it.
+    tail -n 1 ${meta.locustag}.rfam.tblout | grep -q '^# \\[ok\\]'
     pigz ${meta.locustag}.rfam.tblout
     ${genome_rm}
     """

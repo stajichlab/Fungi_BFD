@@ -341,10 +341,37 @@ PROTEIN_DB_PATH=/path/to/Malassezia.duckdb python MCP/BFD_mcp_server.py
 | `--freq_batch_size` | `50` | Genomes per SLURM job for AA/codon frequency batching |
 | `--telomere_batch_size` | `100` | Genomes per SLURM job for `BATCH_TELOMERES` (about 36 s per genome on average, so about 1 h per job). Set it in a params file, as for `n_test`. A failure in any genome fails the whole batch (`set -euo pipefail`), so no genome is dropped silently |
 | `--busco_lineages_dir` | `/srv/projects/db/BUSCO/v12/` (BFD profile) | BUSCO lineage datasets (`BUSCO_LINEAGES`) for `BUSCO_GENOME` / `BUSCO_PEP` |
+| `--infernal_models` | `fungal` | Rfam models for `RUN_INFERNAL`. `fungal` searches only the families already seen in fungi (speed); `full` searches all of Rfam. See [Infernal: fungal models only](#infernal-fungal-models-only) |
+| `--rfam_fungal_models` / `--rfam_fungal_dbdir` | `nextflow/assets/rfam_fungal_models.tsv` / `lib/rfam_fungal` | The family list, and where its model file is built once |
 | `--merge_all` | `false` | MERGE from all files in results/ (not just current run) |
 | `--skip_merge` | `true` | Skip all MERGE steps |
 | `--run_build_duckdb` | `false` | Rebuild `db/BFD.duckdb` from `tables/*.parquet` after MERGE completes |
 | `--pfam_nodes` | `1` | SLURM nodes per hmmscan job (`>1` enables MPI mode) |
+
+### Infernal: fungal models only
+
+`RUN_INFERNAL` is **targeted to fungal genomes for speed**. By default it searches the 338 Rfam families that have been
+seen in at least one fungal genome, not all 3,934, on one CPU per genome. This takes about 0.022 CPU-hours per Mb
+instead of about 0.2 (all models at 8 CPUs). It is one list for all fungi, not one per lineage.
+
+- A family that no scanned fungus has cannot be found in this mode. So scan one genome of each new genus with all models
+  first, then update the list, then scan the rest:
+
+  ```bash
+  # 1. choose one genome for each genus with no all-model scan
+  nextflow/bin/plan_infernal_scan.py --samples samples.csv --results results/function/infernal \
+      --busco tables/busco_genome.parquet --asm-stats tables/asm_stats.parquet \
+      --suppress suppress.txt --out samples_infernal_full.csv
+  # 2. params file: samples: samples_infernal_full.csv, run_infernal: true, infernal_models: full
+  # 3. merge, rebuild the list (nextflow/bin/select_rfam_fungal_models.py), review and commit it
+  # 4. params file: samples: samples.csv, run_infernal: true, infernal_models: fungal
+  ```
+- Use `infernal_models: full` for genomes that are not fungi.
+- The end of each `.rfam.tblout.gz` names the models it was searched with (`# Target file:`). Check it before you report
+  that a lineage lacks an RNA.
+- Finished genomes are not scanned again when the setting or the list changes.
+
+Evidence and limits: `nextflow/assets/rfam_fungal_models.NOTES.md`.
 
 ### Strain ID sanitizing
 

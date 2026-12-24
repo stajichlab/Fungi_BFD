@@ -28,6 +28,9 @@ run_cazy: true
 run_merops: true
 run_swissprot: true
 run_infernal: false
+# Fungal genomes only: search the Rfam families already seen in fungi (speed). "full" = all of Rfam,
+# for one genome per new genus and for non-fungal genomes. See README_BFD.md.
+infernal_models: fungal
 run_deeptmhmm: false
 run_signalp: false
 run_tmhmm: true
