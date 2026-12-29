@@ -1,4 +1,4 @@
-"""bin/check_signalp_output.py: RUN_SIGNALP must not store empty, damaged or partial output. Small made-up files only."""
+"""RUN_SIGNALP: checks before the run (proteins, GPU) and before storing (bin/check_signalp_output.py). Small made-up files only."""
 import gzip
 import re
 import subprocess
@@ -52,8 +52,21 @@ def test_bad_output_is_rejected(tmp_path, results, gff, why):
     assert code == 1 and why in err
 
 
-def script_with(tmp_path, signalp_body):
-    """Run the real RUN_SIGNALP script block in 'bash' with a fake signalp6; return (exit code, stored-name files)."""
+TORCH = """class cuda:
+    is_available = staticmethod(lambda: %s)
+    get_device_name = staticmethod(lambda i: "Fake GPU")
+class T:
+    def __matmul__(self, o):
+        %s
+    sum = lambda self: self
+    item = lambda self: 512
+def ones(*a, **k): return T()
+"""
+GOOD_GPU = TORCH % (True, "return self")
+
+
+def script_with(tmp_path, signalp_body, fasta=FASTA, torch=GOOD_GPU):
+    """Run the real RUN_SIGNALP script block in 'bash' with a fake signalp6 and torch; return (exit code, stored-name files)."""
     text = (NF / "modules/BFD/SIGNALP/main.nf").read_text()
     block = re.search(r'script:.*?"""\n(.*?)"""', text, re.S).group(1)
     for a, b in (("${gzInflate(proteins)}", ""), ("${proteins_plain}", "p.fa"), ("${task.cpus}", "1"),
@@ -64,10 +77,12 @@ def script_with(tmp_path, signalp_body):
     for name, body in (("signalp6", signalp_body), ("pigz", 'exec gzip "$@"'), ("python3", f'exec {sys.executable} "$@"')):
         (b / name).write_text(f"#!/bin/bash\n{body}\n")
         (b / name).chmod(0o755)
-    (tmp_path / "p.fa").write_text(FASTA)
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "torch.py").write_text(torch)
+    (tmp_path / "p.fa").write_text(fasta)
     (tmp_path / "res").write_text(RESULTS)
     (tmp_path / "gff").write_text(GFF)
-    r = subprocess.run(["bash", "-c", f'export PATH="{b}:$PATH"; module() {{ :; }}\n' + block], cwd=tmp_path, capture_output=True, text=True)
+    r = subprocess.run(["bash", "-c", f'export PATH="{b}:$PATH" PYTHONPATH="{tmp_path}/lib"; module() {{ :; }}\n' + block], cwd=tmp_path, capture_output=True, text=True)
     return r.returncode, sorted(p.name for p in tmp_path.glob("F1.*"))
 
 
@@ -81,6 +96,24 @@ def test_step_stores_good_output(tmp_path):
 def test_step_fails_and_leaves_no_file_to_store(tmp_path, body):
     code, files = script_with(tmp_path, body)
     assert code != 0 and files == []
+
+
+@pytest.mark.parametrize("fasta,torch", [
+    ("", GOOD_GPU),                                                         # no proteins
+    (FASTA, TORCH % (False, "return self")),                                # no GPU
+    (FASTA, TORCH % (True, "raise RuntimeError('no kernel image')")),       # a card torch cannot use
+    (FASTA, "raise ImportError('broken torch')"),
+])
+def test_step_stops_before_signalp(tmp_path, fasta, torch):
+    code, files = script_with(tmp_path, 'touch ran; cp res "$2/prediction_results.txt"; cp gff "$2/output.gff3"', fasta, torch)
+    assert code != 0 and files == [] and not (tmp_path / "ran").exists()
+
+
+def test_signalp_gets_proteins_without_stops(tmp_path):
+    body = 'cp signalp_in.faa seen; cp res "$2/prediction_results.txt"; cp gff "$2/output.gff3"'
+    code, files = script_with(tmp_path, body, FASTA.replace("MKL", "MKL*").replace("MAA", "M*A*"))
+    assert code == 0 and len(files) == 2
+    assert (tmp_path / "seen").read_text() == FASTA.replace("MAA", "MXA")
 
 
 def test_signalp_jobs_avoid_old_gpus():
