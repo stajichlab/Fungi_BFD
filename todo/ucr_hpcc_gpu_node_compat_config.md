@@ -48,8 +48,11 @@ instead of hardcoding the node list.
 - Does `signalp/6-gpu`'s torch/CUDA build have the same sm_50–90 constraint,
   or a different compatible range? Worth checking before assuming the same
   exclusion list applies.
-  **Answered 2026-12-28**: P100 (gpu05) does not work, and SignalP does not fail there: it ended with exit 0
-  and stored empty files for 276 genomes. A100, H100, Ada6000 and Blackwell6000 all gave complete output.
+  **Answered 2026-12-28**: it depends on which torch is loaded, because a torch in `~/.local/lib/python3.9`
+  replaces the one in the `signalp/6-gpu` module. With 2.8.0+cu128 from `~/.local` (sm_70 to sm_120), P100 (gpu05) does
+  not work, and SignalP does not fail there: it ended with exit 0 and stored empty files for 276 genomes. A100, H100,
+  Ada6000 and Blackwell6000 gave complete output. The module's own 1.13.1+cu117 has sm_37 to sm_86: it works on
+  gpu05 (12,794 proteins, same predictions as the stored run), but has no kernels for H100 or Blackwell6000.
   The `signalp` label now uses `--constraint=gpu_latest`, and `bin/check_signalp_output.py` rejects bad output.
 - Should this live as a single flat exclude list, or a small compatibility
   matrix (per-tool minimum/maximum compute capability) that generates the
