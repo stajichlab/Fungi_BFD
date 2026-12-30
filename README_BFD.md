@@ -332,6 +332,7 @@ PROTEIN_DB_PATH=/path/to/Malassezia.duckdb python MCP/BFD_mcp_server.py
 | `--n_test` | `0` (all) | Limit to first N samples after taxon filter |
 | `--suppress` | `suppress.txt` | ASMID suppress list applied across BFD/funannotate/ANI |
 | `--run_setup` | `true` | Run SETUP_INPUT symlink step |
+| `--check_renamed_inputs` | `true` | Stop if a genome with results has no input under its current name |
 | `--run_pfam` / `--run_cazy` / `--run_merops` / `--run_swissprot` / `--run_signalp` / `--run_tmhmm` / `--run_idp` / `--run_wolfpsort` / `--run_predgpi` | `true` (each) | Per-tool functional-annotation toggles (params-file only, see [Running it](#running-it)) |
 | `--run_targetp` / `--run_deeploc` | `false` / `false` | TargetP 2.0 (replaced) / DeepLoc 2.1 |
 | `--deeploc_model` / `--deeploc_gpu` / `--deeploc_sif` | `Fast` / `true` / `${singularity_cache}/deeploc-2.1.sif` | DeepLoc model, device, and image |
@@ -389,6 +390,32 @@ used for `results/function/` output paths. Assembly- and annotation-level storeD
 [Output structure](#output-structure).
 
 ---
+
+### Relabelled genomes
+
+Input and annotation files are named `SPECIES_STRAIN`; results are named by `LOCUSTAG`. When SPECIES or
+STRAIN changes in `samples.csv`, the files no longer match the new name. The pipeline stops if a genome
+has results but no input under its current name (`--check_renamed_inputs false` turns this off). To fix:
+
+```bash
+# renamed.tsv: LOCUSTAG <tab> old folder name
+python3 scripts/link_renamed_genomes.py --map renamed.tsv           # dry run
+python3 scripts/link_renamed_genomes.py --map renamed.tsv --apply   # links only; nothing is moved
+nextflow run nextflow/main.nf -c nextflow/nextflow.config -profile BFD --pipeline setup_symlinks
+```
+
+Finished results are kept, because they are filed by `LOCUSTAG`; the next run adds only the missing tools.
+
+### Release freeze of the primary data
+
+`scripts/make_release_freeze.py` collects proteins, CDS, GFF3, genome and tRNA files of every genome in
+`samples.csv` that is not in `suppress.txt`, with a manifest. It reads `genome_annotation/`, not `input/`,
+and writes nothing if any genome is incomplete, mislabelled or duplicated.
+
+```bash
+python3 scripts/make_release_freeze.py --root <runs> --out releases/<name> --dry-run
+python3 scripts/make_release_freeze.py --root <runs> --out releases/<name> --mode copy --md5   # as a job
+```
 
 ## Skip/cache behavior
 

@@ -429,6 +429,38 @@ def lookupFile(Map index, String name) {
     return null
 }
 
+// Stop when a genome was relabelled but its files still carry the old name.
+// input/ and genome_annotation/ are named SPECIES_STRAIN; results are named by LOCUSTAG.
+// After a change of SPECIES or STRAIN in samples.csv the lookup finds nothing and every
+// tool skips the genome without an error (2026-12-10: six genomes lost CAZy this way).
+// A genome that was never annotated also has no input, so only a genome that already has
+// Pfam results under its LOCUSTAG is reported. With run_setup the links are made later in
+// the run, so the source folder in genome_annotation/ is checked instead of input/pep.
+def assertNoRenamedGenomes(List rows) {
+    if (!params.check_renamed_inputs.toString().toBoolean()) return
+    def store = file("${params.outdir}/pfam_hmmscan").toFile()
+    if (!store.isDirectory()) return
+    def annotated = [] as Set
+    store.listFiles().each { d ->
+        def names = d.isDirectory() ? d.list().toList() : [d.name]
+        names.each { n -> annotated << n.tokenize('.')[0] }
+    }
+    def setup = params.run_setup.toString().toBoolean()
+    def index = setup ? [:] : dirIndex(params.pep_dir as String)
+    // Parallel: one link test costs about 4.5 ms on /bigdata, so 24,000 in a row take 2 minutes.
+    def lost = rows.findAll { r -> annotated.contains(r.locustag) }.parallelStream().filter { r ->
+        setup ? !file("${params.genome_annotation}/${r.id}/predict_results", glob: false).exists()
+              : lookupFile(index, "${r.id}.proteins.fa") == null
+    }.toList()
+    if (lost) {
+        def shown = lost.take(20).collect { r -> "  ${r.locustag}  ${r.id}" }.join('\n')
+        error "${lost.size()} genome(s) have results but no input under their current name. " +
+              "They were probably relabelled in samples.csv:\n${shown}\n" +
+              "Link the old files with scripts/link_renamed_genomes.py and run --pipeline setup_symlinks, " +
+              "or add the genome to suppress.txt. To run without them: --check_renamed_inputs false"
+    }
+}
+
 // Name of a staged input with any .gz suffix removed.
 def plainName(f) {
     return f.toString().tokenize('/')[-1].replaceAll(/\.gz$/, '')
