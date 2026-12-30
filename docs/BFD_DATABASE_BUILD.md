@@ -102,10 +102,11 @@ nextflow run <checkout>/nextflow/main.nf -profile BFD \
 
 `params_merge_only.yaml` turns every producer off and sets
 `merge_all: true`, `merge_if_stale: true`,
-`skip_merges: "MERGE_TARGETP,MERGE_INFERNAL"`, `run_build_duckdb: true`.
+`skip_merges: "MERGE_INFERNAL"`, `run_build_duckdb: true`.
 
-TargetP and Infernal are skipped because their results cover only 125 and 15
-genomes; merging them would trip the coverage check.
+Infernal is skipped until its scans are complete and the dashboard reads
+`species_prefix`. TargetP was skipped until 2026-12-29, when its results grew
+from 125 to 24,347 genomes.
 
 **Known limitation:** deleting a genome's result files does not make the merge
 rerun. Delete the affected table in `tables/` to force it.

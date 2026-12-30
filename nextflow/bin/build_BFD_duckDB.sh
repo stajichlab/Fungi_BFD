@@ -150,6 +150,13 @@ mkview cazy          cazy.cazymes_hmm.parquet  1
 mkview cazy_overview cazy.overview.parquet     1
 mkview merops        merops.parquet            1
 mkview tf_inventory  tf_inventory.parquet      0
+# Added 2026-12-29: these were merged to tables/ but had no view. tcdb has no unique key: a protein can
+# have several alignments to one tc_number.
+mkview cazy_cgc      cazy_cgc.parquet          0
+mkview tcdb          tcdb.parquet              0
+mkview eggnog        eggnog.parquet            0
+has_view cazy_cgc && check_unique cazy_cgc "species_prefix, cgc_id"
+has_view eggnog   && check_unique eggnog protein_id
 # antiSMASH-lite BGC tables (MERGE_ANTISMASH; defined in nextflow/sql/merge/antismash.sql). Optional: run_antismash
 # is off by default. Genome key is `locustag` (lower case), joined to species.LOCUSTAG. Join key between the four
 # tables: (locustag, record, region); `region` and `record` are unique only inside a genome.
@@ -225,6 +232,10 @@ fi
 mkview wolfpsort wolfpsort.parquet              1
 mkview predgpi   predgpi.parquet                1
 mkview tmhmm     tmhmm.parquet                  1
+# Optional: Phobius covers 24,353 genomes (2026-12-29); DeepTMHMM ran on one genome only.
+mkview phobius   phobius.parquet                0
+mkview deeptmhmm deeptmhmm.parquet              0
+has_view phobius && check_unique phobius protein_id
 
 # ─── disorder ─────────────────────────────────────────────────────────────────
 mkview idp_summary idp_summary.parquet 1

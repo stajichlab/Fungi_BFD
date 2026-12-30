@@ -17,11 +17,11 @@ run_setup: false
 skip_merge: false
 merge_all: true
 merge_if_stale: true
-# Tools set aside: TargetP results exist for 125 genomes only (DeepLoc replaces it);
-# MERGE_INFERNAL until the dashboard reads species_prefix (docs/ADDING_A_BFD_TOOL.md).
+# Tools set aside: MERGE_INFERNAL until the dashboard reads species_prefix (docs/ADDING_A_BFD_TOOL.md).
+# MERGE_TARGETP left this list on 2026-12-29: TargetP now covers 24,347 genomes.
 # MERGE_CAZY_CGC left this list on 2026-12-23, when CGC files moved to LOCUSTAG names; the
 # merge stops if it finds a file that scripts/one-off/migrate_cgc_to_locustag.py has not renamed.
-skip_merges: "MERGE_TARGETP,MERGE_INFERNAL"
+skip_merges: "MERGE_INFERNAL"
 run_build_duckdb: true
 
 # Producers off: merges read existing files under results/

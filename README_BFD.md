@@ -266,7 +266,7 @@ of the script rather than assumed):
 | Telomeres | `telomere_summary`, `telomere_tracts`, view `v_telomere_both_ends` |
 | BUSCO | `busco_genome` |
 | Gene structure | `gene_info`, `gene_proteins`, `gene_transcripts`, `gene_exons`, `gene_CDS`, `gene_introns`, `gene_trna`, `gene_intergenic_distances` |
-| Functional annotation | `pfam`, `cazy`, `cazy_overview`, `merops`, `signalp`, `tmhmm`, `targetp`, `deeploc` (view over `deeploc.parquet`), `idp`, `idp_summary`, `wolfpsort`, `predgpi` |
+| Functional annotation | `pfam`, `cazy`, `cazy_overview`, `merops`, `signalp`, `tmhmm`, `targetp`, `deeploc` (view over `deeploc.parquet`), `idp`, `idp_summary`, `wolfpsort`, `predgpi`, `phobius`, `deeptmhmm` (one test genome), `eggnog`, `tcdb`, `cazy_cgc` |
 | Sequence composition | `aa_frequency`, `codon_frequency` |
 | Comparative genomics (from `--pipeline paralogoscope`, not BFD) | `wgd_ks`, `wgd_ks_summary` |
 | Views | `v_species_summary`, `v_protein_annotation`, `v_telomere_both_ends` |
