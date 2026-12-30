@@ -56,6 +56,17 @@ def scalar(db, sql):
         return None, f"not a number: {first!r}"
 
 
+def unregistered(parquet_names, view_sql, table_names):
+    """Parquet files in tables/ that no view reads and no table is named after.
+
+    MERGE_* can publish a table that build_BFD_duckDB.sh has no mkview line for;
+    nothing errors, the data is just missing from the database. eggnog, tcdb,
+    cazy_cgc, phobius and deeptmhmm were missing this way until 2026-12-29.
+    """
+    return sorted(n for n in parquet_names
+                  if f"/{n}'" not in view_sql and n[:-len(".parquet")] not in table_names)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)
@@ -162,6 +173,16 @@ def main():
                 problems.append(f"views present before but not now: {lost}")
     else:
         print("previous db: not given, shrink check skipped")
+
+    # H: a warning, not a failure: a new tool's table must not block the build.
+    ok, vsql = duck(db, "SELECT sql FROM duckdb_views() WHERE NOT internal")
+    if ok:
+        missing = unregistered([p.name for p in tables.glob("*.parquet")], vsql, tbls)
+        if missing:
+            print(f"WARNING: in {tables} but not in the database: {', '.join(missing)} "
+                  "(add a mkview line to build_BFD_duckDB.sh)", file=sys.stderr)
+        else:
+            print("  every tables/*.parquet file is in the database")
 
     if problems:
         sys.exit("VERIFY FAILED:\n  " + "\n  ".join(problems))

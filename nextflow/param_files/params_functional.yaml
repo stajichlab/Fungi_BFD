@@ -15,9 +15,9 @@ n_test: 0
 skip_merge: false
 merge_all: true
 merge_if_stale: true
-# Tools set aside: TargetP results exist for 125 genomes only (DeepLoc replaces it);
-# Infernal has results for 15 genomes only (not run for BFD yet).
-skip_merges: "MERGE_TARGETP,MERGE_INFERNAL,MERGE_EGGNOG"
+# MERGE_TARGETP left this list on 2026-12-29: TargetP now covers 24,347 genomes.
+# Tools set aside: Infernal has results for 15 genomes only (not run for BFD yet).
+skip_merges: "MERGE_INFERNAL,MERGE_EGGNOG"
 run_build_duckdb: true
 
 # Two-step run: run_BFD_setup.sh creates the input/ links first (pipeline setup_symlinks),

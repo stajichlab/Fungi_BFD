@@ -31,7 +31,7 @@ CREATE OR REPLACE MACRO in_genome(id, locustag) AS (id >= locustag || '_' AND id
 -- v_genome_coverage: which result tables have rows for each genome
 -- ---------------------------------------------------------------------------
 -- Pattern/trap: tmhmm, signalp, targetp, cazy_overview, merops and tf_inventory list only positive proteins,
--- and some tools ran on a subset (targetp: 125 genomes). "No rows" is then read as "zero"
+-- and some tools ran on a subset of genomes (targetp: 125 before the 2026-12 merge). "No rows" is then read as "zero"
 -- (kickxellomycota/README.md:59; docs/FUNCTIONAL_ANALYSES.md:22-32; lib/bfd_data.py:61-75 counts genomes
 -- per table for the same reason). has_* = the table has at least one row for the genome.
 -- pfam, gene_* and idp are not included: their genome key needs a scan of the whole table.
@@ -68,7 +68,7 @@ LEFT JOIN (SELECT DISTINCT species_prefix FROM idp_summary)    ids ON ids.specie
 LEFT JOIN (SELECT DISTINCT species_prefix FROM swissprot_best) sb  ON sb.species_prefix  = s.LOCUSTAG
 LEFT JOIN (SELECT DISTINCT species_prefix FROM wgd_ks_summary) wk  ON wk.species_prefix  = s.LOCUSTAG
 LEFT JOIN (SELECT DISTINCT LOCUSTAG FROM telomere_summary)     te  ON te.LOCUSTAG        = s.LOCUSTAG;
-COMMENT ON VIEW v_genome_coverage IS 'One row per genome: has_* is true when the named table has at least one row for the genome. Check it before reading a missing row as zero: tmhmm, signalp, targetp, cazy_overview, merops and tf_inventory list only positive proteins, and targetp covers 125 genomes. has_proteins comes from aa_frequency. pfam, gene_* and idp are not covered. Key LOCUSTAG.';
+COMMENT ON VIEW v_genome_coverage IS 'One row per genome: has_* is true when the named table has at least one row for the genome. Check it before reading a missing row as zero: tmhmm, signalp, targetp, cazy_overview, merops and tf_inventory list only positive proteins. has_proteins comes from aa_frequency. pfam, gene_* and idp are not covered. Key LOCUSTAG.';
 
 -- ---------------------------------------------------------------------------
 -- v_secretome_proteins / v_genome_secretome: SignalP + TMHMM + PredGPI secretome
