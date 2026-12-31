@@ -198,6 +198,7 @@ in the 056 species tree, which the marker scan had already shown is not meaningf
 for a tip built from two organisms' contigs. That is corrected here, at the request
 of the EBC agent (`collab/from-ebc/2026-12-15-ebc-claude-095-ack-066-mixed-assemblies-hold-on-relabel.md`).
 
-Neither genome is suppressed. Splitting either assembly by contig would need a
-separate decision; nothing here does that. A script that groups by genus must
+Both are in `suppress.txt` since 2026-12-30 (user decision). Their results and `input/` links were moved to
+`results/quarantine_20261230_mixed_assembly/`, with every move listed in `moves.tsv` there. The assemblies and
+`genome_annotation/` folders are untouched. Splitting either assembly by contig would need a separate decision. A script that groups by genus must
 handle the value `unresolved`.

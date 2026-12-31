@@ -25,7 +25,7 @@ include { BFD_FUNCTIONAL    } from '../subworkflows/local/BFD_FUNCTIONAL.nf'
 include { BFD_GENOME_STATS  } from '../subworkflows/local/BFD_GENOME_STATS.nf'
 include { BFD_MERGE         } from '../subworkflows/local/BFD_MERGE.nf'
 include { taxonRowFilter; asmidRowFilter; loadSuppressSet; suppressRowFilter } from '../modules/common/utils.nf'
-include { cleanStrain; makeSampleTag; resolveGenomeFile; dirIndex; lookupFile } from '../modules/common/utils.nf'
+include { cleanStrain; makeSampleTag; resolveGenomeFile; dirIndex; lookupFile; assertNoRenamedGenomes } from '../modules/common/utils.nf'
 
 workflow BFD {
 
@@ -50,6 +50,13 @@ workflow BFD {
     def taxonFilter    = taxonRowFilter()
     def asmidFilter    = asmidRowFilter()
     def suppressFilter = suppressRowFilter(loadSuppressSet())
+
+    // ── Relabelled genomes must not drop out silently ────────────────────────
+    assertNoRenamedGenomes(
+        file(params.samples).splitCsv(header: true)
+            .findAll { r -> taxonFilter.call(r) && asmidFilter.call(r) && suppressFilter.call(r) }
+            .collect { r -> [id: makeSampleTag(r.SPECIES?.trim() ?: '', r.STRAIN?.trim() ?: ''),
+                             locustag: r.LOCUSTAG?.replaceAll(/[\r\n]/, '')?.trim()] })
 
     // ── Base sample channel ──────────────────────────────────────────────────
     // Emits one meta map per row.

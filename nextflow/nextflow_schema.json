@@ -681,6 +681,10 @@
                     "type": "boolean",
                     "default": true
                 },
+                "check_renamed_inputs": {
+                    "type": "boolean",
+                    "default": true
+                },
                 "run_pfam": {
                     "type": "boolean",
                     "default": true
