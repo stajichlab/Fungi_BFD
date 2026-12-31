@@ -202,3 +202,20 @@ Both are in `suppress.txt` since 2026-12-30 (user decision). Their results and `
 `results/quarantine_20261230_mixed_assembly/`, with every move listed in `moves.tsv` there. The assemblies and
 `genome_annotation/` folders are untouched. Splitting either assembly by contig would need a separate decision. A script that groups by genus must
 handle the value `unresolved`.
+
+## Suppressed for quality: *Massospora cicadina* MICH 231384 (F5C00A22, 2026-12-31)
+
+`GCA_006912075.1_UMICH_Mcic_1` is in `suppress.txt` (user decision). Use MCPNR19 (FCF75579) for the species.
+
+| | MICH 231384 | MCPNR19 |
+|---|---|---|
+| Contigs, N50 | 144,784, 4.3 kb | 19,691, 139 kb |
+| Complete BUSCOs in the genome (fungi_odb12) | 26.5% | 71.7% |
+| Complete BUSCOs in the proteins | 5.8% | 48.9% |
+
+The MICH proteins are from a new prediction (2026-12-30) with the MCPNR19 repeat library, gene-finder settings
+and proteins: 3,496 proteins instead of 69,193, but few more real genes (4.1% complete before). Ordering the
+contigs along MCPNR19 raised the genome score only to 27.2%. Long reads would be needed.
+
+Its files in `results/` were moved to `results/quarantine_20261231_MICH_231384/`, with every move listed in
+`moves.tsv` there. The assembly and its `genome_annotation/` folder are untouched.
