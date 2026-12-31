@@ -33,7 +33,7 @@ def env(tmp_path):
     put(bindir / "squeue", '#!/bin/sh\necho "$FAKE_JOBS"\n')
     (bindir / "squeue").chmod(0o755)
 
-    def run(*args, jobs="nf-BFD_BFD_FUNCTIONAL_RUN_INFERNAL_(x)"):
+    def run(*args, jobs="1|nf-BFD_BFD_FUNCTIONAL_RUN_INFERNAL_(x)"):
         e = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", FAKE_JOBS=jobs, USER="u")
         return subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "--set", str(root / "set.tsv"),
                                "--quarantine", "results/sup", *args], capture_output=True, text=True, env=e)
@@ -75,8 +75,18 @@ def test_apply_then_revert(env):
 def test_refuses_while_protein_steps_run(env):
     root, run = env
     before = snapshot(root)
-    assert run("--apply", jobs="nf-BFD_BFD_FUNCTIONAL_PFAM_(x)").returncode != 0
+    for job in ("RUN_PFAM_(x)", f"RUN_PFAM_({TAG})", f"RUN_DEEPKOALA_(4_genomes,_first_{OTHER})"):
+        assert run("--apply", jobs=f"7|nf-BFD_BFD_FUNCTIONAL_{job}").returncode != 0
+    # a checked job is let through, but only that one
+    many = f"7|nf-BFD_BFD_FUNCTIONAL_RUN_DEEPKOALA_(4_genomes,_first_{OTHER})"
+    assert run("--apply", "--ok-job", "8", jobs=many).returncode != 0
     assert snapshot(root) == before
+    assert run("--apply", "--ok-job", "7", jobs=many).returncode == 0
+
+
+def test_steps_of_another_genome_do_not_block(env):
+    root, run = env
+    assert run("--apply", jobs=f"7|nf-BFD_BFD_FUNCTIONAL_RUN_PFAM_({OTHER})").returncode == 0
 
 
 def test_incomplete_new_prediction_stops_everything(env):

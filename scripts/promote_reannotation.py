@@ -16,8 +16,9 @@ For each genome:
 Nothing is deleted. Moves are logged in <quarantine>/moves.tsv and --revert undoes them.
 
 Kept in place: results that depend on the assembly only (infernal, BUSCO_genome, asm_stats, telomeres)
-and folders that are already archives. Refuses while a pipeline step that reads proteins, CDS or GFF3 is
-queued or running, because its result would mix old and new gene models. Infernal reads only the
+and folders that are already archives. Refuses while a pipeline step that may read the proteins, CDS or GFF3
+of these genomes is queued or running, because its result would mix old and new gene models. Steps named for
+one other genome do not count; a step on many genomes does, unless you check it and pass --ok-job. Infernal reads only the
 assembly, so it may run; the assembly sequence must be the same in the old and new prediction.
 """
 import argparse
@@ -72,11 +73,20 @@ def find_results(root, tags):
         return sorted(x for part in ex.map(scan, jobs) for x in part)
 
 
-def busy_steps():
-    r = subprocess.run(["squeue", "-u", os.environ["USER"], "-h", "-o", "%j"], capture_output=True, text=True)
+def busy_steps(tags, ok_jobs=()):
+    """Queued steps that may read the gene models of these genomes. A job named for one other genome is no risk."""
+    r = subprocess.run(["squeue", "-u", os.environ["USER"], "-h", "-o", "%i|%j"], capture_output=True, text=True)
     if r.returncode:
         sys.exit("cannot read the job queue: " + r.stderr)
-    return sorted({j for j in r.stdout.split() if j.startswith("nf-BFD") and "INFERNAL" not in j})
+    busy = []
+    for line in r.stdout.splitlines():
+        jid, _, job = line.partition("|")
+        if not job.startswith("nf-BFD") or "INFERNAL" in job or jid in ok_jobs:
+            continue
+        one = re.search(r"_\((F[0-9A-F]{7})\)$", job)
+        if not one or one.group(1) in tags:
+            busy.append(f"{jid} {job}")
+    return sorted(busy)
 
 
 def check(root, name, run):
@@ -114,6 +124,8 @@ def main():
     ap.add_argument("--root", default=".", type=Path)
     ap.add_argument("--set", required=True)
     ap.add_argument("--quarantine", required=True, type=Path)
+    ap.add_argument("--ok-job", action="append", default=[], metavar="JOBID",
+                    help="queued job you have checked does not read these genomes (repeatable)")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--apply", action="store_true")
     g.add_argument("--revert", action="store_true")
@@ -122,7 +134,7 @@ def main():
     q = a.quarantine if a.quarantine.is_absolute() else root / a.quarantine
     log = q / "moves.tsv"
 
-    busy = busy_steps()
+    busy = busy_steps({t for _, _, t in rows}, a.ok_job)
     if busy:
         print("pipeline steps that read gene models are in the queue:\n  " + "\n  ".join(busy[:10]))
         if a.apply or a.revert:
