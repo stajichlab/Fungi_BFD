@@ -403,3 +403,4 @@ GCA_006912095.1_Mplat_NP02_megahit,Massospora platypediae -- megahit assembly to
 GCA_062012681.1_Pb339_ONT,listed as Paracoccidioides brasiliensis Pb339 but not Paracoccidioides (GC 48.6%, no skani hit to 1,032 references, genes closest to Eurotiales; user says Aspergillus, unverified); suppress until taxonomy is fixed (user decision 2026-12-14)
 GCA_056321185.1_ASM5632118v1,mixed assembly: Aspergillus and Penicillium contigs in one assembly (see mixed_assembly.tsv); FA9E272E; user decision 2026-12-30
 GCA_019827475.1_ASM1982747v1,mixed assembly: Aspergillus and Penicillium contigs in one assembly (see mixed_assembly.tsv); FC36CB78; user decision 2026-12-30
+GCA_006912075.1_UMICH_Mcic_1,Massospora cicadina MICH 231384 -- too fragmented for gene prediction (144,784 contigs, N50 4.3 kb; genome BUSCO 26.5%, protein BUSCO 5.8% after re-prediction); skip, use MCPNR19 for the species; F5C00A22; user decision 2026-12-31
